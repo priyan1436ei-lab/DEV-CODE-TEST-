@@ -153,7 +153,8 @@ export type ScreenId =
   | 'debugging'
   | 'security'
   | 'history'
-  | 'settings';
+  | 'settings'
+  | 'ai';
 
 export type PermissionLevel = 'allowed' | 'approval_required' | 'explicit_approval' | 'restricted';
 
@@ -373,6 +374,7 @@ export interface AuditLogEntry {
     | 'EXTENSION_UNINSTALLED'
     | 'EXTENSION_TOGGLED'
     | 'EXTENSION_COMMAND'
+    | 'TERMINAL_EXEC'
     | 'GITHUB_LINKED'
     | 'GITHUB_PUSHED'
     | 'GITHUB_PULLED';

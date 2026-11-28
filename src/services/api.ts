@@ -61,11 +61,46 @@ export interface ProviderPreset {
 let memorySessionToken: string | null = null;
 
 export function getStoredSessionToken(): string | null {
-  return memorySessionToken;
+  if (memorySessionToken) return memorySessionToken;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const key = window.localStorage.key(i);
+        if (key && (key.startsWith('sb-') || key.includes('supabase.auth.token'))) {
+          const item = window.localStorage.getItem(key);
+          if (item) {
+            try {
+              const parsed = JSON.parse(item);
+              const token = parsed?.access_token || parsed?.currentSession?.access_token;
+              if (token) return token;
+            } catch {
+              // Ignore parse error
+            }
+          }
+        }
+      }
+      const generic = window.localStorage.getItem('devmind_session_token');
+      if (generic) return generic;
+    }
+  } catch {
+    // Ignore storage error
+  }
+  return null;
 }
 
 export function setStoredSessionToken(token: string | null): void {
   memorySessionToken = token;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      if (token) {
+        window.localStorage.setItem('devmind_session_token', token);
+      } else {
+        window.localStorage.removeItem('devmind_session_token');
+      }
+    }
+  } catch {
+    // Ignore storage errors in restricted iframe/incognito
+  }
 }
 
 function isNetworkFailure(err: unknown): boolean {
@@ -885,5 +920,25 @@ export const devmindApi = {
     });
     void cacheSingleProject(res.project);
     return res;
+  },
+
+  // Integrated Terminal Runner
+  executeTerminal: async (params: {
+    command: string;
+    projectId?: string;
+    cwd?: string;
+  }): Promise<{
+    command: string;
+    cwd: string;
+    stdout: string;
+    stderr: string;
+    exitCode: number;
+    durationMs: number;
+    timestamp: string;
+  }> => {
+    return request('/api/v1/terminal/exec', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    });
   },
 };

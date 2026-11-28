@@ -1,16 +1,34 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
+  AlertCircle,
+  Bot,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
+  Code2,
+  Copy,
+  Eye,
+  EyeOff,
   FileDiff,
+  Key,
   Loader2,
   MessageSquare,
+  Plug,
   RotateCcw,
   Send,
+  Settings2,
+  ShieldAlert,
   ShieldCheck,
+  Sparkles,
   TerminalSquare,
+  Wifi,
+  WifiOff,
+  X,
   XCircle,
+  Zap,
 } from 'lucide-react';
+import { devmindApi, type ProviderPreset } from '../services/api';
 import type {
   AgentTask,
   AiProvenance,
@@ -18,6 +36,7 @@ import type {
   ChatMessage,
   CodeChange,
   CodeCitation,
+  LlmProviderId,
   PublicUserSession,
   TaskPriority,
 } from '../types/devmind';
@@ -29,6 +48,7 @@ interface AiWorkspacePanelProps {
   chatMessages: ChatMessage[];
   streamingReply?: { content: string; provenance: AiProvenance; modelUsed: string } | null;
   onChangeAiRoutingMode?: (mode: AiRoutingMode) => Promise<void>;
+  onUpdateSession?: (session: PublicUserSession) => void;
   onCreateTask: (
     title: string,
     description: string,
@@ -49,11 +69,24 @@ const PRIORITY_TONE: Record<TaskPriority, string> = {
   low: 'text-[var(--status-success)]',
 };
 
-const PROVENANCE_LABEL: Record<AiProvenance, { text: string; tone: string }> = {
-  online: { text: 'Online AI', tone: 'text-[var(--accent-primary)]' },
-  'local-ollama': { text: 'Local Ollama', tone: 'text-[var(--status-success)]' },
-  'local-rules': { text: 'Local AST', tone: 'text-[var(--ink-muted)]' },
+const PROVENANCE_LABEL: Record<AiProvenance, { text: string; tone: string; icon: React.ReactNode }> = {
+  online: { text: 'Cloud AI', tone: 'text-[var(--accent-primary)]', icon: <Wifi className="w-3 h-3" /> },
+  'local-ollama': { text: 'Local Ollama', tone: 'text-[var(--status-success)]', icon: <Plug className="w-3 h-3" /> },
+  'local-rules': { text: 'AST Engine', tone: 'text-[var(--ink-muted)]', icon: <Code2 className="w-3 h-3" /> },
 };
+
+/** Derives a readable AI status from the session's llm config */
+function getAiStatus(session: PublicUserSession) {
+  const llm = session.llm;
+  if (!llm) return { label: 'No AI Config', tone: 'text-[var(--ink-muted)]', ready: false };
+  if (llm.configured && llm.model) {
+    return { label: `${llm.model}`, tone: 'text-[var(--status-success)]', ready: true };
+  }
+  if (session.aiRoutingMode === 'local' || session.localAi?.enabled) {
+    return { label: 'Local Rules / AST', tone: 'text-[var(--status-success)]', ready: true };
+  }
+  return { label: 'API Key Required', tone: 'text-[var(--status-warning)]', ready: false };
+}
 
 export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
   session,
@@ -62,6 +95,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
   chatMessages,
   streamingReply = null,
   onChangeAiRoutingMode,
+  onUpdateSession,
   onCreateTask,
   onDecideApproval,
   onRollbackTask,
@@ -70,7 +104,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
   onOpenDiff,
   onOpenCitation,
 }) => {
-  const [activeTab, setActiveTab] = useState<'tasks' | 'chat'>('tasks');
+  const [activeTab, setActiveTab] = useState<'tasks' | 'chat'>('chat');
   const [taskPrompt, setTaskPrompt] = useState('');
   const [executionMode, setExecutionMode] = useState<'approval' | 'direct'>('approval');
   const [priority, setPriority] = useState<TaskPriority>('medium');
@@ -79,14 +113,75 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [routingChanging, setRoutingChanging] = useState(false);
+  const [configOpen, setConfigOpen] = useState(false);
+  const [providerSelect, setProviderSelect] = useState<LlmProviderId>(session.llm?.provider || 'openai');
+  const [modelInput, setModelInput] = useState(session.llm?.model || 'gpt-4o-mini');
+  const [apiKeyInput, setApiKeyInput] = useState('');
+  const [showApiKey, setShowApiKey] = useState(false);
+  const [savingConfig, setSavingConfig] = useState(false);
+  const [configSuccess, setConfigSuccess] = useState<string | null>(null);
+  const chatEndRef = useRef<HTMLDivElement>(null);
 
   const safeTasks = Array.isArray(tasks) ? tasks : [];
   const safeChat = Array.isArray(chatMessages) ? chatMessages : [];
+  const aiStatus = getAiStatus(session as Parameters<typeof getAiStatus>[0]);
+
+  const QUICK_PROMPTS = [
+    { icon: '💡', text: 'Explain Architecture', prompt: 'Explain the high-level architecture, main files, and entry flow of this repository.' },
+    { icon: '🛡️', text: 'Audit Security Flaws', prompt: 'Audit this project for security risks, secret leaks, and sanitization issues.' },
+    { icon: '🧪', text: 'Generate Unit Tests', prompt: 'Generate unit tests for the primary routes and utility services in this project.' },
+    { icon: '⚡', text: 'Performance Review', prompt: 'Review performance and suggest memory, latency, and code optimizations.' },
+  ];
+
+  const handleSaveApiKey = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const key = apiKeyInput.trim();
+    if (!key && providerSelect !== 'ollama') {
+      setError('Please enter a valid API key.');
+      return;
+    }
+    setSavingConfig(true);
+    setError(null);
+    try {
+      const defaultBases: Record<LlmProviderId, string> = {
+        openai: 'https://api.openai.com/v1',
+        openrouter: 'https://openrouter.ai/api/v1',
+        anthropic: 'https://api.anthropic.com/v1',
+        groq: 'https://api.groq.com/openai/v1',
+        deepseek: 'https://api.deepseek.com/v1',
+        ollama: 'http://localhost:11434/v1',
+        custom: 'https://api.openai.com/v1',
+      };
+      const res = await devmindApi.updateLlmConfig({
+        provider: providerSelect,
+        baseUrl: defaultBases[providerSelect] || 'https://api.openai.com/v1',
+        model: modelInput.trim() || 'gpt-4o-mini',
+        apiKey: key,
+      });
+      if (onUpdateSession) onUpdateSession(res.session);
+      setConfigSuccess(`Connected to ${modelInput.trim() || 'AI Model'}!`);
+      setTimeout(() => {
+        setConfigOpen(false);
+        setConfigSuccess(null);
+      }, 1200);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to connect API key.');
+    } finally {
+      setSavingConfig(false);
+    }
+  };
 
   const filteredTasks = useMemo(() => {
     if (priorityFilter === 'all') return safeTasks;
     return safeTasks.filter((t) => (t.priority || 'medium') === priorityFilter);
   }, [safeTasks, priorityFilter]);
+
+  const handleRoutingChange = async (mode: AiRoutingMode) => {
+    if (!onChangeAiRoutingMode) return;
+    setRoutingChanging(true);
+    try { await onChangeAiRoutingMode(mode); } catch { /* ignore */ } finally { setRoutingChanging(false); }
+  };
 
   const handleTaskSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,51 +230,205 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
 
   return (
     <aside className="h-full flex flex-col bg-[var(--surface-sidebar)] border-l border-[var(--border-hairline)] overflow-hidden">
-      {/* Apple Inspector Header with Segmented Tabs */}
-      <div className="h-11 px-3 border-b border-[var(--border-hairline)] apple-vibrancy flex items-center justify-between gap-2 shrink-0">
-        <div className="apple-segmented">
+      {/* Glassmorphic AI Header */}
+      <div className="shrink-0 px-3 pt-3 pb-2 border-b border-[var(--border-hairline)] apple-vibrancy space-y-2">
+        {/* Title row */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-lg liquid-hero flex items-center justify-center shrink-0">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+            </div>
+            <span className="text-xs font-semibold text-[var(--ink-primary)] text-heading">AI Copilot</span>
+          </div>
+          {/* Actions & AI status chip */}
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setConfigOpen((v) => !v)}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--accent-primary)] transition-all"
+              title="Configure Model & API Key"
+            >
+              <Key className="w-2.5 h-2.5 text-[var(--accent-primary)]" />
+              <span>{session.llm?.configured ? 'API Connected' : 'Enter API Key'}</span>
+            </button>
+            <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium liquid-chip ${aiStatus.tone}`}>
+              {aiStatus.ready ? <Zap className="w-2.5 h-2.5" /> : <WifiOff className="w-2.5 h-2.5" />}
+              <span>{aiStatus.ready ? aiStatus.label : 'Setup needed'}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Inline API Key Setup Drawer */}
+        {configOpen && (
+          <form onSubmit={handleSaveApiKey} className="p-3 rounded-xl border border-[var(--accent-primary)]/30 bg-[var(--surface-elevated)] space-y-2.5 shadow-md">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold text-[var(--ink-primary)] flex items-center gap-1.5">
+                <Sparkles className="w-3 h-3 text-[var(--accent-primary)]" />
+                Connect Model & API Key
+              </span>
+              <button
+                type="button"
+                onClick={() => setConfigOpen(false)}
+                className="w-5 h-5 rounded flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[10px] font-medium text-[var(--ink-muted)] block mb-1">Provider</label>
+                <select
+                  value={providerSelect}
+                  onChange={(e) => {
+                    const p = e.target.value as LlmProviderId;
+                    setProviderSelect(p);
+                    if (p === 'openai') setModelInput('gpt-4o-mini');
+                    if (p === 'anthropic') setModelInput('claude-sonnet-4-20250514');
+                    if (p === 'groq') setModelInput('llama-3.3-70b-versatile');
+                    if (p === 'deepseek') setModelInput('deepseek-chat');
+                    if (p === 'openrouter') setModelInput('openai/gpt-4o-mini');
+                    if (p === 'ollama') setModelInput('qwen2.5-coder:7b');
+                  }}
+                  className="w-full h-7 px-2 text-xs rounded bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
+                >
+                  <option value="openai">OpenAI</option>
+                  <option value="groq">Groq (Ultra-Fast)</option>
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="anthropic">Anthropic Claude</option>
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="ollama">Ollama (Local)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium text-[var(--ink-muted)] block mb-1">Model Name</label>
+                <input
+                  type="text"
+                  value={modelInput}
+                  onChange={(e) => setModelInput(e.target.value)}
+                  placeholder="gpt-4o-mini"
+                  className="w-full h-7 px-2 text-xs font-mono rounded bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[10px] font-medium text-[var(--ink-muted)] block mb-1">
+                {providerSelect === 'ollama' ? 'Host (Optional)' : `${providerSelect.toUpperCase()} API Key`}
+              </label>
+              <div className="relative">
+                <input
+                  type={showApiKey ? 'text' : 'password'}
+                  value={apiKeyInput}
+                  onChange={(e) => setApiKeyInput(e.target.value)}
+                  placeholder={providerSelect === 'ollama' ? 'http://localhost:11434' : 'sk-...'}
+                  className="w-full h-7 pl-2 pr-7 text-xs font-mono rounded bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowApiKey((v) => !v)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                >
+                  {showApiKey ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                </button>
+              </div>
+            </div>
+
+            {configSuccess && (
+              <div className="text-[11px] text-[var(--status-success)] flex items-center gap-1 font-medium">
+                <Check className="w-3 h-3" />
+                {configSuccess}
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setConfigOpen(false)}
+                className="h-6 px-2.5 text-[11px] rounded text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingConfig}
+                className="h-6 px-3 text-[11px] font-semibold rounded bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-40 inline-flex items-center gap-1"
+              >
+                {savingConfig && <Loader2 className="w-3 h-3 animate-spin" />}
+                Connect & Save
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* Model info banner when not configured */}
+        {!aiStatus.ready && !configOpen && (
+          <div
+            onClick={() => setConfigOpen(true)}
+            className="px-3 py-2 rounded-lg liquid-hero text-[10px] text-[var(--status-warning)] flex items-center justify-between gap-2 cursor-pointer hover:border-[var(--accent-primary)] transition-all"
+          >
+            <div className="flex items-center gap-1.5">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>Connect your OpenAI / Anthropic API Key to activate AI Chat.</span>
+            </div>
+            <span className="underline shrink-0 font-semibold text-[var(--accent-primary)]">Connect</span>
+          </div>
+        )}
+        {/* Routing mode selector */}
+        {onChangeAiRoutingMode && (
+          <div className="flex items-center gap-1.5">
+            {(['auto', 'online', 'local'] as AiRoutingMode[]).map((mode) => {
+              const labels: Record<AiRoutingMode, string> = { auto: 'Auto', online: 'Cloud', local: 'Local' };
+              const isActive = (session.aiRoutingMode || 'auto') === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  disabled={routingChanging}
+                  onClick={() => void handleRoutingChange(mode)}
+                  className={`flex-1 h-6 rounded-md text-[10px] font-medium transition-all border ${
+                    isActive
+                      ? 'bg-[var(--accent-primary)] text-white border-transparent'
+                      : 'liquid-chip text-[var(--ink-secondary)] border-transparent'
+                  }`}
+                >
+                  {routingChanging && isActive ? '...' : labels[mode]}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {/* Tab switcher */}
+        <div className="apple-segmented w-full">
           <button
             type="button"
             data-active={activeTab === 'tasks'}
             onClick={() => setActiveTab('tasks')}
-            className="apple-segmented-item h-6 px-2.5 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1.5"
+            className="apple-segmented-item flex-1 flex items-center justify-center gap-1.5 h-7 text-xs font-medium text-[var(--ink-secondary)] data-[active=true]:text-[var(--ink-primary)]"
           >
             <TerminalSquare className="w-3.5 h-3.5" />
             Tasks
-            <span className="font-mono tabular-nums text-[10px] text-[var(--ink-muted)]">
-              {safeTasks.length}
-            </span>
+            {safeTasks.length > 0 && (
+              <span className="text-[9px] px-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)] font-semibold">
+                {safeTasks.length}
+              </span>
+            )}
           </button>
-
           <button
             type="button"
             data-active={activeTab === 'chat'}
             onClick={() => setActiveTab('chat')}
-            className="apple-segmented-item h-6 px-2.5 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1.5"
+            className="apple-segmented-item flex-1 flex items-center justify-center gap-1.5 h-7 text-xs font-medium text-[var(--ink-secondary)] data-[active=true]:text-[var(--ink-primary)]"
           >
             <MessageSquare className="w-3.5 h-3.5" />
-            Ask Repo
+            Chat
+            {safeChat.length > 0 && (
+              <span className="text-[9px] px-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)] font-semibold">
+                {safeChat.length}
+              </span>
+            )}
           </button>
-        </div>
-
-        <div className="flex items-center gap-1.5 min-w-0">
-          {onChangeAiRoutingMode ? (
-            <select
-              aria-label="AI Routing Mode"
-              value={session.aiRoutingMode || 'auto'}
-              onChange={(e) => void onChangeAiRoutingMode(e.target.value as AiRoutingMode)}
-              className="h-6 px-1.5 text-[10px] font-mono rounded-md bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
-              title="Switch between Auto, Online AI, and Local Ollama AI"
-            >
-              <option value="auto">AI: Auto</option>
-              <option value="online">AI: Online</option>
-              <option value="local">AI: Local</option>
-            </select>
-          ) : (
-            <span className="text-[11px] font-mono text-[var(--ink-muted)] truncate max-w-[115px]" title={session.llm.model}>
-              {session.llm.configured ? session.llm.model : 'Local Rules'}
-            </span>
-          )}
         </div>
       </div>
 
@@ -416,8 +665,40 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
           {/* Ask Repo Chat Thread */}
           <div className="flex-1 overflow-y-auto p-3 space-y-3">
             {safeChat.length === 0 ? (
-              <div className="py-8 px-3 text-center text-xs text-[var(--ink-muted)] border border-dashed border-[var(--border-hairline)] rounded-[4px]">
-                Ask questions about symbols, routes, dependencies, or security controls in {activeProjectName}.
+              <div className="py-6 px-3 space-y-3">
+                <div className="text-center space-y-1">
+                  <div className="w-8 h-8 mx-auto rounded-xl liquid-hero flex items-center justify-center">
+                    <Sparkles className="w-4 h-4 text-[var(--accent-primary)]" />
+                  </div>
+                  <div className="text-xs font-semibold text-[var(--ink-primary)]">
+                    DevMind AI Copilot
+                  </div>
+                  <p className="text-[11px] text-[var(--ink-muted)] max-w-xs mx-auto">
+                    Ask questions about {activeProjectName}, refactor code, find vulnerabilities, or generate tests.
+                  </p>
+                </div>
+
+                <div className="space-y-1.5 pt-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] block">
+                    Quick Suggestions
+                  </span>
+                  <div className="grid grid-cols-1 gap-1.5">
+                    {QUICK_PROMPTS.map((qp, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          setChatInput(qp.prompt);
+                        }}
+                        className="w-full text-left p-2.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-elevated)] hover:bg-[var(--surface-hover)] hover:border-[var(--accent-primary)] text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-all flex items-center gap-2 group"
+                      >
+                        <span className="text-sm shrink-0">{qp.icon}</span>
+                        <span className="flex-1 font-medium truncate">{qp.text}</span>
+                        <Send className="w-3 h-3 text-[var(--ink-muted)] group-hover:text-[var(--accent-primary)] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             ) : (
               <>

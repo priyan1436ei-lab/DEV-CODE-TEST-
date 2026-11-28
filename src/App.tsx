@@ -29,6 +29,7 @@ import {
   Search,
   Settings,
   ShieldAlert,
+  Sparkles,
   Sun,
   UserCheck,
   X,
@@ -164,7 +165,7 @@ export function App() {
   const [explorerOpen, setExplorerOpen] = useState(true);
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
   const [bottomPanelCollapsed, setBottomPanelCollapsed] = useState(false);
-  const [bottomTab, setBottomTab] = useState<'problems' | 'extensions' | 'audit'>('problems');
+  const [bottomTab, setBottomTab] = useState<'problems' | 'extensions' | 'audit' | 'terminal'>('problems');
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [shortcutsHelpOpen, setShortcutsHelpOpen] = useState(false);
@@ -302,8 +303,8 @@ export function App() {
         setCloudExtensions([]);
         setCloudTasks([]);
         setCloudProjects([]);
-        // Only clear session if it was a cloud-only session; preserve active Local Profile sessions!
-        if (sessionRef.current && sessionRef.current.authMode !== 'local') {
+        // Only clear session if it was a Firebase session that just logged out; preserve Supabase & Local sessions!
+        if (sessionRef.current && firebaseUidRef.current) {
           setStoredSessionToken(null);
           setSession(null);
         }
@@ -1229,6 +1230,11 @@ export function App() {
     badge?: number;
   }> = [
     {
+      id: 'ai',
+      label: 'AI Copilot & Agent',
+      icon: Sparkles,
+    },
+    {
       id: 'extensions',
       label: 'Extensions',
       icon: Blocks,
@@ -1901,6 +1907,53 @@ export function App() {
               />
             )}
 
+            {screen === 'ai' && session && (
+              <div className="h-full flex flex-col bg-[var(--surface-canvas)]">
+                <div className="px-5 py-3 border-b border-[var(--border-hairline)] bg-[var(--surface-chrome)] apple-vibrancy flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-md">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h2 className="text-xs font-semibold text-[var(--ink-primary)]">
+                        AI Copilot & Autonomous Agent Studio
+                      </h2>
+                      <p className="text-[11px] text-[var(--ink-muted)]">
+                        Provider: <span className="font-semibold text-[var(--accent-primary)] uppercase">{session.llm.provider}</span> · Model: <span className="font-mono text-[var(--ink-secondary)]">{session.llm.model}</span> {session.llm.configured ? '✓ API Connected' : '· Local AST Mode'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setScreen('settings')}
+                      className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                    >
+                      Configure LLM Endpoint
+                    </button>
+                  </div>
+                </div>
+                <div className="flex-1 min-h-0">
+                  <AiWorkspacePanel
+                    session={session}
+                    activeProjectName={activeProject?.name || 'Workspace'}
+                    tasks={tasks}
+                    chatMessages={chatMessages}
+                    streamingReply={streamingReply}
+                    onChangeAiRoutingMode={handleChangeAiRoutingMode}
+                    onUpdateSession={setSession}
+                    onCreateTask={handleCreateTask}
+                    onDecideApproval={handleDecideApproval}
+                    onRollbackTask={handleRollbackTask}
+                    onCancelTask={handleCancelTask}
+                    onSendChat={handleSendChat}
+                    onOpenDiff={handleOpenDiff}
+                    onOpenCitation={handleOpenCitation}
+                  />
+                </div>
+              </div>
+            )}
+
             {screen === 'extensions' && (
               <ExtensionsView
                 host={extensionHost}
@@ -2042,6 +2095,8 @@ export function App() {
             collapsed={bottomPanelCollapsed}
             onToggleCollapse={() => setBottomPanelCollapsed((v) => !v)}
             onOpenFileLine={handleOpenFileLine}
+            activeProjectId={activeProject?.id}
+            projectName={activeProject?.name}
           />
         </div>
 
@@ -2055,6 +2110,7 @@ export function App() {
               chatMessages={chatMessages}
               streamingReply={streamingReply}
               onChangeAiRoutingMode={handleChangeAiRoutingMode}
+              onUpdateSession={setSession}
               onCreateTask={handleCreateTask}
               onDecideApproval={handleDecideApproval}
               onRollbackTask={handleRollbackTask}

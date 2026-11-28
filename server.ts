@@ -2,6 +2,8 @@ import 'dotenv/config';
 import express from 'express';
 import type http from 'node:http';
 import path from 'node:path';
+import fs from 'node:fs';
+import { exec } from 'node:child_process';
 import { store, type RealtimeSyncEvent } from './server/agentOrchestrator.ts';
 import { githubService } from './server/githubIntegration.ts';
 import { LLM_PROVIDER_PRESETS } from './server/modelGateway.ts';
@@ -362,7 +364,9 @@ export async function startServer(
   // Require valid authenticated session for all workspace API routes below
   const requireSession: express.RequestHandler = (req, res, next) => {
     const token = extractBearerToken(req);
-    if (!store.getSessionByToken(token)) {
+    const storeSession = store.getSessionByToken(token);
+    const supabaseUser = (req as express.Request & { supabaseUser?: unknown }).supabaseUser;
+    if (!storeSession && !supabaseUser) {
       return res.status(401).json({ error: 'Session required. Please sign in to access the workspace.' });
     }
     next();
@@ -439,6 +443,7 @@ export async function startServer(
   app.use('/api/v1/policies', requireSession);
   app.use('/api/v1/billing', requireSession);
   app.use('/api/v1/audit', requireSession);
+  app.use('/api/v1/terminal', requireSession);
 
   // Projects & Repository Brain
   app.get('/api/v1/projects', (_req, res) => {
@@ -836,6 +841,55 @@ export async function startServer(
 
   app.get('/api/v1/audit', (_req, res) => {
     res.json({ auditLogs: store.auditLogs });
+  });
+
+  // Integrated Terminal Runner for Workspace & Project Execution
+  app.post('/api/v1/terminal/exec', async (req, res) => {
+    try {
+      const { command, cwd, projectId } = req.body ?? {};
+      if (!command || typeof command !== 'string') {
+        return res.status(400).json({ error: 'Command string is required.' });
+      }
+
+      let workingDir = process.cwd();
+      if (projectId && typeof projectId === 'string') {
+        try {
+          const proj = store.getProject(projectId);
+          if (proj.localPath && fs.existsSync(proj.localPath)) {
+            workingDir = proj.localPath;
+          }
+        } catch {
+          // Fall back to process.cwd()
+        }
+      } else if (cwd && typeof cwd === 'string' && fs.existsSync(cwd)) {
+        workingDir = path.resolve(cwd);
+      }
+
+      const startMs = Date.now();
+      const isWin = process.platform === 'win32';
+      const shell = isWin ? 'powershell.exe' : '/bin/sh';
+      exec(command, { cwd: workingDir, timeout: 45_000, maxBuffer: 1024 * 1024 * 8, shell }, (error, stdout, stderr) => {
+        const durationMs = Date.now() - startMs;
+        store.logAudit({
+          actor: 'developer',
+          eventType: 'TERMINAL_EXEC',
+          resourceType: 'terminal',
+          resourceId: command.slice(0, 40),
+          summary: `Executed command "${command}" in ${path.basename(workingDir)} (exit code ${error ? (error.code ?? 1) : 0}).`,
+        });
+        res.json({
+          command,
+          cwd: workingDir,
+          stdout: stdout || '',
+          stderr: stderr || (error && error.message ? error.message : ''),
+          exitCode: error ? (error.code ?? 1) : 0,
+          durationMs,
+          timestamp: new Date().toISOString(),
+        });
+      });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Terminal execution failed.' });
+    }
   });
 
   // GitHub Integration: OAuth popup callback (returns minimal HTML postMessage snippet)

@@ -4,9 +4,12 @@ import {
   AlertTriangle,
   Blocks,
   Check,
+  ChevronRight,
   Code2,
   Copy,
+  FileCode,
   FilePlus2,
+  Folder,
   GitCompare,
   Info,
   Loader2,
@@ -15,6 +18,7 @@ import {
   Save,
   ShieldAlert,
   Trash2,
+  Wand2,
 } from 'lucide-react';
 import type {
   CodeChange,
@@ -71,6 +75,7 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
   const [creatingFile, setCreatingFile] = useState(false);
   const [newFilePath, setNewFilePath] = useState('src/utils/helper.ts');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [cursorPos, setCursorPos] = useState({ line: 1, col: 1 });
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const gutterRef = useRef<HTMLDivElement | null>(null);
@@ -166,10 +171,11 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
   };
 
   const handleCursorUpdate = (el: HTMLTextAreaElement) => {
-    if (!onCursorChange) return;
     const before = el.value.slice(0, el.selectionStart);
     const lines = before.split('\n');
-    onCursorChange({ line: lines.length, col: lines[lines.length - 1].length + 1 });
+    const pos = { line: lines.length, col: lines[lines.length - 1].length + 1 };
+    setCursorPos(pos);
+    onCursorChange?.(pos);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -371,6 +377,17 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
 
           <button
             type="button"
+            onClick={() => handleRunCommand('devmind.formatter.formatDocument')}
+            disabled={runningCmdId !== null}
+            title="Format Document (Prettier)"
+            className="h-7 px-2 text-xs rounded-[3px] border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--accent-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--surface-hover)] inline-flex items-center gap-1"
+          >
+            <Wand2 className="w-3.5 h-3.5" />
+            <span className="hidden lg:inline text-[11px]">Format</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleCopy}
             title="Copy buffer"
             className="h-7 px-2 text-xs rounded-[3px] border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)]"
@@ -418,6 +435,30 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
             </button>
           )}
         </div>
+      </div>
+
+      {/* VS Code Breadcrumb Navigation */}
+      <div className="h-6 px-3 bg-[var(--surface-subtle)] border-b border-[var(--border-hairline)] flex items-center gap-1 text-[11px] font-sans text-[var(--ink-secondary)] overflow-x-auto shrink-0 select-none">
+        {file.path.split('/').map((segment, index, arr) => {
+          const isLast = index === arr.length - 1;
+          return (
+            <React.Fragment key={index}>
+              {index > 0 && <ChevronRight className="w-3 h-3 text-[var(--ink-muted)] shrink-0" />}
+              <span
+                className={`flex items-center gap-1 hover:text-[var(--ink-primary)] cursor-pointer truncate ${
+                  isLast ? 'text-[var(--ink-primary)] font-medium' : ''
+                }`}
+              >
+                {isLast ? (
+                  <FileCode className="w-3 h-3 text-[var(--accent-primary)] shrink-0" />
+                ) : (
+                  <Folder className="w-3 h-3 text-[var(--ink-muted)] shrink-0" />
+                )}
+                <span>{segment}</span>
+              </span>
+            </React.Fragment>
+          );
+        })}
       </div>
 
       {/* Contributed Extension Actions Strip (Dynamic from Active Extensions) */}
@@ -622,6 +663,36 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
           />
         </div>
       )}
+
+      {/* VS Code Style Status Bar */}
+      <div className="h-6 px-3 border-t border-[var(--border-hairline)] bg-[var(--surface-elevated)] flex items-center justify-between text-[11px] font-mono text-[var(--ink-secondary)] select-none shrink-0">
+        <div className="flex items-center gap-3">
+          <span className="flex items-center gap-1 hover:text-[var(--ink-primary)] cursor-pointer">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-success)] inline-block" />
+            <span>Ln {cursorPos.line}, Col {cursorPos.col}</span>
+          </span>
+          <span className="hover:text-[var(--ink-primary)] cursor-pointer hidden sm:inline">Spaces: 2</span>
+          <span className="hover:text-[var(--ink-primary)] cursor-pointer hidden sm:inline">UTF-8</span>
+          <span className="hover:text-[var(--ink-primary)] cursor-pointer hidden md:inline">CRLF</span>
+        </div>
+        <div className="flex items-center gap-3">
+          {fileSecurityFindings.length > 0 || fileExtDiagnostics.length > 0 ? (
+            <span className="flex items-center gap-1 text-[var(--status-warning)]">
+              <AlertTriangle className="w-3 h-3" />
+              <span>{fileSecurityFindings.length + fileExtDiagnostics.length} problems</span>
+            </span>
+          ) : (
+            <span className="flex items-center gap-1 text-[var(--status-success)]">
+              <Check className="w-3 h-3" />
+              <span>0 problems</span>
+            </span>
+          )}
+          <span className="hover:text-[var(--ink-primary)] cursor-pointer font-sans font-medium text-[var(--accent-primary)]">
+            {file.language || 'Plain Text'}
+          </span>
+          <span className="hover:text-[var(--ink-primary)] cursor-pointer hidden sm:inline">Prettier</span>
+        </div>
+      </div>
     </div>
   );
 };

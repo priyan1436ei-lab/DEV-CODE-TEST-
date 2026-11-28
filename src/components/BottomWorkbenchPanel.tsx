@@ -1,13 +1,19 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
+  Blocks,
   ChevronDown,
   ChevronUp,
+  CornerDownLeft,
   Info,
+  Loader2,
+  Play,
+  RotateCcw,
   ScrollText,
   ShieldAlert,
-  Terminal,
+  Terminal as TerminalIcon,
+  Trash2,
 } from 'lucide-react';
 import type {
   AuditLogEntry,
@@ -15,17 +21,32 @@ import type {
   ExtensionRuntimeLog,
   SecurityFinding,
 } from '../types/devmind';
+import { devmindApi } from '../services/api';
+
+export type WorkbenchTab = 'problems' | 'extensions' | 'audit' | 'terminal';
+
+interface TerminalHistoryItem {
+  id: string;
+  command: string;
+  stdout: string;
+  stderr: string;
+  exitCode: number;
+  durationMs: number;
+  timestamp: string;
+}
 
 interface BottomWorkbenchPanelProps {
   diagnostics: ExtensionDiagnostic[];
   securityFindings: SecurityFinding[];
   runtimeLogs: ExtensionRuntimeLog[];
   auditLogs: AuditLogEntry[];
-  activeTab: 'problems' | 'extensions' | 'audit';
-  onTabChange: (tab: 'problems' | 'extensions' | 'audit') => void;
+  activeTab: WorkbenchTab;
+  onTabChange: (tab: WorkbenchTab) => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
   onOpenFileLine: (filePath: string, line: number) => void;
+  activeProjectId?: string;
+  projectName?: string;
 }
 
 export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
@@ -38,8 +59,114 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
   collapsed,
   onToggleCollapse,
   onOpenFileLine,
+  activeProjectId,
+  projectName = 'workspace',
 }) => {
   const [severityFilter, setSeverityFilter] = useState<'all' | 'error' | 'warning' | 'info'>('all');
+
+  // Terminal state
+  const [terminalInput, setTerminalInput] = useState('');
+  const [terminalRunning, setTerminalRunning] = useState(false);
+  const [terminalHistory, setTerminalHistory] = useState<TerminalHistoryItem[]>([
+    {
+      id: 'init-1',
+      command: 'echo "DevMind Studio Integrated Terminal v2.1 (PowerShell / Shell ready)"',
+      stdout: 'DevMind Studio Integrated Terminal v2.1 (PowerShell / Shell ready)\nWorking directory: ' + projectName,
+      stderr: '',
+      exitCode: 0,
+      durationMs: 4,
+      timestamp: new Date().toISOString(),
+    },
+  ]);
+  const [cmdIndex, setCmdIndex] = useState<number | null>(null);
+  const [sentCommands, setSentCommands] = useState<string[]>([]);
+  const terminalEndRef = useRef<HTMLDivElement>(null);
+  const terminalInputRef = useRef<HTMLInputElement>(null);
+
+  const executeCommand = async (cmdToRun: string) => {
+    const trimmed = cmdToRun.trim();
+    if (!trimmed || terminalRunning) return;
+
+    if (trimmed === 'clear' || trimmed === 'cls') {
+      setTerminalHistory([]);
+      setTerminalInput('');
+      return;
+    }
+
+    setTerminalRunning(true);
+    setSentCommands((prev) => [trimmed, ...prev.filter((c) => c !== trimmed)].slice(0, 50));
+    setCmdIndex(null);
+
+    try {
+      const res = await devmindApi.executeTerminal({
+        command: trimmed,
+        projectId: activeProjectId,
+      });
+      setTerminalHistory((prev) => [
+        ...prev,
+        {
+          id: `cmd_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          command: trimmed,
+          stdout: res.stdout,
+          stderr: res.stderr,
+          exitCode: res.exitCode,
+          durationMs: res.durationMs,
+          timestamp: res.timestamp,
+        },
+      ]);
+    } catch (err) {
+      setTerminalHistory((prev) => [
+        ...prev,
+        {
+          id: `cmd_err_${Date.now()}`,
+          command: trimmed,
+          stdout: '',
+          stderr: err instanceof Error ? err.message : 'Command execution failed.',
+          exitCode: 1,
+          durationMs: 0,
+          timestamp: new Date().toISOString(),
+        },
+      ]);
+    } finally {
+      setTerminalRunning(false);
+      setTerminalInput('');
+      setTimeout(() => {
+        terminalEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 50);
+    }
+  };
+
+  const handleTerminalSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void executeCommand(terminalInput);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (sentCommands.length === 0) return;
+      const nextIdx = cmdIndex === null ? 0 : Math.min(cmdIndex + 1, sentCommands.length - 1);
+      setCmdIndex(nextIdx);
+      setTerminalInput(sentCommands[nextIdx]);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (cmdIndex === null) return;
+      if (cmdIndex === 0) {
+        setCmdIndex(null);
+        setTerminalInput('');
+      } else {
+        const nextIdx = cmdIndex - 1;
+        setCmdIndex(nextIdx);
+        setTerminalInput(sentCommands[nextIdx]);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'terminal' && !collapsed) {
+      terminalInputRef.current?.focus();
+    }
+  }, [activeTab, collapsed]);
 
   const openSecurity = useMemo(
     () => securityFindings.filter((f) => f.status === 'open'),
@@ -128,11 +255,25 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
             }}
             className="apple-segmented-item h-6 px-2.5 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1.5"
           >
-            <Terminal className="w-3.5 h-3.5" />
+            <Blocks className="w-3.5 h-3.5" />
             Extension Host
             <span className="font-mono tabular-nums text-[10px] text-[var(--ink-muted)]">
               {runtimeLogs.length}
             </span>
+          </button>
+
+          <button
+            type="button"
+            data-active={activeTab === 'terminal' && !collapsed}
+            onClick={() => {
+              onTabChange('terminal');
+              if (collapsed) onToggleCollapse();
+            }}
+            className="apple-segmented-item h-6 px-2.5 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1.5"
+          >
+            <TerminalIcon className="w-3.5 h-3.5 text-[var(--status-success)]" />
+            Terminal
+            {terminalRunning && <Loader2 className="w-3 h-3 animate-spin text-[var(--accent-primary)]" />}
           </button>
 
           <button
@@ -286,6 +427,110 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
                 ))}
               </div>
             )
+          )}
+          {activeTab === 'terminal' && (
+            <div className="h-full flex flex-col bg-[var(--surface-canvas)] font-mono text-xs select-text">
+              {/* Terminal Quick Presets Toolbar */}
+              <div className="px-3 py-1.5 border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)] flex items-center justify-between gap-2 overflow-x-auto text-[11px]">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[var(--ink-muted)] text-[10px] uppercase font-semibold">Quick Run:</span>
+                  {[
+                    { label: 'npm test', cmd: 'npm test' },
+                    { label: 'git status', cmd: 'git status' },
+                    { label: 'node -v', cmd: 'node -v' },
+                    { label: 'dir / ls', cmd: typeof navigator !== 'undefined' && navigator.userAgent.includes('Win') ? 'dir' : 'ls -la' },
+                    { label: 'npm run dev', cmd: 'npm run dev' },
+                    { label: 'tsc --noEmit', cmd: 'npx tsc --noEmit' },
+                  ].map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      disabled={terminalRunning}
+                      onClick={() => void executeCommand(preset.cmd)}
+                      className="h-5 px-2 rounded border border-[var(--border-hairline)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)] transition-colors text-[10px]"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-[var(--ink-muted)]">
+                    {terminalRunning ? 'Executing command...' : 'Ready'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setTerminalHistory([])}
+                    title="Clear Terminal"
+                    className="p-1 text-[var(--ink-muted)] hover:text-[var(--status-danger)] transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Output log */}
+              <div className="flex-1 p-3 overflow-y-auto space-y-3 font-mono text-[11.5px] leading-relaxed">
+                {terminalHistory.map((item) => (
+                  <div key={item.id} className="space-y-1">
+                    <div className="flex items-center gap-2 text-[var(--accent-primary)] font-semibold">
+                      <span className="text-[var(--status-success)]">devmind:{projectName} $</span>
+                      <span>{item.command}</span>
+                      <span className="text-[10px] text-[var(--ink-muted)] font-normal ml-auto">
+                        {item.durationMs}ms
+                      </span>
+                    </div>
+
+                    {item.stdout && (
+                      <pre className="text-[var(--ink-primary)] whitespace-pre-wrap font-mono pl-3 border-l-2 border-[var(--border-hairline)]">
+                        {item.stdout}
+                      </pre>
+                    )}
+
+                    {item.stderr && (
+                      <pre className="text-[var(--status-danger)] whitespace-pre-wrap font-mono pl-3 border-l-2 border-[var(--status-danger)]/50">
+                        {item.stderr}
+                      </pre>
+                    )}
+                  </div>
+                ))}
+                <div ref={terminalEndRef} />
+              </div>
+
+              {/* Interactive prompt form */}
+              <form
+                onSubmit={handleTerminalSubmit}
+                className="px-3 py-2 border-t border-[var(--border-hairline)] bg-[var(--surface-subtle)] flex items-center gap-2"
+              >
+                <span className="text-[var(--status-success)] font-semibold shrink-0">
+                  devmind:{projectName} $
+                </span>
+                <input
+                  ref={terminalInputRef}
+                  type="text"
+                  value={terminalInput}
+                  onChange={(e) => setTerminalInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  disabled={terminalRunning}
+                  placeholder={terminalRunning ? 'Running process...' : 'Enter shell command (e.g. npm test, git status)...'}
+                  className="flex-1 bg-transparent border-none text-[var(--ink-primary)] font-mono text-[11.5px] focus:outline-none placeholder:text-[var(--ink-muted)]"
+                />
+                <button
+                  type="submit"
+                  disabled={terminalRunning || !terminalInput.trim()}
+                  className="h-6 px-2.5 rounded bg-[var(--accent-primary)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-40 text-[11px] font-sans flex items-center gap-1 transition-colors"
+                >
+                  {terminalRunning ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <>
+                      <span>Run</span>
+                      <CornerDownLeft className="w-3 h-3" />
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
           )}
         </div>
       )}
