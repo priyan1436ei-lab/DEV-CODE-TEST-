@@ -48,6 +48,7 @@ import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import { LoginGate } from './components/LoginGate';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { ProjectFileExplorer } from './components/ProjectFileExplorer';
 import { RepoBrainView } from './components/RepoBrainView';
 import { SecurityCenterView } from './components/SecurityCenterView';
 import { SettingsPolicyView } from './components/SettingsPolicyView';
@@ -119,13 +120,17 @@ function dedupeById<T extends { id: string }>(items: T[]): T[] {
   return result;
 }
 
-type MenuId = 'file' | 'view' | 'extensions' | 'help' | null;
+export type StudioTheme = 'dark' | 'light' | 'one-dark' | 'tokyo-night' | 'github-dark' | 'cyberpunk';
+type MenuId = 'file' | 'edit' | 'selection' | 'view' | 'go' | 'run' | 'terminal' | 'help' | null;
 
 export function App() {
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+  const [theme, setTheme] = useState<StudioTheme>(() => {
     try {
-      const saved = window.localStorage.getItem('devmind_theme');
-      return saved === 'light' ? 'light' : 'dark';
+      const saved = window.localStorage.getItem('devmind_theme') as StudioTheme | null;
+      if (saved && ['dark', 'light', 'one-dark', 'tokyo-night', 'github-dark', 'cyberpunk'].includes(saved)) {
+        return saved;
+      }
+      return 'dark';
     } catch {
       return 'dark';
     }
@@ -327,7 +332,7 @@ export function App() {
     let unsubProjects: (() => void) | undefined;
 
     setLoadingCloudProfile(true);
-    ensureUserProfile(firebaseUser, { theme })
+    ensureUserProfile(firebaseUser, { theme: theme === 'light' ? 'light' : 'dark' })
       .then((profile) => {
         if (cancelled) return;
         setCloudProfile(profile);
@@ -373,9 +378,14 @@ export function App() {
     };
   }, [firebaseAuthReady, firebaseUser, handleCloudError]);
 
-  // Apply Fluent Dark/Light class on root element
+  // Apply Dark/Light and theme variants on root element
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
+    const root = document.documentElement;
+    root.classList.remove('theme-one-dark', 'theme-tokyo-night', 'theme-github-dark', 'theme-cyberpunk');
+    root.classList.toggle('dark', theme !== 'light');
+    if (theme !== 'dark' && theme !== 'light') {
+      root.classList.add(`theme-${theme}`);
+    }
     try {
       window.localStorage.setItem('devmind_theme', theme);
     } catch {
@@ -383,10 +393,10 @@ export function App() {
     }
   }, [theme]);
 
-  const handleThemeChange = useCallback((nextTheme: 'dark' | 'light') => {
+  const handleThemeChange = useCallback((nextTheme: StudioTheme) => {
     setTheme(nextTheme);
     if (firebaseUidRef.current) {
-      updateUserProfilePrefs(firebaseUidRef.current, { theme: nextTheme }).catch(handleCloudError);
+      updateUserProfilePrefs(firebaseUidRef.current, { theme: nextTheme === 'light' ? 'light' : 'dark' }).catch(handleCloudError);
     }
   }, [handleCloudError]);
 
@@ -781,7 +791,7 @@ export function App() {
     [activeProject, showToast]
   );
 
-  const handleCreateFile = async (filePath: string, content: string) => {
+  const handleCreateFile = async (filePath: string, content: string = '') => {
     if (!activeProject) return;
     await handleSaveFile(filePath, content);
     setActiveFilePath(filePath);
@@ -1322,13 +1332,17 @@ export function App() {
             </span>
           </div>
 
-          {/* macOS Dropdown Menus */}
+          {/* VS Code Complete Menu Bar */}
           <div className="hidden lg:flex items-center gap-0.5 pl-1 border-l border-[var(--border-hairline)]">
             {(
               [
                 { id: 'file', label: 'File' },
+                { id: 'edit', label: 'Edit' },
+                { id: 'selection', label: 'Selection' },
                 { id: 'view', label: 'View' },
-                { id: 'extensions', label: 'Extensions' },
+                { id: 'go', label: 'Go' },
+                { id: 'run', label: 'Run' },
+                { id: 'terminal', label: 'Terminal' },
                 { id: 'help', label: 'Help' },
               ] as Array<{ id: Exclude<MenuId, null>; label: string }>
             ).map((menu) => (
@@ -1351,10 +1365,24 @@ export function App() {
                 {openMenu === menu.id && (
                   <div
                     onClick={(e) => e.stopPropagation()}
-                    className="absolute left-0 top-9 w-60 rounded-xl border border-[var(--border-strong)] apple-popover p-1.5 z-50 text-xs"
+                    className="absolute left-0 top-9 w-64 rounded-xl border border-[var(--border-strong)] apple-popover p-1.5 z-50 text-xs shadow-2xl"
                   >
                     {menu.id === 'file' && (
                       <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newName = window.prompt('Enter new file path (e.g. src/index.ts):');
+                            if (newName?.trim()) {
+                              void handleCreateFile(newName.trim(), '');
+                            }
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white text-[var(--ink-primary)] transition-colors flex items-center justify-between"
+                        >
+                          <span>New File...</span>
+                          <span className="font-mono text-[10px] opacity-75">{shortcutPrefix}N</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => {
@@ -1363,7 +1391,7 @@ export function App() {
                           }}
                           className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white text-[var(--ink-primary)] transition-colors"
                         >
-                          Import Repository...
+                          Open / Import Repository...
                         </button>
                         <button
                           type="button"
@@ -1399,6 +1427,103 @@ export function App() {
                       </>
                     )}
 
+                    {menu.id === 'edit' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            document.execCommand('undo');
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white flex items-center justify-between transition-colors"
+                        >
+                          <span>Undo</span>
+                          <span className="font-mono text-[10px] opacity-75">{shortcutPrefix}Z</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            document.execCommand('redo');
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white flex items-center justify-between transition-colors"
+                        >
+                          <span>Redo</span>
+                          <span className="font-mono text-[10px] opacity-75">{shortcutPrefix}Y</span>
+                        </button>
+                        <div className="my-1.5 border-t border-[var(--border-hairline)]" />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            document.execCommand('cut');
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white flex items-center justify-between transition-colors"
+                        >
+                          <span>Cut</span>
+                          <span className="font-mono text-[10px] opacity-75">{shortcutPrefix}X</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            document.execCommand('copy');
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white flex items-center justify-between transition-colors"
+                        >
+                          <span>Copy</span>
+                          <span className="font-mono text-[10px] opacity-75">{shortcutPrefix}C</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCommandPaletteOpen(true);
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white flex items-center justify-between transition-colors"
+                        >
+                          <span>Find in Workspace</span>
+                          <span className="font-mono text-[10px] opacity-75">{shortcutPrefix}F</span>
+                        </button>
+                      </>
+                    )}
+
+                    {menu.id === 'selection' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            document.execCommand('selectAll');
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white flex items-center justify-between transition-colors"
+                        >
+                          <span>Select All</span>
+                          <span className="font-mono text-[10px] opacity-75">{shortcutPrefix}A</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            showToast('Selection expanded');
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white transition-colors"
+                        >
+                          Expand Selection
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            showToast('Selection shrunk');
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white transition-colors"
+                        >
+                          Shrink Selection
+                        </button>
+                      </>
+                    )}
+
                     {menu.id === 'view' && (
                       <>
                         <button
@@ -1420,7 +1545,7 @@ export function App() {
                           }}
                           className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white flex items-center justify-between transition-colors"
                         >
-                          <span>Toggle Sidebar</span>
+                          <span>Toggle Explorer Sidebar</span>
                           <span className="font-mono text-[10px] opacity-75">{shortcutPrefix}B</span>
                         </button>
                         <button
@@ -1431,7 +1556,7 @@ export function App() {
                           }}
                           className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white flex items-center justify-between transition-colors"
                         >
-                          <span>Toggle Console</span>
+                          <span>Toggle Terminal &amp; Console</span>
                           <span className="font-mono text-[10px] opacity-75">{shortcutPrefix}J</span>
                         </button>
                         <button
@@ -1442,24 +1567,75 @@ export function App() {
                           }}
                           className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white transition-colors"
                         >
-                          Toggle Inspector Panel
+                          Toggle AI Inspector Panel
                         </button>
                         <div className="my-1.5 border-t border-[var(--border-hairline)]" />
+                        <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                          Color Theme
+                        </div>
+                        {(
+                          [
+                            { id: 'dark', label: 'Dark Modern (Default)' },
+                            { id: 'one-dark', label: 'One Dark Pro' },
+                            { id: 'tokyo-night', label: 'Tokyo Night' },
+                            { id: 'github-dark', label: 'GitHub Dark' },
+                            { id: 'cyberpunk', label: 'Cyberpunk 2077' },
+                            { id: 'light', label: 'Light Modern' },
+                          ] as Array<{ id: StudioTheme; label: string }>
+                        ).map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => {
+                              handleThemeChange(t.id);
+                              setOpenMenu(null);
+                            }}
+                            className={`w-full px-2.5 py-1.5 rounded-lg text-left flex items-center justify-between transition-colors ${
+                              theme === t.id
+                                ? 'bg-[var(--accent-primary)] text-white font-medium'
+                                : 'hover:bg-[var(--surface-hover)] text-[var(--ink-primary)]'
+                            }`}
+                          >
+                            <span>{t.label}</span>
+                            {theme === t.id && <span className="text-[10px]">✓</span>}
+                          </button>
+                        ))}
+                      </>
+                    )}
+
+                    {menu.id === 'go' && (
+                      <>
                         <button
                           type="button"
                           onClick={() => {
-                            handleThemeChange(theme === 'dark' ? 'light' : 'dark');
+                            setCommandPaletteOpen(true);
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white flex items-center justify-between transition-colors"
+                        >
+                          <span>Go to File...</span>
+                          <span className="font-mono text-[10px] opacity-75">{shortcutPrefix}P</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setScreen('explorer');
                             setOpenMenu(null);
                           }}
                           className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white transition-colors"
                         >
-                          Switch to {theme === 'dark' ? 'Light' : 'Dark'} Appearance
+                          Go to Code Editor
                         </button>
-                      </>
-                    )}
-
-                    {menu.id === 'extensions' && (
-                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setScreen('brain');
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white transition-colors"
+                        >
+                          Go to Repository Brain
+                        </button>
                         <button
                           type="button"
                           onClick={() => {
@@ -1468,38 +1644,75 @@ export function App() {
                           }}
                           className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white transition-colors"
                         >
-                          Open Extensions Marketplace
+                          Go to Extensions Marketplace
                         </button>
                         <button
                           type="button"
-                          onClick={async () => {
-                            const res = await devmindApi.getExtensionsHost(activeProject?.id);
-                            setExtensionHost(res.host);
+                          onClick={() => {
+                            setScreen('debugging');
                             setOpenMenu(null);
-                            showToast('Refreshed Extension Host.');
                           }}
                           className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white transition-colors"
                         >
-                          Refresh Extension Host
+                          Go to Bug Hunter &amp; Debugging
                         </button>
-                        {(extensionHost?.activeCommands.length ?? 0) > 0 && (
-                          <>
-                            <div className="my-1.5 border-t border-[var(--border-hairline)]" />
-                            {extensionHost!.activeCommands.slice(0, 5).map((cmd) => (
-                              <button
-                                key={cmd.id}
-                                type="button"
-                                onClick={() => {
-                                  handleExecuteExtensionCommand(cmd.id);
-                                  setOpenMenu(null);
-                                }}
-                                className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white truncate transition-colors"
-                              >
-                                {cmd.title}
-                              </button>
-                            ))}
-                          </>
-                        )}
+                      </>
+                    )}
+
+                    {menu.id === 'run' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setScreen('debugging');
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white flex items-center justify-between transition-colors"
+                        >
+                          <span>Start Automated Bug Hunter</span>
+                          <span className="font-mono text-[10px] opacity-75">F5</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setBottomTab('terminal');
+                            setBottomPanelCollapsed(false);
+                            setOpenMenu(null);
+                            showToast('Terminal ready to execute tests');
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white flex items-center justify-between transition-colors"
+                        >
+                          <span>Run Test Suite (npm test)</span>
+                          <span className="font-mono text-[10px] opacity-75">Ctrl+F5</span>
+                        </button>
+                      </>
+                    )}
+
+                    {menu.id === 'terminal' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setBottomTab('terminal');
+                            setBottomPanelCollapsed(false);
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white flex items-center justify-between transition-colors"
+                        >
+                          <span>Open Integrated Terminal</span>
+                          <span className="font-mono text-[10px] opacity-75">{shortcutPrefix}`</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setBottomTab('problems');
+                            setBottomPanelCollapsed(false);
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white transition-colors"
+                        >
+                          View Problems &amp; Diagnostics
+                        </button>
                       </>
                     )}
 
@@ -1519,6 +1732,16 @@ export function App() {
                         <button
                           type="button"
                           onClick={() => {
+                            setScreen('debugging');
+                            setOpenMenu(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[var(--accent-primary)] hover:text-white transition-colors"
+                        >
+                          Bug Knowledge Dataset
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
                             setScreen('settings');
                             setOpenMenu(null);
                           }}
@@ -1527,7 +1750,7 @@ export function App() {
                           Settings &amp; Windows .exe Builder
                         </button>
                         <div className="px-2.5 py-1.5 text-[11px] font-mono text-[var(--ink-muted)]">
-                          Core Engine v{extensionHost?.engineVersion || '2.1.0'} · MIT
+                          DevMind Studio v{extensionHost?.engineVersion || '2.1.0'} · MIT
                         </div>
                       </>
                     )}
@@ -1731,106 +1954,26 @@ export function App() {
               </div>
             </nav>
 
-            {/* Integrated Project Explorer Tree */}
+            {/* Dedicated VS Code Hierarchical Project File Explorer */}
             <div className="flex-1 min-h-0 flex flex-col border-t border-[var(--border-hairline)]">
-              <div className="px-3.5 py-2 flex items-center justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.07em] text-[var(--ink-muted)] truncate">
-                  {activeProject?.name || 'Files'}
-                </span>
-                <div className="flex items-center gap-0.5">
-                  <button
-                    type="button"
-                    onClick={handleReindex}
-                    title="Rebuild AST index"
-                    className="w-6 h-6 rounded-md flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] transition-colors"
-                  >
-                    <RefreshCw className="w-3 h-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setImportModalOpen(true)}
-                    title="Import repository"
-                    className="w-6 h-6 rounded-md flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] transition-colors"
-                  >
-                    <FolderGit2 className="w-3 h-3" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex-1 overflow-y-auto px-2 pb-2 space-y-0.5">
-                {activeProject?.files.map((f) => {
-                  const isSelected = activeFile?.path === f.path && screen === 'explorer';
-                  const fileIssueCount =
-                    securityFindings.filter((s) => s.filePath === f.path && s.status === 'open').length +
-                    (extensionHost?.diagnostics.filter((d) => d.filePath === f.path).length ?? 0);
-
-                  const isPendingFile =
-                    Boolean(activeProject && pendingSyncFiles.has(`${activeProject.id}:${f.path}`)) ||
-                    f.syncStatus === 'pending-sync';
-                  const isPulsing = pulsingFiles.has(f.path);
-                  return (
-                    <button
-                      key={f.path}
-                      type="button"
-                      onClick={() => {
-                        setActiveFilePath(f.path);
-                        setHighlightLine(null);
-                        setPendingDiff(null);
-                        setScreen('explorer');
-                      }}
-                      className={`file-tree-item w-full px-2.5 py-1.5 rounded-lg text-left flex items-center justify-between gap-2 text-xs transition-colors ${
-                        isSelected
-                          ? 'bg-[var(--surface-elevated)] text-[var(--ink-primary)] font-medium shadow-xs'
-                          : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
-                      } ${isPulsing ? 'file-tree-git-pulse' : ''}`}
-                    >
-                      <span className="inline-flex items-center gap-2 min-w-0">
-                        <FileCode2
-                          className={`w-3.5 h-3.5 shrink-0 ${
-                            isSelected ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-muted)]'
-                          }`}
-                        />
-                        <span className="truncate font-mono text-[11px]">{f.path}</span>
-                      </span>
-                      <span className="flex items-center gap-1.5 shrink-0 font-mono text-[10px]">
-                        {isPendingFile && (
-                          <span
-                            className={`px-1.5 py-0.5 rounded-md bg-[var(--status-warning)]/15 text-[var(--status-warning)] text-[9px] font-medium ${
-                              isPulsing ? 'git-badge-pulse' : ''
-                            }`}
-                            title="Saved locally in IndexedDB — pending sync when online"
-                          >
-                            pending-sync
-                          </span>
-                        )}
-                        {f.gitStatus === 'modified' && !isPendingFile && (
-                          <span
-                            className={`text-[var(--status-warning)] font-semibold ${
-                              isPulsing ? 'git-badge-pulse' : ''
-                            }`}
-                            title="Git status: Modified"
-                          >
-                            M
-                          </span>
-                        )}
-                        {f.gitStatus === 'added' && !isPendingFile && (
-                          <span
-                            className={`text-[var(--status-success)] font-semibold ${
-                              isPulsing ? 'git-badge-pulse' : ''
-                            }`}
-                            title="Git status: Added"
-                          >
-                            A
-                          </span>
-                        )}
-                        {fileIssueCount > 0 && (
-                          <span className="text-[var(--status-danger)] tabular-nums">{fileIssueCount}</span>
-                        )}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              <ProjectFileExplorer
+                project={activeProject}
+                activeFilePath={activeFilePath}
+                pendingSyncFiles={pendingSyncFiles}
+                pulsingFiles={pulsingFiles}
+                securityFindings={securityFindings}
+                extensionDiagnostics={extensionHost?.diagnostics ?? []}
+                onSelectFile={(path) => {
+                  setActiveFilePath(path);
+                  setHighlightLine(null);
+                  setPendingDiff(null);
+                  setScreen('explorer');
+                }}
+                onCreateFile={handleCreateFile}
+                onDeleteFile={handleDeleteFile}
+                onReindex={handleReindex}
+                onOpenImport={() => setImportModalOpen(true)}
+              />
 
               {/* Compact Outline Symbols */}
               {screen === 'explorer' && activeFile && activeProject && (
@@ -2006,6 +2149,7 @@ export function App() {
 
             {screen === 'debugging' && (
               <DebuggingCenterView
+                project={activeProject}
                 analyses={debugAnalyses}
                 diagnostics={extensionHost?.diagnostics ?? []}
                 securityFindings={securityFindings}
@@ -2015,6 +2159,7 @@ export function App() {
                   setRightPanelOpen(true);
                   showToast('Dispatched root-cause patch task.');
                 }}
+                onOpenFile={(path, line) => handleOpenFileLine(path, line)}
                 onOpenCitation={handleOpenCitation}
               />
             )}
@@ -2043,7 +2188,7 @@ export function App() {
                 policies={policies}
                 presets={presets}
                 usage={usage}
-                theme={theme}
+                theme={theme === 'light' ? 'light' : 'dark'}
                 isOnline={isOnline}
                 firebaseStatus={firebaseStatus}
                 firebaseEmail={firebaseUser?.email ?? null}

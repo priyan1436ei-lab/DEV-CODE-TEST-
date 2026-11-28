@@ -386,6 +386,34 @@ async function runSuite() {
       assert.ok(Array.isArray(audit.json.auditLogs) && audit.json.auditLogs.length >= 1);
     });
 
+    await test('Integrated Terminal Runner handles shell commands, cd navigation, and audit logs', async () => {
+      // Test basic echo
+      const termRes = await apiRequest(baseUrl, 'POST', '/api/v1/terminal/exec', {
+        token,
+        body: { command: 'node -v', projectId: createdProjectId },
+      });
+      assert.equal(termRes.status, 200);
+      assert.ok(termRes.json.stdout.includes('v') || termRes.json.exitCode === 0);
+      assert.ok(typeof termRes.json.durationMs === 'number');
+
+      // Test cd navigation
+      const cdRes = await apiRequest(baseUrl, 'POST', '/api/v1/terminal/exec', {
+        token,
+        body: { command: 'cd ..', cwd: process.cwd() },
+      });
+      assert.equal(cdRes.status, 200);
+      assert.equal(cdRes.json.exitCode, 0);
+      assert.ok(cdRes.json.stdout.includes('Current directory'));
+    });
+
+    await test('Open VSX Live Marketplace search endpoint responds', async () => {
+      const vsxRes = await apiRequest(baseUrl, 'GET', '/api/v1/extensions/marketplace/search?query=prettier&size=5', {
+        token,
+      });
+      assert.equal(vsxRes.status, 200);
+      assert.ok(Array.isArray(vsxRes.json.extensions));
+    });
+
     await test('State persists cleanly to writable %APPDATA%-equivalent directory & Logout revokes session', async () => {
       const stateFile = path.join(tmpDataDir, 'devmind-state.json');
       assert.ok(fs.existsSync(stateFile), 'devmind-state.json not written to DEVMIND_DATA_DIR');

@@ -80,7 +80,8 @@ export async function startServer(
     next();
   });
 
-  app.use(express.json({ limit: '10mb' }));
+  app.use(express.json({ limit: '100mb' }));
+  app.use(express.urlencoded({ limit: '100mb', extended: true }));
   app.use(
     (
       err: unknown,
@@ -90,6 +91,12 @@ export async function startServer(
     ) => {
       if (err instanceof SyntaxError && 'body' in (err as object)) {
         return res.status(400).json({ error: 'Malformed JSON request payload.' });
+      }
+      const errObj = err as { type?: string; status?: number; statusCode?: number } | null;
+      if (errObj && (errObj.type === 'entity.too.large' || errObj.status === 413 || errObj.statusCode === 413)) {
+        return res.status(413).json({
+          error: 'Workspace payload is too large. Please exclude virtual environment (.venv / venv), build output, or large binaries.',
+        });
       }
       next(err);
     }
@@ -626,6 +633,68 @@ export async function startServer(
     }
   });
 
+  // Open VSX Live Marketplace API (Real-world VS Code Extensions search & discovery)
+  app.get('/api/v1/extensions/marketplace/search', async (req, res) => {
+    try {
+      const query = typeof req.query.query === 'string' ? req.query.query.trim() : '';
+      const size = typeof req.query.size === 'string' ? Math.min(parseInt(req.query.size, 10) || 20, 50) : 20;
+      const offset = typeof req.query.offset === 'string' ? parseInt(req.query.offset, 10) || 0 : 0;
+
+      const openVsxUrl = `https://open-vsx.org/api/-/search?query=${encodeURIComponent(query)}&size=${size}&offset=${offset}`;
+      const response = await fetch(openVsxUrl, {
+        headers: {
+          'User-Agent': 'DevMind-Studio/2.2 (VSCode-Compatible-Client)',
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(10000),
+      });
+
+      if (!response.ok) {
+        return res.status(502).json({ error: `Open VSX Registry returned status ${response.status}` });
+      }
+
+      const data = (await response.json()) as {
+        totalSize?: number;
+        extensions?: Array<{
+          namespace: string;
+          name: string;
+          displayName?: string;
+          description?: string;
+          version: string;
+          downloadCount?: number;
+          averageRating?: number;
+          reviewCount?: number;
+          files?: { icon?: string };
+          repository?: string;
+          homepage?: string;
+          categories?: string[];
+        }>;
+      };
+
+      res.json({
+        total: data.totalSize || 0,
+        extensions: (data.extensions || []).map((ext) => ({
+          id: `${ext.namespace}.${ext.name}`,
+          namespace: ext.namespace,
+          name: ext.name,
+          displayName: ext.displayName || ext.name,
+          description: ext.description || 'VS Code extension from Open VSX Registry',
+          version: ext.version,
+          publisher: ext.namespace,
+          downloadCount: ext.downloadCount || 0,
+          averageRating: ext.averageRating || 5,
+          reviewCount: ext.reviewCount || 0,
+          iconUrl: ext.files?.icon || null,
+          repository: ext.repository || null,
+          homepage: ext.homepage || null,
+          categories: ext.categories || ['Utility'],
+        })),
+      });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to search Open VSX marketplace' });
+    }
+  });
+
   // Repository-Aware Chat
   app.get('/api/v1/projects/:id/chat', (req, res) => {
     try {
@@ -852,7 +921,9 @@ export async function startServer(
       }
 
       let workingDir = process.cwd();
-      if (projectId && typeof projectId === 'string') {
+      if (cwd && typeof cwd === 'string' && fs.existsSync(cwd)) {
+        workingDir = path.resolve(cwd);
+      } else if (projectId && typeof projectId === 'string') {
         try {
           const proj = store.getProject(projectId);
           if (proj.localPath && fs.existsSync(proj.localPath)) {
@@ -861,11 +932,51 @@ export async function startServer(
         } catch {
           // Fall back to process.cwd()
         }
-      } else if (cwd && typeof cwd === 'string' && fs.existsSync(cwd)) {
-        workingDir = path.resolve(cwd);
       }
 
       const startMs = Date.now();
+      const trimmed = command.trim();
+
+      // Built-in directory navigation: cd & pwd
+      if (trimmed === 'cd' || trimmed === 'pwd') {
+        return res.json({
+          command,
+          cwd: workingDir,
+          stdout: workingDir + '\n',
+          stderr: '',
+          exitCode: 0,
+          durationMs: Date.now() - startMs,
+          timestamp: new Date().toISOString(),
+        });
+      }
+
+      if (trimmed.startsWith('cd ') || trimmed.startsWith('cd\t')) {
+        const target = trimmed.slice(3).trim().replace(/^['"]|['"]$/g, '');
+        const targetResolved = path.resolve(workingDir, target);
+        if (fs.existsSync(targetResolved) && fs.statSync(targetResolved).isDirectory()) {
+          workingDir = targetResolved;
+          return res.json({
+            command,
+            cwd: workingDir,
+            stdout: `Current directory: ${workingDir}\n`,
+            stderr: '',
+            exitCode: 0,
+            durationMs: Date.now() - startMs,
+            timestamp: new Date().toISOString(),
+          });
+        } else {
+          return res.json({
+            command,
+            cwd: workingDir,
+            stdout: '',
+            stderr: `cd: The system cannot find the path specified: "${target}"\n`,
+            exitCode: 1,
+            durationMs: Date.now() - startMs,
+            timestamp: new Date().toISOString(),
+          });
+        }
+      }
+
       const isWin = process.platform === 'win32';
       const shell = isWin ? 'powershell.exe' : '/bin/sh';
       exec(command, { cwd: workingDir, timeout: 45_000, maxBuffer: 1024 * 1024 * 8, shell }, (error, stdout, stderr) => {

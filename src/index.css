@@ -65,6 +65,102 @@
   --apple-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* VS Code One Dark Pro Theme */
+.theme-one-dark {
+  color-scheme: dark;
+  --surface-canvas: #21252b;
+  --surface-chrome: rgba(33, 37, 43, 0.90);
+  --surface-sidebar: #282c34;
+  --surface-elevated: #2c313a;
+  --surface-subtle: #242830;
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --surface-active: rgba(97, 175, 239, 0.22);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --ink-primary: #abb2bf;
+  --ink-secondary: #828997;
+  --ink-muted: #5c6370;
+  --accent-primary: #61afef;
+  --accent-hover: #4ca2e6;
+  --accent-soft: rgba(97, 175, 239, 0.18);
+  --status-success: #98c379;
+  --status-warning: #e5c07b;
+  --status-danger: #e06c75;
+  --status-info: #56b6c2;
+}
+
+/* Tokyo Night Storm Theme */
+.theme-tokyo-night {
+  color-scheme: dark;
+  --surface-canvas: #1f2335;
+  --surface-chrome: rgba(31, 35, 53, 0.92);
+  --surface-sidebar: #24283b;
+  --surface-elevated: #292e42;
+  --surface-subtle: #1a1b26;
+  --surface-hover: rgba(255, 255, 255, 0.07);
+  --surface-active: rgba(122, 162, 247, 0.22);
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --ink-primary: #c0caf5;
+  --ink-secondary: #9aa5ce;
+  --ink-muted: #565f89;
+  --accent-primary: #7aa2f7;
+  --accent-hover: #bb9af7;
+  --accent-soft: rgba(122, 162, 247, 0.20);
+  --status-success: #9ece6a;
+  --status-warning: #e0af68;
+  --status-danger: #f7768e;
+  --status-info: #7dcfff;
+}
+
+/* GitHub Dark High Contrast */
+.theme-github-dark {
+  color-scheme: dark;
+  --surface-canvas: #010409;
+  --surface-chrome: rgba(13, 17, 23, 0.94);
+  --surface-sidebar: #0d1117;
+  --surface-elevated: #161b22;
+  --surface-subtle: #0d1117;
+  --surface-hover: rgba(255, 255, 255, 0.09);
+  --surface-active: rgba(47, 129, 247, 0.24);
+  --border-hairline: #30363d;
+  --border-strong: #6e7681;
+  --ink-primary: #f0f6fc;
+  --ink-secondary: #8b949e;
+  --ink-muted: #6e7681;
+  --accent-primary: #2f81f7;
+  --accent-hover: #58a6ff;
+  --accent-soft: rgba(47, 129, 247, 0.22);
+  --status-success: #3fb950;
+  --status-warning: #d29922;
+  --status-danger: #f85149;
+  --status-info: #58a6ff;
+}
+
+/* Cyberpunk Synthwave Glass */
+.theme-cyberpunk {
+  color-scheme: dark;
+  --surface-canvas: #130924;
+  --surface-chrome: rgba(24, 12, 46, 0.90);
+  --surface-sidebar: #1a0f35;
+  --surface-elevated: #241447;
+  --surface-subtle: #170d30;
+  --surface-hover: rgba(255, 42, 109, 0.12);
+  --surface-active: rgba(5, 217, 232, 0.24);
+  --border-hairline: rgba(255, 42, 109, 0.25);
+  --border-strong: rgba(5, 217, 232, 0.40);
+  --ink-primary: #f8f8f2;
+  --ink-secondary: #d1c4e9;
+  --ink-muted: #8472a6;
+  --accent-primary: #ff2a6d;
+  --accent-hover: #05d9e8;
+  --accent-soft: rgba(255, 42, 109, 0.22);
+  --status-success: #05d9e8;
+  --status-warning: #ffb86c;
+  --status-danger: #ff5555;
+  --status-info: #bd93f9;
+}
+
 html,
 body,
 #root {

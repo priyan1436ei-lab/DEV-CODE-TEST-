@@ -1,26 +1,43 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
+  AlertCircle,
   AlertTriangle,
+  BookOpen,
   Bug,
+  CheckCircle2,
+  ExternalLink,
   FileCode2,
+  Info,
   Loader2,
   Search,
+  ShieldAlert,
+  Sparkles,
+  Wand2,
   Wrench,
 } from 'lucide-react';
+import {
+  BUG_KNOWLEDGE_DATASET,
+  BugKnowledgeEntry,
+  CodeBugRecommendation,
+  analyzeProjectBugs,
+} from '../services/bugRecommendationEngine';
 import type {
   CodeCitation,
   DebugAnalysis,
   ExtensionDiagnostic,
+  Project,
   SecurityFinding,
 } from '../types/devmind';
 
 interface DebuggingCenterViewProps {
+  project?: Project | null;
   analyses: DebugAnalysis[];
   diagnostics: ExtensionDiagnostic[];
   securityFindings: SecurityFinding[];
   onAnalyzeError: (errorLog: string) => Promise<void>;
   onFixWithAgent: (prompt: string) => Promise<void>;
   onOpenCitation: (citation: CodeCitation) => void;
+  onOpenFile?: (path: string, line?: number) => void;
 }
 
 const SAMPLE_STACK_TRACE = `TypeError: Cannot read properties of null (reading 'role')
@@ -29,6 +46,7 @@ const SAMPLE_STACK_TRACE = `TypeError: Cannot read properties of null (reading '
     at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)`;
 
 export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
+  project,
   analyses,
   diagnostics,
   securityFindings,
@@ -36,12 +54,33 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
   onFixWithAgent,
   onOpenCitation,
 }) => {
+  const [activeTab, setActiveTab] = useState<'recommendations' | 'analyzer' | 'dataset'>('recommendations');
   const [errorLog, setErrorLog] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
   const [dispatchingId, setDispatchingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [datasetSearch, setDatasetSearch] = useState('');
+  const [selectedBugEntry, setSelectedBugEntry] = useState<BugKnowledgeEntry>(BUG_KNOWLEDGE_DATASET[0]);
 
   const openFindings = securityFindings.filter((f) => f.status === 'open');
+
+  // Live scan workspace files against our bug recommendation dataset
+  const liveRecommendations = useMemo(() => {
+    if (!project?.files || project.files.length === 0) return [];
+    return analyzeProjectBugs(project.files);
+  }, [project?.files]);
+
+  const filteredDataset = useMemo(() => {
+    const q = datasetSearch.trim().toLowerCase();
+    if (!q) return BUG_KNOWLEDGE_DATASET;
+    return BUG_KNOWLEDGE_DATASET.filter(
+      (b) =>
+        b.title.toLowerCase().includes(q) ||
+        b.tag.toLowerCase().includes(q) ||
+        b.description.toLowerCase().includes(q) ||
+        (b.cwe && b.cwe.toLowerCase().includes(q))
+    );
+  }, [datasetSearch]);
 
   const handleLoadActiveProblems = () => {
     const lines: string[] = [];
@@ -84,151 +123,454 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
     }
   };
 
+  const handleFixRecommendation = async (rec: CodeBugRecommendation) => {
+    const prompt = `Fix ${rec.title} (${rec.ruleId}) in ${rec.filePath} line ${rec.line}.\n\nFlawed line:\n\`\`\`\n${rec.snippet}\n\`\`\`\n\nExplanation:\n${rec.explanation}\n\nResolution guide:\n${rec.resolutionGuide}\n\nPlease apply the recommended safe pattern cleanly.`;
+    setDispatchingId(rec.id);
+    try {
+      await onFixWithAgent(prompt);
+    } finally {
+      setDispatchingId(null);
+    }
+  };
+
   return (
-    <div className="h-full overflow-y-auto bg-[var(--surface-canvas)] p-6 space-y-6">
-      {/* Header */}
+    <div className="h-full overflow-y-auto bg-[var(--surface-canvas)] p-6 space-y-6 select-text">
+      {/* View Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
         <div>
-          <h1 className="text-lg font-semibold text-[var(--ink-primary)] tracking-tight">
-            Diagnostics & Root Cause Analyzer
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg font-semibold text-[var(--ink-primary)] tracking-tight">
+              Debugging & Bug Recommendation Center
+            </h1>
+            <span className="px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)] font-mono text-[10.5px] font-semibold">
+              v2.2
+            </span>
+          </div>
           <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-            Correlate runtime stack traces, compiler logs, and workspace diagnostics against indexed AST symbols.
+            Real-time code flaw detection, automated bug resolution guides, and offline defect datasets.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* Tab Controls */}
+        <div className="flex items-center p-0.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-xs font-medium">
           <button
             type="button"
-            onClick={handleLoadActiveProblems}
-            className="h-8 px-3 text-xs font-medium rounded-[4px] border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] inline-flex items-center gap-1.5"
+            onClick={() => setActiveTab('recommendations')}
+            className={`px-3 py-1.5 rounded-[6px] transition-colors flex items-center gap-1.5 ${
+              activeTab === 'recommendations'
+                ? 'bg-[var(--surface-elevated)] text-[var(--accent-primary)] font-semibold shadow-xs'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+            }`}
           >
-            <AlertTriangle className="w-3.5 h-3.5 text-[var(--status-warning)]" />
-            Import Active Problems ({openFindings.length + diagnostics.length})
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Code Recommendations ({liveRecommendations.length})</span>
           </button>
-
           <button
             type="button"
-            onClick={() => setErrorLog(SAMPLE_STACK_TRACE)}
-            className="h-8 px-3 text-xs font-medium rounded-[4px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)]"
+            onClick={() => setActiveTab('analyzer')}
+            className={`px-3 py-1.5 rounded-[6px] transition-colors flex items-center gap-1.5 ${
+              activeTab === 'analyzer'
+                ? 'bg-[var(--surface-elevated)] text-[var(--accent-primary)] font-semibold shadow-xs'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+            }`}
           >
-            Load Sample Trace
+            <Bug className="w-3.5 h-3.5" />
+            <span>Stack Trace Analyzer</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('dataset')}
+            className={`px-3 py-1.5 rounded-[6px] transition-colors flex items-center gap-1.5 ${
+              activeTab === 'dataset'
+                ? 'bg-[var(--surface-elevated)] text-[var(--accent-primary)] font-semibold shadow-xs'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Bug Knowledge Dataset ({BUG_KNOWLEDGE_DATASET.length})</span>
           </button>
         </div>
       </div>
 
-      {/* Input Form */}
-      <form
-        onSubmit={handleAnalyze}
-        className="border border-[var(--border-hairline)] rounded-[4px] bg-[var(--surface-elevated)] p-4 space-y-3"
-      >
-        <div className="flex items-center justify-between">
-          <label htmlFor="debug-trace-input" className="text-xs font-semibold text-[var(--ink-primary)]">
-            Runtime Exception / Diagnostic Log
-          </label>
-          <span className="text-[11px] font-mono text-[var(--ink-muted)]">
-            Secret redaction runs before provider dispatch
-          </span>
-        </div>
-
-        <textarea
-          id="debug-trace-input"
-          value={errorLog}
-          onChange={(e) => setErrorLog(e.target.value)}
-          rows={6}
-          placeholder="Paste a Node.js/TypeScript stack trace, HTTP 500 error log, or diagnostic output..."
-          className="w-full p-3 text-xs font-mono rounded-[4px] bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--accent-primary)] resize-y"
-        />
-
-        {errorMessage && (
-          <div className="text-xs text-[var(--status-danger)]">{errorMessage}</div>
-        )}
-
-        <div className="flex items-center justify-end">
-          <button
-            type="submit"
-            disabled={analyzing || !errorLog.trim()}
-            className="h-8 px-4 text-xs font-medium rounded-[4px] bg-[var(--accent-primary)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-40 inline-flex items-center gap-1.5"
-          >
-            {analyzing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
-            Analyze Root Cause
-          </button>
-        </div>
-      </form>
-
-      {/* Recorded Analyses */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-          Analysis History ({analyses.length})
-        </h2>
-
-        {analyses.length === 0 ? (
-          <div className="p-8 text-center border border-dashed border-[var(--border-hairline)] rounded-[4px] text-xs text-[var(--ink-muted)]">
-            No diagnostic analyses recorded for this repository yet.
+      {/* Tab 1: Live Code Recommendations */}
+      {activeTab === 'recommendations' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              Detected Defects & Fix Recommendations ({liveRecommendations.length})
+            </span>
+            <span className="text-xs text-[var(--ink-secondary)] font-mono">
+              Workspace: {project?.name || 'Active Project'}
+            </span>
           </div>
-        ) : (
-          <div className="space-y-3">
-            {analyses.map((analysis) => (
-              <div
-                key={analysis.id}
-                className="border border-[var(--border-hairline)] rounded-[4px] bg-[var(--surface-elevated)] overflow-hidden"
-              >
-                <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <Bug className="w-4 h-4 text-[var(--status-danger)] shrink-0" />
-                      <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
-                        {analysis.rootCause}
-                      </h3>
+
+          {liveRecommendations.length === 0 ? (
+            <div className="p-8 text-center border border-dashed border-[var(--border-hairline)] rounded-xl bg-[var(--surface-subtle)] space-y-2">
+              <CheckCircle2 className="w-8 h-8 text-[var(--status-success)] mx-auto" />
+              <p className="text-sm font-semibold text-[var(--ink-primary)]">No Code Defects Detected!</p>
+              <p className="text-xs text-[var(--ink-secondary)] max-w-md mx-auto">
+                All source files pass the built-in static defect analyzer without SQL injection, unhandled promises, or hardcoded secrets.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4">
+              {liveRecommendations.map((rec) => (
+                <div
+                  key={rec.id}
+                  className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] overflow-hidden shadow-xs"
+                >
+                  <div className="p-4 border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)] flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${
+                            rec.severity === 'critical'
+                              ? 'bg-[var(--status-danger)]/15 text-[var(--status-danger)]'
+                              : rec.severity === 'high'
+                              ? 'bg-[var(--status-warning)]/15 text-[var(--status-warning)]'
+                              : 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                          }`}
+                        >
+                          {rec.severity}
+                        </span>
+                        <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
+                          {rec.title}
+                        </h3>
+                        <span className="font-mono text-xs text-[var(--ink-muted)]">
+                          {rec.ruleId}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex items-center gap-2 text-xs font-mono text-[var(--accent-primary)]">
+                        <span>{rec.filePath}:{rec.line}</span>
+                      </div>
                     </div>
-                    <div className="mt-1 text-[11px] font-mono text-[var(--ink-muted)]">
-                      Confidence: {analysis.confidence.toUpperCase()} · Model: {analysis.modelUsed} ·{' '}
-                      {new Date(analysis.createdAt).toLocaleString()}
-                    </div>
+
+                    <button
+                      type="button"
+                      disabled={dispatchingId !== null}
+                      onClick={() => handleFixRecommendation(rec)}
+                      className="h-8 px-3.5 text-xs font-semibold rounded-lg bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-40 inline-flex items-center gap-1.5 shrink-0 transition-colors shadow-xs"
+                    >
+                      {dispatchingId === rec.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Wand2 className="w-3.5 h-3.5" />
+                      )}
+                      <span>Fix with AI Agent</span>
+                    </button>
                   </div>
 
-                  <button
-                    type="button"
-                    disabled={dispatchingId !== null}
-                    onClick={() => handleDispatchFix(analysis)}
-                    className="h-8 px-3 text-xs font-medium rounded-[4px] bg-[var(--accent-primary)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-40 inline-flex items-center gap-1.5 shrink-0"
-                  >
-                    {dispatchingId === analysis.id ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Wrench className="w-3.5 h-3.5" />
-                    )}
-                    Dispatch Patch Task
-                  </button>
-                </div>
-
-                <div className="p-4 space-y-3">
-                  <p className="text-xs text-[var(--ink-secondary)] leading-relaxed whitespace-pre-wrap">
-                    {analysis.explanation}
-                  </p>
-
-                  {analysis.affectedFiles.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] text-[var(--ink-muted)]">Affected Symbols:</span>
-                      {analysis.affectedFiles.map((cit, i) => (
-                        <button
-                          key={`${cit.filePath}:${cit.startLine}:${i}`}
-                          type="button"
-                          onClick={() => onOpenCitation(cit)}
-                          className="px-2 py-1 text-[11px] font-mono rounded-[3px] border border-[var(--border-hairline)] bg-[var(--surface-canvas)] text-[var(--accent-primary)] hover:border-[var(--accent-primary)] inline-flex items-center gap-1"
-                        >
-                          <FileCode2 className="w-3 h-3" />
-                          {cit.filePath}:{cit.startLine}
-                        </button>
-                      ))}
+                  <div className="p-4 space-y-3.5 text-xs">
+                    {/* Flawed Snippet */}
+                    <div>
+                      <span className="text-[10.5px] uppercase font-semibold text-[var(--ink-muted)] block mb-1">
+                        Detected Flawed Line:
+                      </span>
+                      <pre className="p-2.5 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)] font-mono text-[11px] text-[var(--status-danger)] overflow-x-auto">
+                        {rec.snippet}
+                      </pre>
                     </div>
-                  )}
+
+                    {/* Why is it bad */}
+                    <div className="p-3 rounded-lg border border-[var(--status-danger)]/20 bg-[var(--status-danger)]/5">
+                      <div className="font-semibold text-[var(--status-danger)] mb-1 flex items-center gap-1.5">
+                        <AlertCircle className="w-3.5 h-3.5" />
+                        <span>Why this code is problematic:</span>
+                      </div>
+                      <p className="text-[var(--ink-primary)] leading-relaxed">
+                        {rec.explanation}
+                      </p>
+                    </div>
+
+                    {/* How to resolve */}
+                    <div className="p-3 rounded-lg border border-[var(--status-success)]/20 bg-[var(--status-success)]/5">
+                      <div className="font-semibold text-[var(--status-success)] mb-1 flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Recommended Resolution:</span>
+                      </div>
+                      <p className="text-[var(--ink-primary)] leading-relaxed">
+                        {rec.resolutionGuide}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab 2: Runtime Exception & Stack Trace Analyzer */}
+      {activeTab === 'analyzer' && (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              Stack Trace & Error Log Parser
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleLoadActiveProblems}
+                className="h-7 px-2.5 text-xs font-medium rounded border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] inline-flex items-center gap-1"
+              >
+                <AlertTriangle className="w-3 h-3 text-[var(--status-warning)]" />
+                Active Diagnostics ({openFindings.length + diagnostics.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setErrorLog(SAMPLE_STACK_TRACE)}
+                className="h-7 px-2.5 text-xs font-medium rounded border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              >
+                Sample Stack Trace
+              </button>
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleAnalyze}
+            className="border border-[var(--border-hairline)] rounded-xl bg-[var(--surface-elevated)] p-4 space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <label htmlFor="debug-trace-input" className="text-xs font-semibold text-[var(--ink-primary)]">
+                Paste Error Trace or Diagnostic Output
+              </label>
+              <span className="text-[11px] font-mono text-[var(--ink-muted)]">
+                Local redaction active
+              </span>
+            </div>
+
+            <textarea
+              id="debug-trace-input"
+              value={errorLog}
+              onChange={(e) => setErrorLog(e.target.value)}
+              rows={5}
+              placeholder="Paste a Node.js/TypeScript stack trace, HTTP 500 error log, or diagnostic output..."
+              className="w-full p-3 text-xs font-mono rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--accent-primary)] resize-y"
+            />
+
+            {errorMessage && (
+              <div className="text-xs text-[var(--status-danger)]">{errorMessage}</div>
+            )}
+
+            <div className="flex items-center justify-end">
+              <button
+                type="submit"
+                disabled={analyzing || !errorLog.trim()}
+                className="h-8 px-4 text-xs font-semibold rounded-lg bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-40 inline-flex items-center gap-1.5"
+              >
+                {analyzing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+                Analyze Root Cause
+              </button>
+            </div>
+          </form>
+
+          {/* Historical analyses */}
+          <div className="space-y-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              Analysis History ({analyses.length})
+            </h2>
+
+            {analyses.length === 0 ? (
+              <div className="p-8 text-center border border-dashed border-[var(--border-hairline)] rounded-xl text-xs text-[var(--ink-muted)]">
+                No diagnostic analyses recorded for this repository yet.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {analyses.map((analysis) => (
+                  <div
+                    key={analysis.id}
+                    className="border border-[var(--border-hairline)] rounded-xl bg-[var(--surface-elevated)] overflow-hidden"
+                  >
+                    <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <Bug className="w-4 h-4 text-[var(--status-danger)] shrink-0" />
+                          <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
+                            {analysis.rootCause}
+                          </h3>
+                        </div>
+                        <div className="mt-1 text-[11px] font-mono text-[var(--ink-muted)]">
+                          Confidence: {analysis.confidence.toUpperCase()} · Model: {analysis.modelUsed}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={dispatchingId !== null}
+                        onClick={() => handleDispatchFix(analysis)}
+                        className="h-8 px-3 text-xs font-medium rounded-lg bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-40 inline-flex items-center gap-1.5 shrink-0"
+                      >
+                        {dispatchingId === analysis.id ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Wrench className="w-3.5 h-3.5" />
+                        )}
+                        <span>Dispatch Fix</span>
+                      </button>
+                    </div>
+
+                    <div className="p-4 space-y-3 text-xs">
+                      <div>
+                        <span className="font-semibold text-[var(--ink-secondary)] block mb-1">
+                          Reasoning & Mechanism:
+                        </span>
+                        <p className="text-[var(--ink-primary)] leading-relaxed">
+                          {analysis.explanation}
+                        </p>
+                      </div>
+
+                      {analysis.affectedFiles && analysis.affectedFiles.length > 0 && (
+                        <div>
+                          <span className="font-semibold text-[var(--ink-secondary)] block mb-1">
+                            Source Citations:
+                          </span>
+                          <div className="flex flex-wrap gap-2">
+                            {analysis.affectedFiles.map((cite: CodeCitation, i: number) => (
+                              <button
+                                key={i}
+                                type="button"
+                                onClick={() => onOpenCitation(cite)}
+                                className="px-2 py-1 rounded bg-[var(--surface-subtle)] border border-[var(--border-hairline)] hover:border-[var(--accent-primary)] font-mono text-[11px] text-[var(--accent-primary)] flex items-center gap-1"
+                              >
+                                <FileCode2 className="w-3 h-3" />
+                                <span>{cite.filePath}:{cite.startLine}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Tab 3: Bug Knowledge Dataset */}
+      {activeTab === 'dataset' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[500px]">
+          {/* Left: List of Dataset Entries */}
+          <div className="lg:col-span-4 border border-[var(--border-hairline)] rounded-xl bg-[var(--surface-elevated)] flex flex-col overflow-hidden">
+            <div className="p-3 border-b border-[var(--border-hairline)]">
+              <input
+                type="text"
+                value={datasetSearch}
+                onChange={(e) => setDatasetSearch(e.target.value)}
+                placeholder="Search bug rules, CWEs, patterns..."
+                className="w-full h-8 px-2.5 text-xs rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
+              />
+            </div>
+
+            <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-hairline)]">
+              {filteredDataset.map((entry) => {
+                const isSelected = selectedBugEntry.id === entry.id;
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    onClick={() => setSelectedBugEntry(entry)}
+                    className={`w-full text-left p-3 transition-colors ${
+                      isSelected
+                        ? 'bg-[var(--accent-soft)] border-l-2 border-l-[var(--accent-primary)]'
+                        : 'hover:bg-[var(--surface-hover)]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1.5 mb-1">
+                      <span className="font-mono text-[10px] font-bold uppercase text-[var(--accent-primary)]">
+                        {entry.cwe || entry.id}
+                      </span>
+                      <span
+                        className={`text-[9px] uppercase px-1.5 py-0.5 rounded font-mono font-semibold ${
+                          entry.severity === 'critical'
+                            ? 'bg-[var(--status-danger)]/15 text-[var(--status-danger)]'
+                            : 'bg-[var(--status-warning)]/15 text-[var(--status-warning)]'
+                        }`}
+                      >
+                        {entry.severity}
+                      </span>
+                    </div>
+                    <div className="text-xs font-semibold text-[var(--ink-primary)] line-clamp-1">
+                      {entry.title}
+                    </div>
+                    <p className="text-[11px] text-[var(--ink-secondary)] line-clamp-2 mt-0.5">
+                      {entry.description}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right: Detailed Guide & Code Comparison */}
+          <div className="lg:col-span-8 border border-[var(--border-hairline)] rounded-xl bg-[var(--surface-elevated)] p-5 space-y-4 overflow-y-auto">
+            <div className="flex items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-[var(--accent-primary)]">
+                    {selectedBugEntry.cwe} · {selectedBugEntry.id}
+                  </span>
+                  <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-[var(--status-danger)]/15 text-[var(--status-danger)] font-mono font-semibold">
+                    {selectedBugEntry.severity}
+                  </span>
+                </div>
+                <h2 className="text-base font-bold text-[var(--ink-primary)] mt-1">
+                  {selectedBugEntry.title}
+                </h2>
+              </div>
+            </div>
+
+            {/* Explanation & Detection */}
+            <div className="space-y-3 text-xs leading-relaxed">
+              <div>
+                <span className="font-semibold uppercase tracking-wider text-[var(--ink-muted)] text-[10.5px] block mb-1">
+                  Why is this coding pattern bad?
+                </span>
+                <p className="text-[var(--ink-primary)] p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
+                  {selectedBugEntry.whyIsItBad}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)]">
+                  <span className="font-semibold text-[var(--ink-secondary)] block mb-1">
+                    🔍 How to Find this Bug:
+                  </span>
+                  <p className="text-[var(--ink-primary)]">{selectedBugEntry.howToFind}</p>
+                </div>
+                <div className="p-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)]">
+                  <span className="font-semibold text-[var(--status-success)] block mb-1">
+                    🛠️ How to Clear & Prevent:
+                  </span>
+                  <p className="text-[var(--ink-primary)]">{selectedBugEntry.howToClear}</p>
                 </div>
               </div>
-            ))}
+
+              {/* Code Examples */}
+              <div className="space-y-3 pt-2">
+                <div>
+                  <span className="text-[11px] font-semibold text-[var(--status-danger)] block mb-1">
+                    ❌ Flawed / Vulnerable Implementation:
+                  </span>
+                  <pre className="p-3 rounded-lg bg-[var(--surface-canvas)] border border-[var(--status-danger)]/30 font-mono text-[11px] text-[var(--status-danger)] overflow-x-auto">
+                    {selectedBugEntry.badCodeExample}
+                  </pre>
+                </div>
+
+                <div>
+                  <span className="text-[11px] font-semibold text-[var(--status-success)] block mb-1">
+                    ✅ Recommended Safe Implementation:
+                  </span>
+                  <pre className="p-3 rounded-lg bg-[var(--surface-canvas)] border border-[var(--status-success)]/30 font-mono text-[11px] text-[var(--status-success)] overflow-x-auto">
+                    {selectedBugEntry.goodCodeExample}
+                  </pre>
+                </div>
+              </div>
+            </div>
           </div>
-        )}
-      </section>
+        </div>
+      )}
     </div>
   );
 };

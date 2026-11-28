@@ -37,17 +37,58 @@ const DEFAULT_TEMPLATE_FILES = [
   },
 ];
 
-const IGNORE_PATTERNS = [
-  /node_modules/,
-  /\.git[\/\\]?/,
-  /\.next/,
-  /dist[\/\\]?/,
-  /build[\/\\]?/,
-  /\.(png|jpe?g|gif|webp|ico|svg|zip|tar|gz|exe|dll|so|dylib|bin|woff2?|ttf|eot)$/i,
+const IGNORED_DIRECTORY_NAMES = new Set([
+  'node_modules',
+  '.git',
+  '.venv',
+  'venv',
+  'env',
+  'env3',
+  'virtualenv',
+  '__pycache__',
+  'site-packages',
+  '.pytest_cache',
+  '.mypy_cache',
+  '.ruff_cache',
+  '.tox',
+  '.nox',
+  '.idea',
+  '.vscode',
+  'dist',
+  'build',
+  '.next',
+  '.nuxt',
+  '.svelte-kit',
+  '.output',
+  '.cache',
+  '.turbo',
+  'coverage',
+  '.nyc_output',
+  'vendor',
+  'target',
+  'bin',
+  'obj',
+  '.bundle',
+  '.gradle',
+  '.cargo',
+]);
+
+const IGNORED_PATH_SEGMENTS = [
+  /(^|\/)(node_modules|\.git|\.venv|venv|env|__pycache__|site-packages|\.pytest_cache|\.mypy_cache|\.ruff_cache|\.idea|\.vscode|dist|build|\.next|\.nuxt|\.svelte-kit|\.output|\.cache|\.turbo|coverage|vendor|target)(\/|$)/i,
 ];
 
+const IGNORED_EXTENSIONS = /\.(png|jpe?g|gif|webp|ico|svg|zip|tar|gz|bz2|7z|rar|exe|dll|so|dylib|bin|iso|dmg|woff2?|ttf|eot|pyc|pyo|pyd|whl|class|jar|war|db|sqlite|sqlite3|parquet|onnx|pt|pth|pkl|pickle|weights|lockb)$/i;
+
+export function shouldIgnorePath(fullPath: string): boolean {
+  const normalized = fullPath.replace(/\\/g, '/').replace(/^\/+/, '');
+  if (IGNORED_PATH_SEGMENTS.some((pattern) => pattern.test(normalized))) {
+    return true;
+  }
+  return IGNORED_EXTENSIONS.test(normalized);
+}
+
 function isTextFile(name: string): boolean {
-  return !IGNORE_PATTERNS.some((pattern) => pattern.test(name));
+  return !IGNORED_EXTENSIONS.test(name) && !shouldIgnorePath(name);
 }
 
 function normalizePath(rawPath: string): string {
@@ -100,15 +141,16 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
             const entryPath = currentPath ? `${currentPath}/${entry.name}` : entry.name;
 
             if (entry.kind === 'directory') {
-              if (['node_modules', '.git', 'dist', 'build', '.next', '.vscode'].includes(entry.name)) {
+              const lower = entry.name.toLowerCase();
+              if (IGNORED_DIRECTORY_NAMES.has(lower) || (entry.name.startsWith('.') && entry.name !== '.github')) {
                 continue;
               }
               await walk(entry as FileSystemDirectoryHandle, entryPath);
             } else if (entry.kind === 'file') {
-              if (!isTextFile(entry.name)) continue;
+              if (shouldIgnorePath(entryPath) || !isTextFile(entry.name)) continue;
               const fileHandle = entry as FileSystemFileHandle;
               const fileObj = await fileHandle.getFile();
-              if (fileObj.size > 1_000_000) continue; // skip files > 1MB
+              if (fileObj.size > 2_000_000) continue; // skip files > 2MB
               const text = await fileObj.text();
               const safe = normalizePath(entryPath);
               if (safe) {
@@ -153,11 +195,12 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
         setLocalPath(`C:\\Workspaces\\${rootDir}`);
       }
 
-      for (let i = 0; i < Math.min(fileList.length, 500); i++) {
+      for (let i = 0; i < fileList.length; i++) {
+        if (loaded.length >= 500) break;
         const f = fileList[i];
-        if (!isTextFile(f.name) || f.size > 1_000_000) continue;
-        const text = await f.text();
         const rel = f.webkitRelativePath || f.name;
+        if (shouldIgnorePath(rel) || !isTextFile(f.name) || f.size > 2_000_000) continue;
+        const text = await f.text();
         // Strip top-level directory prefix if uniform
         let clean = rel.replace(/\\/g, '/');
         if (rootDir && clean.startsWith(`${rootDir}/`)) {
@@ -185,9 +228,9 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
     const fileList = e.target.files;
     if (!fileList || fileList.length === 0) return;
     const loaded: Array<{ path: string; content: string }> = [];
-    for (let i = 0; i < Math.min(fileList.length, 100); i++) {
+    for (let i = 0; i < Math.min(fileList.length, 300); i++) {
       const f = fileList[i];
-      if (f.size > 1_000_000 || !isTextFile(f.name)) continue;
+      if (f.size > 2_000_000 || shouldIgnorePath(f.name) || !isTextFile(f.name)) continue;
       const content = await f.text();
       const safe = normalizePath(f.name);
       if (safe) {
@@ -209,9 +252,9 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
     if (!dt.files || dt.files.length === 0) return;
 
     const loaded: Array<{ path: string; content: string }> = [];
-    for (let i = 0; i < Math.min(dt.files.length, 100); i++) {
+    for (let i = 0; i < Math.min(dt.files.length, 300); i++) {
       const f = dt.files[i];
-      if (f.size > 1_000_000 || !isTextFile(f.name)) continue;
+      if (f.size > 2_000_000 || shouldIgnorePath(f.name) || !isTextFile(f.name)) continue;
       const text = await f.text();
       const safe = normalizePath(f.name);
       if (safe) loaded.push({ path: safe, content: text });
@@ -223,8 +266,9 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || files.length === 0) {
-      setError('Please provide a repository name and at least one source file.');
+    const filteredFiles = files.filter((f) => !shouldIgnorePath(f.path));
+    if (!name.trim() || filteredFiles.length === 0) {
+      setError('Please provide a repository name and at least one valid source file (.venv, build output, and node_modules are excluded).');
       return;
     }
     setError(null);
@@ -234,7 +278,7 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
         name: name.trim(),
         description: description.trim() || 'Imported workspace',
         localPath: localPath.trim() || `C:\\Workspaces\\${name.trim()}`,
-        files,
+        files: filteredFiles,
       });
       onClose();
     } catch (err) {
@@ -316,7 +360,7 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
               />
             </div>
             <p className="text-[11px] text-[var(--ink-secondary)]">
-              Or drag & drop your project folder directly into this window. Automatically imports code and skips node_modules & git.
+              Or drag & drop your project folder directly into this window. Automatically imports code and skips .venv, virtual environments, node_modules & build caches.
             </p>
           </div>
 
@@ -364,14 +408,26 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
                 <FileCode2 className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
                 Staged Files ({files.length})
               </span>
-              <button
-                type="button"
-                onClick={() => setFiles([])}
-                className="text-[10px] text-[var(--status-danger)] hover:underline flex items-center gap-1"
-              >
-                <Trash2 className="w-3 h-3" />
-                Clear
-              </button>
+              <div className="flex items-center gap-2.5">
+                {files.some((f) => shouldIgnorePath(f.path)) && (
+                  <button
+                    type="button"
+                    onClick={() => setFiles((prev) => prev.filter((f) => !shouldIgnorePath(f.path)))}
+                    className="text-[10px] text-[var(--accent-primary)] hover:underline flex items-center gap-1 font-medium"
+                    title="Remove virtualenv, build artifacts, and caches"
+                  >
+                    Filter .venv / cache ({files.filter((f) => shouldIgnorePath(f.path)).length})
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setFiles([])}
+                  className="text-[10px] text-[var(--status-danger)] hover:underline flex items-center gap-1"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  Clear
+                </button>
+              </div>
             </div>
 
             <div className="max-h-40 overflow-y-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] divide-y divide-[var(--border-hairline)] text-xs font-mono">

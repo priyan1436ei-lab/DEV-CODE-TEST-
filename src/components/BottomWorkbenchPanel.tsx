@@ -67,6 +67,7 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
   // Terminal state
   const [terminalInput, setTerminalInput] = useState('');
   const [terminalRunning, setTerminalRunning] = useState(false);
+  const [terminalCwd, setTerminalCwd] = useState<string>('');
   const [terminalHistory, setTerminalHistory] = useState<TerminalHistoryItem[]>([
     {
       id: 'init-1',
@@ -82,6 +83,10 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
   const [sentCommands, setSentCommands] = useState<string[]>([]);
   const terminalEndRef = useRef<HTMLDivElement>(null);
   const terminalInputRef = useRef<HTMLInputElement>(null);
+
+  const displayFolderName = terminalCwd
+    ? terminalCwd.split(/[/\\]/).filter(Boolean).pop() || projectName
+    : projectName;
 
   const executeCommand = async (cmdToRun: string) => {
     const trimmed = cmdToRun.trim();
@@ -101,7 +106,11 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
       const res = await devmindApi.executeTerminal({
         command: trimmed,
         projectId: activeProjectId,
+        cwd: terminalCwd || undefined,
       });
+      if (res.cwd) {
+        setTerminalCwd(res.cwd);
+      }
       setTerminalHistory((prev) => [
         ...prev,
         {
@@ -439,7 +448,7 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
                     { label: 'git status', cmd: 'git status' },
                     { label: 'node -v', cmd: 'node -v' },
                     { label: 'dir / ls', cmd: typeof navigator !== 'undefined' && navigator.userAgent.includes('Win') ? 'dir' : 'ls -la' },
-                    { label: 'npm run dev', cmd: 'npm run dev' },
+                    { label: 'pwd', cmd: 'pwd' },
                     { label: 'tsc --noEmit', cmd: 'npx tsc --noEmit' },
                   ].map((preset) => (
                     <button
@@ -474,7 +483,7 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
                 {terminalHistory.map((item) => (
                   <div key={item.id} className="space-y-1">
                     <div className="flex items-center gap-2 text-[var(--accent-primary)] font-semibold">
-                      <span className="text-[var(--status-success)]">devmind:{projectName} $</span>
+                      <span className="text-[var(--status-success)]">devmind:{displayFolderName} $</span>
                       <span>{item.command}</span>
                       <span className="text-[10px] text-[var(--ink-muted)] font-normal ml-auto">
                         {item.durationMs}ms
@@ -503,7 +512,7 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
                 className="px-3 py-2 border-t border-[var(--border-hairline)] bg-[var(--surface-subtle)] flex items-center gap-2"
               >
                 <span className="text-[var(--status-success)] font-semibold shrink-0">
-                  devmind:{projectName} $
+                  devmind:{displayFolderName} $
                 </span>
                 <input
                   ref={terminalInputRef}

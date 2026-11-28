@@ -135,7 +135,11 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
   const contentType = res.headers.get('content-type') || '';
   if (!contentType.includes('application/json')) {
-    throw new Error(`Unexpected non-JSON response from ${url} (HTTP ${res.status}).`);
+    const textBody = await res.text().catch(() => '');
+    if (res.status === 413) {
+      throw new Error('Project files payload is too large (HTTP 413). Virtual environment (.venv / venv) or binary build folders should be excluded.');
+    }
+    throw new Error(textBody.slice(0, 150) || `Unexpected non-JSON response from ${url} (HTTP ${res.status}).`);
   }
 
   const payload = await res.json();
@@ -940,5 +944,33 @@ export const devmindApi = {
       method: 'POST',
       body: JSON.stringify(params),
     });
+  },
+
+  // Open VSX Live Marketplace Search (Real VS Code Extensions)
+  searchOpenVsxMarketplace: async (
+    query: string,
+    size = 20
+  ): Promise<{
+    total: number;
+    extensions: Array<{
+      id: string;
+      namespace: string;
+      name: string;
+      displayName: string;
+      description: string;
+      version: string;
+      publisher: string;
+      downloadCount: number;
+      averageRating: number;
+      reviewCount: number;
+      iconUrl: string | null;
+      repository: string | null;
+      homepage: string | null;
+      categories: string[];
+    }>;
+  }> => {
+    return request(
+      `/api/v1/extensions/marketplace/search?query=${encodeURIComponent(query)}&size=${size}`
+    );
   },
 };
