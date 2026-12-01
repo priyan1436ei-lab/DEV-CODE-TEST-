@@ -978,8 +978,7 @@ export async function startServer(
       }
 
       const isWin = process.platform === 'win32';
-      const shell = isWin ? 'powershell.exe' : '/bin/sh';
-      exec(command, { cwd: workingDir, timeout: 45_000, maxBuffer: 1024 * 1024 * 8, shell }, (error, stdout, stderr) => {
+      exec(command, { cwd: workingDir, timeout: 45_000, maxBuffer: 1024 * 1024 * 8, ...(isWin ? {} : { shell: '/bin/sh' }) }, (error, stdout, stderr) => {
         const durationMs = Date.now() - startMs;
         store.logAudit({
           actor: 'developer',

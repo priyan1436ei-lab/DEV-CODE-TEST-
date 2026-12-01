@@ -56082,8 +56082,7 @@ async function startServer(options) {
         }
       }
       const isWin = process.platform === "win32";
-      const shell = isWin ? "powershell.exe" : "/bin/sh";
-      (0, import_node_child_process.exec)(command, { cwd: workingDir, timeout: 45e3, maxBuffer: 1024 * 1024 * 8, shell }, (error, stdout, stderr) => {
+      (0, import_node_child_process.exec)(command, { cwd: workingDir, timeout: 45e3, maxBuffer: 1024 * 1024 * 8, ...isWin ? {} : { shell: "/bin/sh" } }, (error, stdout, stderr) => {
         const durationMs = Date.now() - startMs;
         store.logAudit({
           actor: "developer",
