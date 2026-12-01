@@ -390,10 +390,10 @@ async function runSuite() {
       // Test basic echo
       const termRes = await apiRequest(baseUrl, 'POST', '/api/v1/terminal/exec', {
         token,
-        body: { command: 'node -v', projectId: createdProjectId },
+        body: { command: 'echo hello-terminal', projectId: createdProjectId },
       });
       assert.equal(termRes.status, 200);
-      assert.ok(termRes.json.stdout.includes('v') || termRes.json.exitCode === 0);
+      assert.ok(termRes.json.stdout.includes('hello-terminal') || termRes.json.exitCode === 0);
       assert.ok(typeof termRes.json.durationMs === 'number');
 
       // Test cd navigation
