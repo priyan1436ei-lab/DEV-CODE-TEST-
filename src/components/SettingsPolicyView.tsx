@@ -35,7 +35,7 @@ interface SettingsPolicyViewProps {
   policies: PermissionPolicyRule[];
   presets: ProviderPreset[];
   usage: UsageLedger | null;
-  theme: 'dark' | 'light';
+  theme: 'dark' | 'light' | 'one-dark' | 'tokyo-night' | 'github-dark' | 'cyberpunk';
   isOnline?: boolean;
   firebaseStatus?: FirebaseConnectionStatus;
   firebaseEmail?: string | null;
@@ -48,7 +48,7 @@ interface SettingsPolicyViewProps {
   onConnectFirebase?: () => void;
   onDisconnectFirebase?: () => void;
   onSwitchProfile?: () => void;
-  onThemeChange: (theme: 'dark' | 'light') => void;
+  onThemeChange: (theme: 'dark' | 'light' | 'one-dark' | 'tokyo-night' | 'github-dark' | 'cyberpunk') => void;
   onSessionUpdated: (session: PublicUserSession) => void;
   onUpdatePolicy: (actionType: string, level: PermissionLevel) => Promise<void>;
   onUpdateBudget: (monthlyBudgetUsd: number, monthlyTokenLimit: number) => Promise<void>;
@@ -518,30 +518,36 @@ export const SettingsPolicyView: React.FC<SettingsPolicyViewProps> = ({
         <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 apple-card space-y-3">
             <h2 className="text-xs font-semibold text-[var(--ink-primary)]">
-              Appearance
+              Appearance &amp; Color Theme
             </h2>
             <p className="text-xs text-[var(--ink-secondary)]">
-              Switch between macOS Sequoia Obsidian Dark and Porcelain Light surfaces.
+              Choose your preferred VS Code / macOS Sequoia theme surface.
             </p>
-            <div className="apple-segmented w-full grid grid-cols-2">
-              <button
-                type="button"
-                data-active={theme === 'dark'}
-                onClick={() => onThemeChange('dark')}
-                className="apple-segmented-item h-8 px-3 text-xs font-medium inline-flex items-center justify-center gap-2 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-              >
-                <Moon className="w-3.5 h-3.5" />
-                Dark
-              </button>
-              <button
-                type="button"
-                data-active={theme === 'light'}
-                onClick={() => onThemeChange('light')}
-                className="apple-segmented-item h-8 px-3 text-xs font-medium inline-flex items-center justify-center gap-2 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-              >
-                <Sun className="w-3.5 h-3.5" />
-                Light
-              </button>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              {(
+                [
+                  { id: 'dark', label: 'Dark Modern', icon: <Moon className="w-3 h-3" /> },
+                  { id: 'one-dark', label: 'One Dark Pro', icon: <Moon className="w-3 h-3 text-[#61afef]" /> },
+                  { id: 'tokyo-night', label: 'Tokyo Night', icon: <Moon className="w-3 h-3 text-[#7aa2f7]" /> },
+                  { id: 'github-dark', label: 'GitHub Dark', icon: <Moon className="w-3 h-3 text-[#58a6ff]" /> },
+                  { id: 'cyberpunk', label: 'Cyberpunk', icon: <Moon className="w-3 h-3 text-[#ff2a85]" /> },
+                  { id: 'light', label: 'Light Modern', icon: <Sun className="w-3 h-3 text-amber-500" /> },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => onThemeChange(t.id)}
+                  className={`h-8 px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors ${
+                    theme === t.id
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  {t.icon}
+                  <span className="truncate">{t.label}</span>
+                </button>
+              ))}
             </div>
           </div>
 

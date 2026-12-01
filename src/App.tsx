@@ -2188,7 +2188,7 @@ export function App() {
                 policies={policies}
                 presets={presets}
                 usage={usage}
-                theme={theme === 'light' ? 'light' : 'dark'}
+                theme={theme}
                 isOnline={isOnline}
                 firebaseStatus={firebaseStatus}
                 firebaseEmail={firebaseUser?.email ?? null}
