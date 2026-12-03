@@ -5,12 +5,20 @@ import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import './index.css';
 
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  registerSW({
-    immediate: true,
-    onOfflineReady() {
-      console.info('DevMind Studio Service Worker active: Cache API ready for offline use.');
-    },
-  });
+  if (import.meta.env.PROD) {
+    registerSW({
+      immediate: true,
+      onOfflineReady() {
+        console.info('DevMind Studio Service Worker active: Cache API ready for offline use.');
+      },
+    });
+  } else {
+    void navigator.serviceWorker.getRegistrations().then((regs) => {
+      for (const reg of regs) {
+        void reg.unregister();
+      }
+    });
+  }
 }
 
 createRoot(document.getElementById('root')!).render(

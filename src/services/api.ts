@@ -10,6 +10,7 @@ import type {
   GitHubCommitInfo,
   GitHubRemoteConfig,
   GitHubSyncResult,
+  LaptopHardwareProfile,
   LlmProviderId,
   LocalAiConfig,
   LocalProfile,
@@ -17,6 +18,7 @@ import type {
   PermissionLevel,
   PermissionPolicyRule,
   Project,
+  ProjectBugAuditReport,
   PublicUserSession,
   SearchHit,
   SecurityFinding,
@@ -789,6 +791,24 @@ export const devmindApi = {
       body: JSON.stringify({ errorLog }),
     }),
 
+  getLaptopProfile: () =>
+    request<{ profile: LaptopHardwareProfile }>('/api/v1/ai/laptop-profile'),
+
+  activateLaptopModel: (model: string, host?: string) =>
+    request<{ session: PublicUserSession; profile: LaptopHardwareProfile }>(
+      '/api/v1/ai/laptop-activate',
+      {
+        method: 'POST',
+        body: JSON.stringify({ model, host }),
+      }
+    ),
+
+  runProjectBugAudit: (projectId: string) =>
+    request<{ report: ProjectBugAuditReport }>(`/api/v1/projects/${projectId}/bug-audit`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }),
+
   listTasks: async (projectId?: string) => {
     try {
       const res = await request<{ tasks: AgentTask[] }>(
@@ -987,7 +1007,68 @@ export const devmindApi = {
     return res;
   },
 
-  // Integrated Terminal Runner
+  // Integrated Terminal Runner & Persistent System Shell Sessions
+  listTerminalProfiles: () =>
+    request<{
+      profiles: Array<{ id: string; label: string; executable: string; isDefault: boolean }>;
+    }>('/api/v1/terminal/profiles'),
+
+  listTerminalSessions: () =>
+    request<{
+      sessions: Array<{
+        id: string;
+        title: string;
+        profileId: string;
+        shellLabel: string;
+        cwd: string;
+        projectId?: string;
+        pid: number | null;
+        status: 'running' | 'exited';
+        exitCode: number | null;
+        createdAt: string;
+      }>;
+    }>('/api/v1/terminal/sessions'),
+
+  createTerminalSession: (params: { profileId?: string; projectId?: string; cwd?: string; title?: string }) =>
+    request<{
+      session: {
+        id: string;
+        title: string;
+        profileId: string;
+        shellLabel: string;
+        cwd: string;
+        projectId?: string;
+        pid: number | null;
+        status: 'running' | 'exited';
+        exitCode: number | null;
+        createdAt: string;
+      };
+    }>('/api/v1/terminal/sessions', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    }),
+
+  writeTerminalInput: (sessionId: string, input: string, isCommandLine = true) =>
+    request<{ ok: boolean }>(`/api/v1/terminal/sessions/${sessionId}/input`, {
+      method: 'POST',
+      body: JSON.stringify({ input, isCommandLine }),
+    }),
+
+  interruptTerminalSession: (sessionId: string) =>
+    request<{ ok: boolean }>(`/api/v1/terminal/sessions/${sessionId}/interrupt`, {
+      method: 'POST',
+    }),
+
+  killTerminalSession: (sessionId: string) =>
+    request<{ ok: boolean }>(`/api/v1/terminal/sessions/${sessionId}`, {
+      method: 'DELETE',
+    }),
+
+  getTerminalStreamUrl: (sessionId: string) => {
+    const token = getStoredSessionToken() || '';
+    return `/api/v1/terminal/sessions/${sessionId}/stream?token=${encodeURIComponent(token)}`;
+  },
+
   executeTerminal: async (params: {
     command: string;
     projectId?: string;

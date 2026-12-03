@@ -1,20 +1,27 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
   BookOpen,
   Bug,
   CheckCircle2,
+  Cpu,
+  Download,
   ExternalLink,
   FileCode2,
+  HardDrive,
   Info,
+  Laptop,
   Loader2,
+  RefreshCw,
   Search,
   ShieldAlert,
   Sparkles,
+  Terminal,
   Wand2,
   Wrench,
 } from 'lucide-react';
+import { devmindApi } from '../services/api';
 import {
   BUG_KNOWLEDGE_DATASET,
   BugKnowledgeEntry,
@@ -25,7 +32,10 @@ import type {
   CodeCitation,
   DebugAnalysis,
   ExtensionDiagnostic,
+  LaptopHardwareProfile,
   Project,
+  ProjectBugAuditReport,
+  PublicUserSession,
   SecurityFinding,
 } from '../types/devmind';
 
@@ -38,6 +48,8 @@ interface DebuggingCenterViewProps {
   onFixWithAgent: (prompt: string) => Promise<void>;
   onOpenCitation: (citation: CodeCitation) => void;
   onOpenFile?: (path: string, line?: number) => void;
+  onSessionUpdated?: (session: PublicUserSession) => void;
+  onRunPullInTerminal?: (command: string) => void;
 }
 
 const SAMPLE_STACK_TRACE = `TypeError: Cannot read properties of null (reading 'role')
@@ -53,14 +65,104 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
   onAnalyzeError,
   onFixWithAgent,
   onOpenCitation,
+  onOpenFile,
+  onSessionUpdated,
+  onRunPullInTerminal,
 }) => {
-  const [activeTab, setActiveTab] = useState<'recommendations' | 'analyzer' | 'dataset'>('recommendations');
+  const [activeTab, setActiveTab] = useState<'laptop' | 'recommendations' | 'analyzer' | 'dataset'>('laptop');
   const [errorLog, setErrorLog] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
   const [dispatchingId, setDispatchingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [datasetSearch, setDatasetSearch] = useState('');
   const [selectedBugEntry, setSelectedBugEntry] = useState<BugKnowledgeEntry>(BUG_KNOWLEDGE_DATASET[0]);
+  const [laptopProfile, setLaptopProfile] = useState<LaptopHardwareProfile | null>(null);
+  const [loadingProfile, setLoadingProfile] = useState(false);
+  const [activatingModelId, setActivatingModelId] = useState<string | null>(null);
+  const [auditReport, setAuditReport] = useState<ProjectBugAuditReport | null>(null);
+  const [runningAudit, setRunningAudit] = useState(false);
+
+  const loadLaptopProfile = useCallback(async () => {
+    setLoadingProfile(true);
+    try {
+      const res = await devmindApi.getLaptopProfile();
+      setLaptopProfile(res.profile);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Unable to probe laptop LLM profile.');
+    } finally {
+      setLoadingProfile(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadLaptopProfile();
+  }, [loadLaptopProfile]);
+
+  useEffect(() => {
+    setAuditReport(null);
+  }, [project?.id]);
+
+  const handleActivateModel = async (modelId: string) => {
+    setActivatingModelId(modelId);
+    setErrorMessage(null);
+    try {
+      const res = await devmindApi.activateLaptopModel(modelId, laptopProfile?.ollamaHost);
+      setLaptopProfile(res.profile);
+      onSessionUpdated?.(res.session);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to activate local laptop model.');
+    } finally {
+      setActivatingModelId(null);
+    }
+  };
+
+  const handleRunFullBugAudit = async () => {
+    if (!project || runningAudit) return;
+    setRunningAudit(true);
+    setErrorMessage(null);
+    try {
+      const res = await devmindApi.runProjectBugAudit(project.id);
+      setAuditReport(res.report);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Project bug audit failed.');
+    } finally {
+      setRunningAudit(false);
+    }
+  };
+
+  const handleExportAuditMarkdown = () => {
+    if (!auditReport) return;
+    const lines = [
+      `# DevMind Studio — Laptop AI Bug & Fix Report`,
+      `Workspace: ${project?.name || auditReport.projectId}`,
+      `Engine: ${auditReport.modelUsed} (${auditReport.provenance})`,
+      `Generated: ${auditReport.createdAt}`,
+      ``,
+      `## Summary`,
+      auditReport.summary,
+      ``,
+      `## Detected Bugs & Step-by-Step Fixes (${auditReport.totalBugs})`,
+      ...auditReport.bugs.flatMap((bug, idx) => [
+        ``,
+        `### ${idx + 1}. [${bug.severity.toUpperCase()}] ${bug.title}`,
+        `- **Location**: \`${bug.filePath}:${bug.line}\``,
+        `- **Category**: ${bug.category}`,
+        `- **Why It Happens**: ${bug.whyItHappens}`,
+        `- **How to Fix**:`,
+        ...bug.howToFixSteps.map((step, sIdx) => `  ${sIdx + 1}. ${step}`),
+        ...(bug.fixedCodeSnippet
+          ? [``, `\`\`\`ts`, bug.fixedCodeSnippet, `\`\`\``]
+          : []),
+      ]),
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${(project?.name || 'workspace').replace(/[^a-z0-9_-]/gi, '_')}-bug-fix-report.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const openFindings = securityFindings.filter((f) => f.status === 'open');
 
@@ -155,7 +257,19 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
         </div>
 
         {/* Tab Controls */}
-        <div className="flex items-center p-0.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-xs font-medium">
+        <div className="flex flex-wrap items-center p-0.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-xs font-medium">
+          <button
+            type="button"
+            onClick={() => setActiveTab('laptop')}
+            className={`px-3 py-1.5 rounded-[6px] transition-colors flex items-center gap-1.5 ${
+              activeTab === 'laptop'
+                ? 'bg-[var(--surface-elevated)] text-[var(--accent-primary)] font-semibold shadow-xs'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+            }`}
+          >
+            <Laptop className="w-3.5 h-3.5" />
+            <span>Laptop AI Auditor</span>
+          </button>
           <button
             type="button"
             onClick={() => setActiveTab('recommendations')}
@@ -194,6 +308,390 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
           </button>
         </div>
       </div>
+
+      {errorMessage && (
+        <div className="p-3 rounded-lg border border-[var(--status-danger)]/40 bg-[var(--status-danger)]/10 text-xs text-[var(--status-danger)] flex items-center justify-between gap-2">
+          <span>{errorMessage}</span>
+          <button
+            type="button"
+            onClick={() => setErrorMessage(null)}
+            className="underline font-semibold shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Tab 0: Laptop LLM Setup & Full Project Bug Auditor */}
+      {activeTab === 'laptop' && (
+        <div className="space-y-6">
+          {/* Laptop Hardware & Local LLM Status Card */}
+          <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-5 space-y-4 shadow-xs">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Cpu className="w-4 h-4 text-[var(--accent-primary)]" />
+                  <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+                    Laptop Local LLM & Offline Bug Auditor
+                  </h2>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10.5px] font-mono font-semibold ${
+                      laptopProfile?.ollamaAvailable
+                        ? 'bg-[var(--status-success)]/15 text-[var(--status-success)]'
+                        : 'bg-[var(--status-warning)]/15 text-[var(--status-warning)]'
+                    }`}
+                  >
+                    {laptopProfile?.ollamaAvailable
+                      ? `Local Ollama Active (${laptopProfile.activeLocalModel})`
+                      : 'Built-in Laptop AST Engine Ready (Ollama Optional)'}
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--ink-secondary)] max-w-2xl">
+                  Automatically adapts to your laptop&apos;s RAM & CPU so you can run a compact local LLM cleanly or audit every bug offline without needing cloud keys.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void loadLaptopProfile()}
+                  disabled={loadingProfile}
+                  className="h-8 px-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loadingProfile ? 'animate-spin' : ''}`} />
+                  <span>Refresh Hardware</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleRunFullBugAudit()}
+                  disabled={!project || runningAudit}
+                  className="h-8 px-3.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs"
+                >
+                  {runningAudit ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="w-3.5 h-3.5" />
+                  )}
+                  <span>{runningAudit ? 'Auditing Workspace...' : 'Run Full Bug & Fix Report'}</span>
+                </button>
+              </div>
+            </div>
+
+            {laptopProfile && (
+              <>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div className="p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
+                    <div className="text-[var(--ink-muted)] text-[10.5px] uppercase tracking-wider font-semibold">
+                      Laptop RAM
+                    </div>
+                    <div className="text-[var(--ink-primary)] font-mono font-semibold mt-0.5 flex items-center gap-1.5">
+                      <HardDrive className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+                      <span>{laptopProfile.totalMemoryGb} GB ({laptopProfile.freeMemoryGb} GB free)</span>
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
+                    <div className="text-[var(--ink-muted)] text-[10.5px] uppercase tracking-wider font-semibold">
+                      CPU & Arch
+                    </div>
+                    <div className="text-[var(--ink-primary)] font-mono font-semibold mt-0.5">
+                      {laptopProfile.cpuCores} cores · {laptopProfile.platform}/{laptopProfile.arch}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
+                    <div className="text-[var(--ink-muted)] text-[10.5px] uppercase tracking-wider font-semibold">
+                      Hardware Tier
+                    </div>
+                    <div className="text-[var(--ink-primary)] font-medium mt-0.5">
+                      {laptopProfile.tierLabel}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
+                    <div className="text-[var(--ink-muted)] text-[10.5px] uppercase tracking-wider font-semibold">
+                      Ollama Endpoint
+                    </div>
+                    <div className="text-[var(--ink-primary)] font-mono text-[11px] truncate mt-0.5">
+                      {laptopProfile.ollamaHost}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Lightweight Laptop Models */}
+                <div className="space-y-2">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                    Recommended Lightweight Laptop Models (Ollama)
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {laptopProfile.recommendations.map((rec) => {
+                      const isActive = laptopProfile.activeLocalModel === rec.id;
+                      return (
+                        <div
+                          key={rec.id}
+                          className={`p-3.5 rounded-lg border transition-colors flex flex-col justify-between gap-3 ${
+                            rec.recommendedForHost
+                              ? 'border-[var(--accent-primary)]/50 bg-[var(--accent-soft)]/30'
+                              : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)]'
+                          }`}
+                        >
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <span className="font-semibold text-xs text-[var(--ink-primary)]">
+                                {rec.label}
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                {rec.recommendedForHost && (
+                                  <span className="px-1.5 py-0.5 rounded bg-[var(--accent-primary)] text-white text-[9.5px] font-semibold">
+                                    Best Fit
+                                  </span>
+                                )}
+                                {rec.installed && (
+                                  <span className="px-1.5 py-0.5 rounded bg-[var(--status-success)]/15 text-[var(--status-success)] text-[9.5px] font-semibold">
+                                    Installed
+                                  </span>
+                                )}
+                                <span className="font-mono text-[10px] text-[var(--ink-muted)]">
+                                  {rec.sizeLabel} · {rec.ramRequiredGb} GB+ RAM
+                                </span>
+                              </div>
+                            </div>
+                            <p className="text-[11.5px] text-[var(--ink-secondary)]">
+                              {rec.bestFor}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border-hairline)]/60">
+                            <code className="text-[10.5px] font-mono text-[var(--ink-muted)] truncate">
+                              {rec.pullCommand}
+                            </code>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {onRunPullInTerminal && (
+                                <button
+                                  type="button"
+                                  onClick={() => onRunPullInTerminal(rec.pullCommand)}
+                                  className="h-7 px-2.5 rounded border border-[var(--border-hairline)] bg-[var(--surface-elevated)] hover:border-[var(--accent-primary)] text-[11px] font-medium text-[var(--ink-primary)] inline-flex items-center gap-1"
+                                  title="Open VS Code Terminal with pull command"
+                                >
+                                  <Terminal className="w-3 h-3" />
+                                  <span>Pull</span>
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                disabled={activatingModelId !== null || isActive}
+                                onClick={() => void handleActivateModel(rec.id)}
+                                className={`h-7 px-2.5 rounded text-[11px] font-semibold inline-flex items-center gap-1 ${
+                                  isActive
+                                    ? 'bg-[var(--status-success)]/15 text-[var(--status-success)] cursor-default'
+                                    : 'bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-50'
+                                }`}
+                              >
+                                {activatingModelId === rec.id && (
+                                  <Loader2 className="w-3 h-3 animate-spin" />
+                                )}
+                                <span>{isActive ? 'Active' : 'Use Model'}</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Generated Bug & Fix Report */}
+          {auditReport ? (
+            <div className="space-y-4">
+              <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-4 flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
+                      Bug &amp; Fix Report ({auditReport.totalBugs} issue{auditReport.totalBugs === 1 ? '' : 's'})
+                    </h3>
+                    <span className="px-2 py-0.5 rounded bg-[var(--surface-subtle)] border border-[var(--border-hairline)] font-mono text-[10.5px] text-[var(--ink-secondary)]">
+                      {auditReport.modelUsed} · {auditReport.provenance}
+                    </span>
+                    {auditReport.tokensUsed > 0 && (
+                      <span className="font-mono text-[10.5px] text-[var(--ink-muted)]">
+                        {auditReport.tokensUsed} tokens
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-[var(--ink-secondary)]">{auditReport.summary}</p>
+                  <div className="flex items-center gap-2 pt-1 text-[10.5px] font-mono">
+                    <span className="px-1.5 py-0.5 rounded bg-[var(--status-danger)]/15 text-[var(--status-danger)]">
+                      Critical: {auditReport.countsBySeverity.critical}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-[var(--status-warning)]/15 text-[var(--status-warning)]">
+                      High: {auditReport.countsBySeverity.high}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-primary)]">
+                      Medium: {auditReport.countsBySeverity.medium}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--ink-muted)]">
+                      Low: {auditReport.countsBySeverity.low}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleExportAuditMarkdown}
+                  className="h-8 px-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 shrink-0"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Export Report (.md)</span>
+                </button>
+              </div>
+
+              {auditReport.bugs.length === 0 ? (
+                <div className="p-8 text-center border border-dashed border-[var(--border-hairline)] rounded-xl bg-[var(--surface-subtle)] space-y-2">
+                  <CheckCircle2 className="w-8 h-8 text-[var(--status-success)] mx-auto" />
+                  <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                    No Confirmed Bugs Reported
+                  </p>
+                  <p className="text-xs text-[var(--ink-secondary)] max-w-md mx-auto">
+                    Your active workspace passed both security &amp; runtime checks without open bugs.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {auditReport.bugs.map((bug) => (
+                    <div
+                      key={bug.id}
+                      className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] overflow-hidden shadow-xs"
+                    >
+                      <div className="p-4 border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)] flex items-start justify-between gap-4">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span
+                              className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${
+                                bug.severity === 'critical'
+                                  ? 'bg-[var(--status-danger)]/15 text-[var(--status-danger)]'
+                                  : bug.severity === 'high'
+                                  ? 'bg-[var(--status-warning)]/15 text-[var(--status-warning)]'
+                                  : 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                              }`}
+                            >
+                              {bug.severity}
+                            </span>
+                            <span className="px-2 py-0.5 rounded bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[10.5px] font-mono text-[var(--ink-muted)]">
+                              {bug.category}
+                            </span>
+                            <h4 className="text-sm font-semibold text-[var(--ink-primary)]">
+                              {bug.title}
+                            </h4>
+                          </div>
+                          {onOpenFile ? (
+                            <button
+                              type="button"
+                              onClick={() => onOpenFile(bug.filePath, bug.line)}
+                              className="text-xs font-mono text-[var(--accent-primary)] hover:underline inline-flex items-center gap-1"
+                            >
+                              <FileCode2 className="w-3.5 h-3.5" />
+                              <span>{bug.filePath}:{bug.line}</span>
+                            </button>
+                          ) : (
+                            <span className="text-xs font-mono text-[var(--accent-primary)]">
+                              {bug.filePath}:{bug.line}
+                            </span>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={dispatchingId !== null}
+                          onClick={async () => {
+                            setDispatchingId(bug.id);
+                            setErrorMessage(null);
+                            try {
+                              await onFixWithAgent(bug.fixPrompt);
+                            } catch (err) {
+                              setErrorMessage(
+                                err instanceof Error ? err.message : 'Failed to dispatch fix to AI agent.'
+                              );
+                            } finally {
+                              setDispatchingId(null);
+                            }
+                          }}
+                          className="h-8 px-3.5 text-xs font-semibold rounded-lg bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-40 inline-flex items-center gap-1.5 shrink-0 transition-colors shadow-xs"
+                        >
+                          {dispatchingId === bug.id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Wand2 className="w-3.5 h-3.5" />
+                          )}
+                          <span>Fix with Agent</span>
+                        </button>
+                      </div>
+
+                      <div className="p-4 space-y-3 text-xs">
+                        <div>
+                          <div className="font-semibold text-[var(--ink-secondary)] mb-1">
+                            Why It Happens
+                          </div>
+                          <p className="text-[var(--ink-primary)] leading-relaxed">
+                            {bug.whyItHappens}
+                          </p>
+                        </div>
+
+                        <div>
+                          <div className="font-semibold text-[var(--status-success)] mb-1">
+                            How to Fix (Step-by-Step)
+                          </div>
+                          <ol className="list-decimal list-inside space-y-1 text-[var(--ink-primary)]">
+                            {bug.howToFixSteps.map((step, sIdx) => (
+                              <li key={sIdx} className="leading-relaxed">
+                                {step}
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+
+                        {(bug.beforeSnippet || bug.fixedCodeSnippet) && (
+                          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1">
+                            {bug.beforeSnippet && (
+                              <div>
+                                <span className="text-[10.5px] font-semibold text-[var(--status-danger)] block mb-1">
+                                  Problematic Code
+                                </span>
+                                <pre className="p-2.5 rounded-lg bg-[var(--surface-canvas)] border border-[var(--status-danger)]/30 font-mono text-[11px] text-[var(--status-danger)] overflow-x-auto">
+                                  {bug.beforeSnippet}
+                                </pre>
+                              </div>
+                            )}
+                            {bug.fixedCodeSnippet && (
+                              <div>
+                                <span className="text-[10.5px] font-semibold text-[var(--status-success)] block mb-1">
+                                  Suggested Fix Code
+                                </span>
+                                <pre className="p-2.5 rounded-lg bg-[var(--surface-canvas)] border border-[var(--status-success)]/30 font-mono text-[11px] text-[var(--status-success)] overflow-x-auto">
+                                  {bug.fixedCodeSnippet}
+                                </pre>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="p-8 text-center border border-dashed border-[var(--border-hairline)] rounded-xl bg-[var(--surface-subtle)] space-y-2">
+              <Laptop className="w-8 h-8 text-[var(--accent-primary)] mx-auto" />
+              <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                Ready to Audit {project?.name || 'Active Workspace'}
+              </p>
+              <p className="text-xs text-[var(--ink-secondary)] max-w-lg mx-auto">
+                Click <strong>Run Full Bug &amp; Fix Report</strong> above to scan all repository files with your active Laptop LLM (or built-in offline engine) and generate step-by-step fix instructions.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Tab 1: Live Code Recommendations */}
       {activeTab === 'recommendations' && (

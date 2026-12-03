@@ -11,10 +11,16 @@ import { evaluatePolicy } from './server/policyEngine.ts';
 import { hybridSearchRepository } from './server/repoBrain.ts';
 import {
   assertSafeWorkspacePath,
+  isAllowedTerminalDirectory,
   isDangerousTerminalCommand,
   sanitizeJsonPrototype,
   sanitizeTerminalEnv,
 } from './server/securityEngine.ts';
+import {
+  getAvailableShellProfiles,
+  TerminalManager,
+  type ShellProfileId,
+} from './server/terminalManager.ts';
 import type { AiRoutingMode, LlmProviderId, TaskPriority } from './src/types/devmind.ts';
 import type { HybridAiExecutionContext } from './server/aiRouter.ts';
 import {
@@ -32,16 +38,6 @@ function extractBearerToken(req: express.Request): string | null {
   if (!header) return null;
   const match = header.match(/^Bearer\s+(.+)$/i);
   return match ? match[1].trim() : null;
-}
-
-function isAllowedTerminalDirectory(candidateDir: string, extraRoots: string[] = []): boolean {
-  const resolved = path.resolve(candidateDir);
-  const workspaceParent = path.dirname(process.cwd());
-  const roots = [process.cwd(), workspaceParent, ...extraRoots].map((r) => path.resolve(r));
-  return roots.some((root) => {
-    const rel = path.relative(root, resolved);
-    return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
-  });
 }
 
 function createSlidingWindowRateLimiter(maxHits: number, windowMs: number): express.RequestHandler {
@@ -97,6 +93,7 @@ export async function startServer(
   const PORT = Number(options?.port ?? process.env.PORT ?? 3000);
   const HOST = options?.host || process.env.HOST || '127.0.0.1';
   const activeSseResponses = new Set<express.Response>();
+  const terminalManager = new TerminalManager();
 
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -516,6 +513,80 @@ export async function startServer(
     }
   });
 
+  // Laptop Hardware-Adaptive Local LLM Profiler & One-Click Model Activation
+  app.get('/api/v1/ai/laptop-profile', requireSession, async (req, res) => {
+    try {
+      const profile = await store.getLaptopHardwareProfile(getSessionAiContext(req));
+      res.json({ profile });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to inspect laptop hardware profile.' });
+    }
+  });
+
+  app.post('/api/v1/ai/laptop-activate', requireSession, async (req, res) => {
+    try {
+      const token = extractBearerToken(req);
+      if (!token) return res.status(401).json({ error: 'Not authenticated' });
+      const model = String(req.body?.model || '').trim() || 'qwen2.5-coder:1.5b';
+      const host = typeof req.body?.host === 'string' && req.body.host.trim() ? req.body.host.trim() : undefined;
+      const probe = await store.getLaptopHardwareProfile(getSessionAiContext(req));
+      const session = store.updateAiRouting(token, {
+        aiRoutingMode: probe.ollamaAvailable ? 'local' : 'auto',
+        localAi: {
+          enabled: true,
+          model,
+          ...(host ? { host } : {}),
+        },
+      });
+      const profile = await store.getLaptopHardwareProfile(getSessionAiContext(req));
+      res.json({ session, profile });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to activate laptop local model.' });
+    }
+  });
+
+  app.get('/api/v1/terminal/sessions/:id/stream', (req, res) => {
+    const queryToken = typeof req.query.token === 'string' ? req.query.token.trim() : null;
+    const token = extractBearerToken(req) || queryToken;
+    if (!store.getSessionByToken(token)) {
+      return res.status(401).json({ error: 'Authenticated session required for terminal stream.' });
+    }
+
+    let rec;
+    try {
+      rec = terminalManager.getSession(req.params.id);
+    } catch {
+      return res.status(404).json({ error: 'Terminal session not found.' });
+    }
+
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+    activeSseResponses.add(res);
+
+    if (rec.scrollback) {
+      res.write(`data: ${JSON.stringify({ type: 'replay', chunk: rec.scrollback, status: rec.status })}\n\n`);
+    } else {
+      res.write(`data: ${JSON.stringify({ type: 'ready', status: rec.status })}\n\n`);
+    }
+
+    const onData = (evt: { type: string; chunk?: string; exitCode?: number }) => {
+      res.write(`data: ${JSON.stringify(evt)}\n\n`);
+    };
+    rec.events.on('data', onData);
+
+    const keepAlive = setInterval(() => {
+      res.write(': heartbeat\n\n');
+    }, 25000);
+
+    req.on('close', () => {
+      clearInterval(keepAlive);
+      activeSseResponses.delete(res);
+      rec.events.off('data', onData);
+    });
+  });
+
   app.use('/api/v1/projects', requireSession);
   app.use('/api/v1/extensions', requireSession);
   app.use('/api/v1/agent', requireSession);
@@ -858,6 +929,18 @@ export async function startServer(
     }
   });
 
+  app.post('/api/v1/projects/:id/bug-audit', async (req, res) => {
+    try {
+      const aiCtx = getSessionAiContext(req);
+      const report = await store.runProjectBugAudit(req.params.id, aiCtx);
+      res.json({ report });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Bug audit failed';
+      const status = msg.includes('not found') ? 404 : 500;
+      res.status(status).json({ error: msg });
+    }
+  });
+
   // Engineering Tasks & Approvals
   app.get('/api/v1/agent/tasks', (req, res) => {
     const projectId = req.query.projectId ? String(req.query.projectId) : undefined;
@@ -983,6 +1066,108 @@ export async function startServer(
 
   app.get('/api/v1/audit', (_req, res) => {
     res.json({ auditLogs: store.auditLogs });
+  });
+
+  // Persistent Interactive VS Code-Style System Terminal Sessions
+  app.get('/api/v1/terminal/profiles', requireSession, (_req, res) => {
+    res.json({ profiles: getAvailableShellProfiles() });
+  });
+
+  app.get('/api/v1/terminal/sessions', requireSession, (_req, res) => {
+    res.json({ sessions: terminalManager.listSessions() });
+  });
+
+  app.post('/api/v1/terminal/sessions', requireSession, terminalRateLimiter, (req, res) => {
+    try {
+      const shellPolicy = evaluatePolicy('arbitrary_shell', store.policies);
+      if (shellPolicy.blocked) {
+        store.gateway.recordUnauthorizedBlock();
+        return res.status(403).json({ error: shellPolicy.reason });
+      }
+
+      const { profileId, projectId, cwd, title } = req.body ?? {};
+      const projectRoots = store
+        .listProjects()
+        .map((p) => p.localPath)
+        .filter((p): p is string => Boolean(p && fs.existsSync(p)));
+
+      let workingDir = process.cwd();
+      if (cwd && typeof cwd === 'string' && fs.existsSync(cwd)) {
+        const resolved = path.resolve(cwd);
+        if (!isAllowedTerminalDirectory(resolved, projectRoots)) {
+          return res.status(403).json({ error: 'Requested working directory is outside workspace bounds.' });
+        }
+        workingDir = resolved;
+      } else if (projectId && typeof projectId === 'string') {
+        try {
+          const proj = store.getProject(projectId);
+          if (proj.localPath && fs.existsSync(proj.localPath)) {
+            workingDir = path.resolve(proj.localPath);
+          }
+        } catch {
+          // Fall back to process.cwd()
+        }
+      }
+
+      const session = terminalManager.createSession({
+        profileId: typeof profileId === 'string' ? (profileId as ShellProfileId) : undefined,
+        cwd: workingDir,
+        projectId: typeof projectId === 'string' ? projectId : undefined,
+        title: typeof title === 'string' ? title : undefined,
+      });
+
+      store.logAudit({
+        actor: 'developer',
+        eventType: 'TERMINAL_EXEC',
+        resourceType: 'terminal',
+        resourceId: session.id,
+        summary: `Opened live system shell "${session.shellLabel}" in ${path.basename(workingDir)}.`,
+      });
+      res.status(201).json({ session });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to start terminal session.' });
+    }
+  });
+
+  app.post('/api/v1/terminal/sessions/:id/input', requireSession, terminalRateLimiter, (req, res) => {
+    try {
+      const shellPolicy = evaluatePolicy('arbitrary_shell', store.policies);
+      if (shellPolicy.blocked) {
+        store.gateway.recordUnauthorizedBlock();
+        return res.status(403).json({ error: shellPolicy.reason });
+      }
+      const input = typeof req.body?.input === 'string' ? req.body.input : '';
+      const isCommandLine = Boolean(req.body?.isCommandLine);
+      terminalManager.writeInput(req.params.id, input, isCommandLine);
+      if (isCommandLine && input.trim()) {
+        store.logAudit({
+          actor: 'developer',
+          eventType: 'TERMINAL_EXEC',
+          resourceType: 'terminal',
+          resourceId: req.params.id,
+          summary: `Terminal input: "${input.trim().slice(0, 60)}"`,
+        });
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to write terminal input.';
+      const status = msg.startsWith('Blocked ') ? 403 : 400;
+      res.status(status).json({ error: msg });
+    }
+  });
+
+  app.post('/api/v1/terminal/sessions/:id/interrupt', requireSession, (req, res) => {
+    try {
+      terminalManager.interruptSession(req.params.id);
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(404).json({ error: err instanceof Error ? err.message : 'Terminal session not found.' });
+    }
+  });
+
+  app.delete('/api/v1/terminal/sessions/:id', requireSession, (req, res) => {
+    terminalManager.killSession(req.params.id);
+    res.json({ ok: true, sessions: terminalManager.listSessions() });
   });
 
   // Integrated Terminal Runner for Workspace & Project Execution
@@ -1387,6 +1572,7 @@ export async function startServer(
       resolve({ server, port: boundPort });
     });
     server.on('close', () => {
+      terminalManager.disposeAll();
       store.flushToDisk();
       for (const sseRes of activeSseResponses) {
         try {

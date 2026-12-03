@@ -45,10 +45,10 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // node_modules/dotenv/lib/main.js
 var require_main = __commonJS({
   "node_modules/dotenv/lib/main.js"(exports2, module2) {
-    var fs4 = require("fs");
-    var path6 = require("path");
-    var os = require("os");
-    var crypto9 = require("crypto");
+    var fs5 = require("fs");
+    var path8 = require("path");
+    var os2 = require("os");
+    var crypto10 = require("crypto");
     var TIPS = [
       "\u25C8 encrypted .env [www.dotenvx.com]",
       "\u25C8 secrets for agents [www.dotenvx.com]",
@@ -177,7 +177,7 @@ var require_main = __commonJS({
       if (options && options.path && options.path.length > 0) {
         if (Array.isArray(options.path)) {
           for (const filepath of options.path) {
-            if (fs4.existsSync(filepath)) {
+            if (fs5.existsSync(filepath)) {
               possibleVaultPath = filepath.endsWith(".vault") ? filepath : `${filepath}.vault`;
             }
           }
@@ -185,15 +185,15 @@ var require_main = __commonJS({
           possibleVaultPath = options.path.endsWith(".vault") ? options.path : `${options.path}.vault`;
         }
       } else {
-        possibleVaultPath = path6.resolve(process.cwd(), ".env.vault");
+        possibleVaultPath = path8.resolve(process.cwd(), ".env.vault");
       }
-      if (fs4.existsSync(possibleVaultPath)) {
+      if (fs5.existsSync(possibleVaultPath)) {
         return possibleVaultPath;
       }
       return null;
     }
     function _resolveHome(envPath) {
-      return envPath[0] === "~" ? path6.join(os.homedir(), envPath.slice(1)) : envPath;
+      return envPath[0] === "~" ? path8.join(os2.homedir(), envPath.slice(1)) : envPath;
     }
     function _configVault(options) {
       const debug = parseBoolean(process.env.DOTENV_CONFIG_DEBUG || options && options.debug);
@@ -210,7 +210,7 @@ var require_main = __commonJS({
       return { parsed };
     }
     function configDotenv(options) {
-      const dotenvPath = path6.resolve(process.cwd(), ".env");
+      const dotenvPath = path8.resolve(process.cwd(), ".env");
       let encoding = "utf8";
       let processEnv = process.env;
       if (options && options.processEnv != null) {
@@ -238,13 +238,13 @@ var require_main = __commonJS({
       }
       let lastError;
       const parsedAll = {};
-      for (const path7 of optionPaths) {
+      for (const path9 of optionPaths) {
         try {
-          const parsed = DotenvModule.parse(fs4.readFileSync(path7, { encoding }));
+          const parsed = DotenvModule.parse(fs5.readFileSync(path9, { encoding }));
           DotenvModule.populate(parsedAll, parsed, options);
         } catch (e) {
           if (debug) {
-            _debug(`failed to load ${path7} ${e.message}`);
+            _debug(`failed to load ${path9} ${e.message}`);
           }
           lastError = e;
         }
@@ -257,7 +257,7 @@ var require_main = __commonJS({
         const shortPaths = [];
         for (const filePath of optionPaths) {
           try {
-            const relative = path6.relative(process.cwd(), filePath);
+            const relative = path8.relative(process.cwd(), filePath);
             shortPaths.push(relative);
           } catch (e) {
             if (debug) {
@@ -292,7 +292,7 @@ var require_main = __commonJS({
       const authTag = ciphertext.subarray(-16);
       ciphertext = ciphertext.subarray(12, -16);
       try {
-        const aesgcm = crypto9.createDecipheriv("aes-256-gcm", key, nonce);
+        const aesgcm = crypto10.createDecipheriv("aes-256-gcm", key, nonce);
         aesgcm.setAuthTag(authTag);
         return `${aesgcm.update(ciphertext)}${aesgcm.final()}`;
       } catch (error) {
@@ -1667,8 +1667,8 @@ var require_node = __commonJS({
           }
           break;
         case "FILE":
-          var fs4 = require("fs");
-          stream2 = new fs4.SyncWriteStream(fd2, { autoClose: false });
+          var fs5 = require("fs");
+          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -1719,7 +1719,7 @@ var require_src = __commonJS({
 var require_destroy = __commonJS({
   "node_modules/destroy/index.js"(exports2, module2) {
     "use strict";
-    var EventEmitter2 = require("events").EventEmitter;
+    var EventEmitter3 = require("events").EventEmitter;
     var ReadStream = require("fs").ReadStream;
     var Stream = require("stream");
     var Zlib = require("zlib");
@@ -1781,7 +1781,7 @@ var require_destroy = __commonJS({
       return stream instanceof Stream && typeof stream.destroy === "function";
     }
     function isEventEmitter(val) {
-      return val instanceof EventEmitter2;
+      return val instanceof EventEmitter3;
     }
     function isFsReadStream(stream) {
       return stream instanceof ReadStream;
@@ -14470,11 +14470,11 @@ var require_mime_types = __commonJS({
       }
       return exts[0];
     }
-    function lookup(path6) {
-      if (!path6 || typeof path6 !== "string") {
+    function lookup(path8) {
+      if (!path8 || typeof path8 !== "string") {
         return false;
       }
-      var extension2 = extname("x." + path6).toLowerCase().substr(1);
+      var extension2 = extname("x." + path8).toLowerCase().substr(1);
       if (!extension2) {
         return false;
       }
@@ -18673,8 +18673,8 @@ var require_node2 = __commonJS({
           }
           break;
         case "FILE":
-          var fs4 = require("fs");
-          stream2 = new fs4.SyncWriteStream(fd2, { autoClose: false });
+          var fs5 = require("fs");
+          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -19393,8 +19393,8 @@ var require_node3 = __commonJS({
           }
           break;
         case "FILE":
-          var fs4 = require("fs");
-          stream2 = new fs4.SyncWriteStream(fd2, { autoClose: false });
+          var fs5 = require("fs");
+          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -19482,7 +19482,7 @@ var require_path_to_regexp = __commonJS({
   "node_modules/path-to-regexp/index.js"(exports2, module2) {
     module2.exports = pathToRegexp;
     var MATCHING_GROUP_REGEXP = /\\.|\((?:\?<(.*?)>)?(?!\?)/g;
-    function pathToRegexp(path6, keys, options) {
+    function pathToRegexp(path8, keys, options) {
       options = options || {};
       keys = keys || [];
       var strict = options.strict;
@@ -19496,8 +19496,8 @@ var require_path_to_regexp = __commonJS({
       var pos = 0;
       var backtrack = "";
       var m;
-      if (path6 instanceof RegExp) {
-        while (m = MATCHING_GROUP_REGEXP.exec(path6.source)) {
+      if (path8 instanceof RegExp) {
+        while (m = MATCHING_GROUP_REGEXP.exec(path8.source)) {
           if (m[0][0] === "\\") continue;
           keys.push({
             name: m[1] || name++,
@@ -19505,18 +19505,18 @@ var require_path_to_regexp = __commonJS({
             offset: m.index
           });
         }
-        return path6;
+        return path8;
       }
-      if (Array.isArray(path6)) {
-        path6 = path6.map(function(value) {
+      if (Array.isArray(path8)) {
+        path8 = path8.map(function(value) {
           return pathToRegexp(value, keys, options).source;
         });
-        return new RegExp(path6.join("|"), flags);
+        return new RegExp(path8.join("|"), flags);
       }
-      if (typeof path6 !== "string") {
+      if (typeof path8 !== "string") {
         throw new TypeError("path must be a string, array of strings, or regular expression");
       }
-      path6 = path6.replace(
+      path8 = path8.replace(
         /\\.|(\/)?(\.)?:(\w+)(\(.*?\))?(\*)?(\?)?|[.*]|\/\(/g,
         function(match, slash, format, key, capture, star, optional, offset) {
           if (match[0] === "\\") {
@@ -19533,7 +19533,7 @@ var require_path_to_regexp = __commonJS({
           if (slash || format) {
             backtrack = "";
           } else {
-            backtrack += path6.slice(pos, offset);
+            backtrack += path8.slice(pos, offset);
           }
           pos = offset + match.length;
           if (match === "*") {
@@ -19563,7 +19563,7 @@ var require_path_to_regexp = __commonJS({
           return result;
         }
       );
-      while (m = MATCHING_GROUP_REGEXP.exec(path6)) {
+      while (m = MATCHING_GROUP_REGEXP.exec(path8)) {
         if (m[0][0] === "\\") continue;
         if (keysOffset + i === keys.length || keys[keysOffset + i].offset > m.index) {
           keys.splice(keysOffset + i, 0, {
@@ -19575,13 +19575,13 @@ var require_path_to_regexp = __commonJS({
         }
         i++;
       }
-      path6 += strict ? "" : path6[path6.length - 1] === "/" ? "?" : "/?";
+      path8 += strict ? "" : path8[path8.length - 1] === "/" ? "?" : "/?";
       if (end) {
-        path6 += "$";
-      } else if (path6[path6.length - 1] !== "/") {
-        path6 += lookahead ? "(?=/|$)" : "(?:/|$)";
+        path8 += "$";
+      } else if (path8[path8.length - 1] !== "/") {
+        path8 += lookahead ? "(?=/|$)" : "(?:/|$)";
       }
-      return new RegExp("^" + path6, flags);
+      return new RegExp("^" + path8, flags);
     }
   }
 });
@@ -19594,19 +19594,19 @@ var require_layer = __commonJS({
     var debug = require_src3()("express:router:layer");
     var hasOwnProperty = Object.prototype.hasOwnProperty;
     module2.exports = Layer;
-    function Layer(path6, options, fn) {
+    function Layer(path8, options, fn) {
       if (!(this instanceof Layer)) {
-        return new Layer(path6, options, fn);
+        return new Layer(path8, options, fn);
       }
-      debug("new %o", path6);
+      debug("new %o", path8);
       var opts = options || {};
       this.handle = fn;
       this.name = fn.name || "<anonymous>";
       this.params = void 0;
       this.path = void 0;
-      this.regexp = pathRegexp(path6, this.keys = [], opts);
-      this.regexp.fast_star = path6 === "*";
-      this.regexp.fast_slash = path6 === "/" && opts.end === false;
+      this.regexp = pathRegexp(path8, this.keys = [], opts);
+      this.regexp.fast_star = path8 === "*";
+      this.regexp.fast_slash = path8 === "/" && opts.end === false;
     }
     Layer.prototype.handle_error = function handle_error(error, req, res, next) {
       var fn = this.handle;
@@ -19630,20 +19630,20 @@ var require_layer = __commonJS({
         next(err);
       }
     };
-    Layer.prototype.match = function match(path6) {
+    Layer.prototype.match = function match(path8) {
       var match2;
-      if (path6 != null) {
+      if (path8 != null) {
         if (this.regexp.fast_slash) {
           this.params = {};
           this.path = "";
           return true;
         }
         if (this.regexp.fast_star) {
-          this.params = { "0": decode_param(path6) };
-          this.path = path6;
+          this.params = { "0": decode_param(path8) };
+          this.path = path8;
           return true;
         }
-        match2 = this.regexp.exec(path6);
+        match2 = this.regexp.exec(path8);
       }
       if (!match2) {
         this.params = void 0;
@@ -19736,10 +19736,10 @@ var require_route = __commonJS({
     var slice = Array.prototype.slice;
     var toString = Object.prototype.toString;
     module2.exports = Route;
-    function Route(path6) {
-      this.path = path6;
+    function Route(path8) {
+      this.path = path8;
       this.stack = [];
-      debug("new %o", path6);
+      debug("new %o", path8);
       this.methods = {};
     }
     Route.prototype._handles_method = function _handles_method(method) {
@@ -19951,8 +19951,8 @@ var require_router = __commonJS({
         if (++sync > 100) {
           return setImmediate(next, err);
         }
-        var path6 = getPathname(req);
-        if (path6 == null) {
+        var path8 = getPathname(req);
+        if (path8 == null) {
           return done(layerError);
         }
         var layer;
@@ -19960,7 +19960,7 @@ var require_router = __commonJS({
         var route;
         while (match !== true && idx < stack.length) {
           layer = stack[idx++];
-          match = matchLayer(layer, path6);
+          match = matchLayer(layer, path8);
           route = layer.route;
           if (typeof match !== "boolean") {
             layerError = layerError || match;
@@ -19998,18 +19998,18 @@ var require_router = __commonJS({
           } else if (route) {
             layer.handle_request(req, res, next);
           } else {
-            trim_prefix(layer, layerError, layerPath, path6);
+            trim_prefix(layer, layerError, layerPath, path8);
           }
           sync = 0;
         });
       }
-      function trim_prefix(layer, layerError, layerPath, path6) {
+      function trim_prefix(layer, layerError, layerPath, path8) {
         if (layerPath.length !== 0) {
-          if (layerPath !== path6.slice(0, layerPath.length)) {
+          if (layerPath !== path8.slice(0, layerPath.length)) {
             next(layerError);
             return;
           }
-          var c = path6[layerPath.length];
+          var c = path8[layerPath.length];
           if (c && c !== "/" && c !== ".") return next(layerError);
           debug("trim prefix (%s) from url %s", layerPath, req.url);
           removed = layerPath;
@@ -20087,7 +20087,7 @@ var require_router = __commonJS({
     };
     proto.use = function use(fn) {
       var offset = 0;
-      var path6 = "/";
+      var path8 = "/";
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -20095,7 +20095,7 @@ var require_router = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path6 = fn;
+          path8 = fn;
         }
       }
       var callbacks = flatten(slice.call(arguments, offset));
@@ -20107,8 +20107,8 @@ var require_router = __commonJS({
         if (typeof fn !== "function") {
           throw new TypeError("Router.use() requires a middleware function but got a " + gettype(fn));
         }
-        debug("use %o %s", path6, fn.name || "<anonymous>");
-        var layer = new Layer(path6, {
+        debug("use %o %s", path8, fn.name || "<anonymous>");
+        var layer = new Layer(path8, {
           sensitive: this.caseSensitive,
           strict: false,
           end: false
@@ -20118,9 +20118,9 @@ var require_router = __commonJS({
       }
       return this;
     };
-    proto.route = function route(path6) {
-      var route2 = new Route(path6);
-      var layer = new Layer(path6, {
+    proto.route = function route(path8) {
+      var route2 = new Route(path8);
+      var layer = new Layer(path8, {
         sensitive: this.caseSensitive,
         strict: this.strict,
         end: true
@@ -20130,8 +20130,8 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-      proto[method] = function(path6) {
-        var route = this.route(path6);
+      proto[method] = function(path8) {
+        var route = this.route(path8);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
@@ -20167,9 +20167,9 @@ var require_router = __commonJS({
       }
       return toString.call(obj).replace(objectRegExp, "$1");
     }
-    function matchLayer(layer, path6) {
+    function matchLayer(layer, path8) {
       try {
-        return layer.match(path6);
+        return layer.match(path8);
       } catch (err) {
         return err;
       }
@@ -20287,13 +20287,13 @@ var require_view = __commonJS({
   "node_modules/express/lib/view.js"(exports2, module2) {
     "use strict";
     var debug = require_src3()("express:view");
-    var path6 = require("path");
-    var fs4 = require("fs");
-    var dirname = path6.dirname;
-    var basename = path6.basename;
-    var extname = path6.extname;
-    var join = path6.join;
-    var resolve = path6.resolve;
+    var path8 = require("path");
+    var fs5 = require("fs");
+    var dirname = path8.dirname;
+    var basename = path8.basename;
+    var extname = path8.extname;
+    var join = path8.join;
+    var resolve = path8.resolve;
     module2.exports = View;
     function View(name, options) {
       var opts = options || {};
@@ -20322,17 +20322,17 @@ var require_view = __commonJS({
       this.path = this.lookup(fileName);
     }
     View.prototype.lookup = function lookup(name) {
-      var path7;
+      var path9;
       var roots = [].concat(this.root);
       debug('lookup "%s"', name);
-      for (var i = 0; i < roots.length && !path7; i++) {
+      for (var i = 0; i < roots.length && !path9; i++) {
         var root = roots[i];
         var loc = resolve(root, name);
         var dir = dirname(loc);
         var file = basename(loc);
-        path7 = this.resolve(dir, file);
+        path9 = this.resolve(dir, file);
       }
-      return path7;
+      return path9;
     };
     View.prototype.render = function render(options, callback) {
       debug('render "%s"', this.path);
@@ -20340,21 +20340,21 @@ var require_view = __commonJS({
     };
     View.prototype.resolve = function resolve2(dir, file) {
       var ext = this.ext;
-      var path7 = join(dir, file);
-      var stat = tryStat(path7);
+      var path9 = join(dir, file);
+      var stat = tryStat(path9);
       if (stat && stat.isFile()) {
-        return path7;
+        return path9;
       }
-      path7 = join(dir, basename(file, ext), "index" + ext);
-      stat = tryStat(path7);
+      path9 = join(dir, basename(file, ext), "index" + ext);
+      stat = tryStat(path9);
       if (stat && stat.isFile()) {
-        return path7;
+        return path9;
       }
     };
-    function tryStat(path7) {
-      debug('stat "%s"', path7);
+    function tryStat(path9) {
+      debug('stat "%s"', path9);
       try {
-        return fs4.statSync(path7);
+        return fs5.statSync(path9);
       } catch (e) {
         return void 0;
       }
@@ -20959,8 +20959,8 @@ var require_node4 = __commonJS({
           }
           break;
         case "FILE":
-          var fs4 = require("fs");
-          stream2 = new fs4.SyncWriteStream(fd2, { autoClose: false });
+          var fs5 = require("fs");
+          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -21012,14 +21012,14 @@ var require_etag = __commonJS({
   "node_modules/etag/index.js"(exports2, module2) {
     "use strict";
     module2.exports = etag;
-    var crypto9 = require("crypto");
+    var crypto10 = require("crypto");
     var Stats = require("fs").Stats;
     var toString = Object.prototype.toString;
     function entitytag(entity) {
       if (entity.length === 0) {
         return '"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk"';
       }
-      var hash = crypto9.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
+      var hash = crypto10.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
       var len = typeof entity === "string" ? Buffer.byteLength(entity, "utf8") : entity.length;
       return '"' + len.toString(16) + "-" + hash + '"';
     }
@@ -21132,8 +21132,8 @@ var require_types = __commonJS({
 // node_modules/mime/mime.js
 var require_mime = __commonJS({
   "node_modules/mime/mime.js"(exports2, module2) {
-    var path6 = require("path");
-    var fs4 = require("fs");
+    var path8 = require("path");
+    var fs5 = require("fs");
     function Mime() {
       this.types = /* @__PURE__ */ Object.create(null);
       this.extensions = /* @__PURE__ */ Object.create(null);
@@ -21154,7 +21154,7 @@ var require_mime = __commonJS({
     };
     Mime.prototype.load = function(file) {
       this._loading = file;
-      var map = {}, content = fs4.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
+      var map = {}, content = fs5.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
       lines.forEach(function(line) {
         var fields = line.replace(/\s*#.*|^\s*|\s*$/g, "").split(/\s+/);
         map[fields.shift()] = fields;
@@ -21162,8 +21162,8 @@ var require_mime = __commonJS({
       this.define(map);
       this._loading = null;
     };
-    Mime.prototype.lookup = function(path7, fallback) {
-      var ext = path7.replace(/^.*[\.\/\\]/, "").toLowerCase();
+    Mime.prototype.lookup = function(path9, fallback) {
+      var ext = path9.replace(/^.*[\.\/\\]/, "").toLowerCase();
       return this.types[ext] || fallback || this.default_type;
     };
     Mime.prototype.extension = function(mimeType) {
@@ -21392,33 +21392,33 @@ var require_send = __commonJS({
     var escapeHtml = require_escape_html();
     var etag = require_etag();
     var fresh = require_fresh();
-    var fs4 = require("fs");
+    var fs5 = require("fs");
     var mime = require_mime();
     var ms = require_ms5();
     var onFinished = require_on_finished();
     var parseRange = require_range_parser();
-    var path6 = require("path");
+    var path8 = require("path");
     var statuses = require_statuses();
     var Stream = require("stream");
     var util = require("util");
-    var extname = path6.extname;
-    var join = path6.join;
-    var normalize = path6.normalize;
-    var resolve = path6.resolve;
-    var sep = path6.sep;
+    var extname = path8.extname;
+    var join = path8.join;
+    var normalize = path8.normalize;
+    var resolve = path8.resolve;
+    var sep = path8.sep;
     var BYTES_RANGE_REGEXP = /^ *bytes=/;
     var MAX_MAXAGE = 60 * 60 * 24 * 365 * 1e3;
     var UP_PATH_REGEXP = /(?:^|[\\/])\.\.(?:[\\/]|$)/;
     module2.exports = send;
     module2.exports.mime = mime;
-    function send(req, path7, options) {
-      return new SendStream(req, path7, options);
+    function send(req, path9, options) {
+      return new SendStream(req, path9, options);
     }
-    function SendStream(req, path7, options) {
+    function SendStream(req, path9, options) {
       Stream.call(this);
       var opts = options || {};
       this.options = opts;
-      this.path = path7;
+      this.path = path9;
       this.req = req;
       this._acceptRanges = opts.acceptRanges !== void 0 ? Boolean(opts.acceptRanges) : true;
       this._cacheControl = opts.cacheControl !== void 0 ? Boolean(opts.cacheControl) : true;
@@ -21464,8 +21464,8 @@ var require_send = __commonJS({
       this._index = index2;
       return this;
     }, "send.index: pass index as option");
-    SendStream.prototype.root = function root(path7) {
-      this._root = resolve(String(path7));
+    SendStream.prototype.root = function root(path9) {
+      this._root = resolve(String(path9));
       debug("root %s", this._root);
       return this;
     };
@@ -21578,10 +21578,10 @@ var require_send = __commonJS({
       var lastModified = this.res.getHeader("Last-Modified");
       return parseHttpDate(lastModified) <= parseHttpDate(ifRange);
     };
-    SendStream.prototype.redirect = function redirect(path7) {
+    SendStream.prototype.redirect = function redirect(path9) {
       var res = this.res;
       if (hasListeners(this, "directory")) {
-        this.emit("directory", res, path7);
+        this.emit("directory", res, path9);
         return;
       }
       if (this.hasTrailingSlash()) {
@@ -21601,42 +21601,42 @@ var require_send = __commonJS({
     SendStream.prototype.pipe = function pipe(res) {
       var root = this._root;
       this.res = res;
-      var path7 = decode(this.path);
-      if (path7 === -1) {
+      var path9 = decode(this.path);
+      if (path9 === -1) {
         this.error(400);
         return res;
       }
-      if (~path7.indexOf("\0")) {
+      if (~path9.indexOf("\0")) {
         this.error(400);
         return res;
       }
       var parts;
       if (root !== null) {
-        if (path7) {
-          path7 = normalize("." + sep + path7);
+        if (path9) {
+          path9 = normalize("." + sep + path9);
         }
-        if (UP_PATH_REGEXP.test(path7)) {
-          debug('malicious path "%s"', path7);
+        if (UP_PATH_REGEXP.test(path9)) {
+          debug('malicious path "%s"', path9);
           this.error(403);
           return res;
         }
-        parts = path7.split(sep);
-        path7 = normalize(join(root, path7));
+        parts = path9.split(sep);
+        path9 = normalize(join(root, path9));
       } else {
-        if (UP_PATH_REGEXP.test(path7)) {
-          debug('malicious path "%s"', path7);
+        if (UP_PATH_REGEXP.test(path9)) {
+          debug('malicious path "%s"', path9);
           this.error(403);
           return res;
         }
-        parts = normalize(path7).split(sep);
-        path7 = resolve(path7);
+        parts = normalize(path9).split(sep);
+        path9 = resolve(path9);
       }
       if (containsDotFile(parts)) {
         var access = this._dotfiles;
         if (access === void 0) {
           access = parts[parts.length - 1][0] === "." ? this._hidden ? "allow" : "ignore" : "allow";
         }
-        debug('%s dotfile "%s"', access, path7);
+        debug('%s dotfile "%s"', access, path9);
         switch (access) {
           case "allow":
             break;
@@ -21650,13 +21650,13 @@ var require_send = __commonJS({
         }
       }
       if (this._index.length && this.hasTrailingSlash()) {
-        this.sendIndex(path7);
+        this.sendIndex(path9);
         return res;
       }
-      this.sendFile(path7);
+      this.sendFile(path9);
       return res;
     };
-    SendStream.prototype.send = function send2(path7, stat) {
+    SendStream.prototype.send = function send2(path9, stat) {
       var len = stat.size;
       var options = this.options;
       var opts = {};
@@ -21668,9 +21668,9 @@ var require_send = __commonJS({
         this.headersAlreadySent();
         return;
       }
-      debug('pipe "%s"', path7);
-      this.setHeader(path7, stat);
-      this.type(path7);
+      debug('pipe "%s"', path9);
+      this.setHeader(path9, stat);
+      this.type(path9);
       if (this.isConditionalGET()) {
         if (this.isPreconditionFailure()) {
           this.error(412);
@@ -21719,28 +21719,28 @@ var require_send = __commonJS({
         res.end();
         return;
       }
-      this.stream(path7, opts);
+      this.stream(path9, opts);
     };
-    SendStream.prototype.sendFile = function sendFile(path7) {
+    SendStream.prototype.sendFile = function sendFile(path9) {
       var i = 0;
       var self2 = this;
-      debug('stat "%s"', path7);
-      fs4.stat(path7, function onstat(err, stat) {
-        if (err && err.code === "ENOENT" && !extname(path7) && path7[path7.length - 1] !== sep) {
+      debug('stat "%s"', path9);
+      fs5.stat(path9, function onstat(err, stat) {
+        if (err && err.code === "ENOENT" && !extname(path9) && path9[path9.length - 1] !== sep) {
           return next(err);
         }
         if (err) return self2.onStatError(err);
-        if (stat.isDirectory()) return self2.redirect(path7);
-        self2.emit("file", path7, stat);
-        self2.send(path7, stat);
+        if (stat.isDirectory()) return self2.redirect(path9);
+        self2.emit("file", path9, stat);
+        self2.send(path9, stat);
       });
       function next(err) {
         if (self2._extensions.length <= i) {
           return err ? self2.onStatError(err) : self2.error(404);
         }
-        var p = path7 + "." + self2._extensions[i++];
+        var p = path9 + "." + self2._extensions[i++];
         debug('stat "%s"', p);
-        fs4.stat(p, function(err2, stat) {
+        fs5.stat(p, function(err2, stat) {
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
           self2.emit("file", p, stat);
@@ -21748,7 +21748,7 @@ var require_send = __commonJS({
         });
       }
     };
-    SendStream.prototype.sendIndex = function sendIndex(path7) {
+    SendStream.prototype.sendIndex = function sendIndex(path9) {
       var i = -1;
       var self2 = this;
       function next(err) {
@@ -21756,9 +21756,9 @@ var require_send = __commonJS({
           if (err) return self2.onStatError(err);
           return self2.error(404);
         }
-        var p = join(path7, self2._index[i]);
+        var p = join(path9, self2._index[i]);
         debug('stat "%s"', p);
-        fs4.stat(p, function(err2, stat) {
+        fs5.stat(p, function(err2, stat) {
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
           self2.emit("file", p, stat);
@@ -21767,10 +21767,10 @@ var require_send = __commonJS({
       }
       next();
     };
-    SendStream.prototype.stream = function stream(path7, options) {
+    SendStream.prototype.stream = function stream(path9, options) {
       var self2 = this;
       var res = this.res;
-      var stream2 = fs4.createReadStream(path7, options);
+      var stream2 = fs5.createReadStream(path9, options);
       this.emit("stream", stream2);
       stream2.pipe(res);
       function cleanup() {
@@ -21785,10 +21785,10 @@ var require_send = __commonJS({
         self2.emit("end");
       });
     };
-    SendStream.prototype.type = function type(path7) {
+    SendStream.prototype.type = function type(path9) {
       var res = this.res;
       if (res.getHeader("Content-Type")) return;
-      var type2 = mime.lookup(path7);
+      var type2 = mime.lookup(path9);
       if (!type2) {
         debug("no content-type");
         return;
@@ -21797,9 +21797,9 @@ var require_send = __commonJS({
       debug("content-type %s", type2);
       res.setHeader("Content-Type", type2 + (charset ? "; charset=" + charset : ""));
     };
-    SendStream.prototype.setHeader = function setHeader2(path7, stat) {
+    SendStream.prototype.setHeader = function setHeader2(path9, stat) {
       var res = this.res;
-      this.emit("headers", res, path7, stat);
+      this.emit("headers", res, path9, stat);
       if (this._acceptRanges && !res.getHeader("Accept-Ranges")) {
         debug("accept ranges");
         res.setHeader("Accept-Ranges", "bytes");
@@ -21858,9 +21858,9 @@ var require_send = __commonJS({
       }
       return err instanceof Error ? createError(status, err, { expose: false }) : createError(status, err);
     }
-    function decode(path7) {
+    function decode(path9) {
       try {
-        return decodeURIComponent(path7);
+        return decodeURIComponent(path9);
       } catch (err) {
         return -1;
       }
@@ -22785,10 +22785,10 @@ var require_utils2 = __commonJS({
     var querystring = require("querystring");
     exports2.etag = createETagGenerator({ weak: false });
     exports2.wetag = createETagGenerator({ weak: true });
-    exports2.isAbsolute = function(path6) {
-      if ("/" === path6[0]) return true;
-      if (":" === path6[1] && ("\\" === path6[2] || "/" === path6[2])) return true;
-      if ("\\\\" === path6.substring(0, 2)) return true;
+    exports2.isAbsolute = function(path8) {
+      if ("/" === path8[0]) return true;
+      if (":" === path8[1] && ("\\" === path8[2] || "/" === path8[2])) return true;
+      if ("\\\\" === path8.substring(0, 2)) return true;
     };
     exports2.flatten = deprecate.function(
       flatten,
@@ -23000,7 +23000,7 @@ var require_application = __commonJS({
     };
     app.use = function use(fn) {
       var offset = 0;
-      var path6 = "/";
+      var path8 = "/";
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -23008,7 +23008,7 @@ var require_application = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path6 = fn;
+          path8 = fn;
         }
       }
       var fns = flatten(slice.call(arguments, offset));
@@ -23019,12 +23019,12 @@ var require_application = __commonJS({
       var router = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router.use(path6, fn2);
+          return router.use(path8, fn2);
         }
-        debug(".use app under %s", path6);
-        fn2.mountpath = path6;
+        debug(".use app under %s", path8);
+        fn2.mountpath = path8;
         fn2.parent = this;
-        router.use(path6, function mounted_app(req, res, next) {
+        router.use(path8, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -23036,9 +23036,9 @@ var require_application = __commonJS({
       }, this);
       return this;
     };
-    app.route = function route(path6) {
+    app.route = function route(path8) {
       this.lazyrouter();
-      return this._router.route(path6);
+      return this._router.route(path8);
     };
     app.engine = function engine(ext, fn) {
       if (typeof fn !== "function") {
@@ -23089,7 +23089,7 @@ var require_application = __commonJS({
       }
       return this;
     };
-    app.path = function path6() {
+    app.path = function path8() {
       return this.parent ? this.parent.path() + this.mountpath : "";
     };
     app.enabled = function enabled(setting) {
@@ -23105,19 +23105,19 @@ var require_application = __commonJS({
       return this.set(setting, false);
     };
     methods.forEach(function(method) {
-      app[method] = function(path6) {
+      app[method] = function(path8) {
         if (method === "get" && arguments.length === 1) {
-          return this.set(path6);
+          return this.set(path8);
         }
         this.lazyrouter();
-        var route = this._router.route(path6);
+        var route = this._router.route(path8);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
     });
-    app.all = function all(path6) {
+    app.all = function all(path8) {
       this.lazyrouter();
-      var route = this._router.route(path6);
+      var route = this._router.route(path8);
       var args = slice.call(arguments, 1);
       for (var i = 0; i < methods.length; i++) {
         route[methods[i]].apply(route, args);
@@ -23876,7 +23876,7 @@ var require_request = __commonJS({
       var subdomains2 = !isIP(hostname) ? hostname.split(".").reverse() : [hostname];
       return subdomains2.slice(offset);
     });
-    defineGetter(req, "path", function path6() {
+    defineGetter(req, "path", function path8() {
       return parse(this).pathname;
     });
     defineGetter(req, "hostname", function hostname() {
@@ -23928,11 +23928,11 @@ var require_request = __commonJS({
 // node_modules/cookie-signature/index.js
 var require_cookie_signature = __commonJS({
   "node_modules/cookie-signature/index.js"(exports2) {
-    var crypto9 = require("crypto");
+    var crypto10 = require("crypto");
     exports2.sign = function(val, secret) {
       if ("string" !== typeof val) throw new TypeError("Cookie value must be provided as a string.");
       if (null == secret) throw new TypeError("Secret key must be provided.");
-      return val + "." + crypto9.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
+      return val + "." + crypto10.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
     };
     exports2.unsign = function(val, secret) {
       if ("string" !== typeof val) throw new TypeError("Signed cookie string must be provided.");
@@ -23941,7 +23941,7 @@ var require_cookie_signature = __commonJS({
       return sha1(mac) == sha1(val) ? str : false;
     };
     function sha1(str) {
-      return crypto9.createHash("sha1").update(str).digest("hex");
+      return crypto10.createHash("sha1").update(str).digest("hex");
     }
   }
 });
@@ -24198,7 +24198,7 @@ var require_response = __commonJS({
     var http = require("http");
     var isAbsolute = require_utils2().isAbsolute;
     var onFinished = require_on_finished();
-    var path6 = require("path");
+    var path8 = require("path");
     var statuses = require_statuses();
     var merge = require_utils_merge();
     var sign = require_cookie_signature().sign;
@@ -24207,9 +24207,9 @@ var require_response = __commonJS({
     var setCharset = require_utils2().setCharset;
     var cookie = require_cookie();
     var send = require_send();
-    var extname = path6.extname;
+    var extname = path8.extname;
     var mime = send.mime;
-    var resolve = path6.resolve;
+    var resolve = path8.resolve;
     var vary = require_vary();
     var res = Object.create(http.ServerResponse.prototype);
     module2.exports = res;
@@ -24386,26 +24386,26 @@ var require_response = __commonJS({
       this.type("txt");
       return this.send(body);
     };
-    res.sendFile = function sendFile(path7, options, callback) {
+    res.sendFile = function sendFile(path9, options, callback) {
       var done = callback;
       var req = this.req;
       var res2 = this;
       var next = req.next;
       var opts = options || {};
-      if (!path7) {
+      if (!path9) {
         throw new TypeError("path argument is required to res.sendFile");
       }
-      if (typeof path7 !== "string") {
+      if (typeof path9 !== "string") {
         throw new TypeError("path must be a string to res.sendFile");
       }
       if (typeof options === "function") {
         done = options;
         opts = {};
       }
-      if (!opts.root && !isAbsolute(path7)) {
+      if (!opts.root && !isAbsolute(path9)) {
         throw new TypeError("path must be absolute or specify root to res.sendFile");
       }
-      var pathname = encodeURI(path7);
+      var pathname = encodeURI(path9);
       var file = send(req, pathname, opts);
       sendfile(res2, file, opts, function(err) {
         if (done) return done(err);
@@ -24415,7 +24415,7 @@ var require_response = __commonJS({
         }
       });
     };
-    res.sendfile = function(path7, options, callback) {
+    res.sendfile = function(path9, options, callback) {
       var done = callback;
       var req = this.req;
       var res2 = this;
@@ -24425,7 +24425,7 @@ var require_response = __commonJS({
         done = options;
         opts = {};
       }
-      var file = send(req, path7, opts);
+      var file = send(req, path9, opts);
       sendfile(res2, file, opts, function(err) {
         if (done) return done(err);
         if (err && err.code === "EISDIR") return next();
@@ -24438,7 +24438,7 @@ var require_response = __commonJS({
       res.sendfile,
       "res.sendfile: Use res.sendFile instead"
     );
-    res.download = function download(path7, filename, options, callback) {
+    res.download = function download(path9, filename, options, callback) {
       var done = callback;
       var name = filename;
       var opts = options || null;
@@ -24455,7 +24455,7 @@ var require_response = __commonJS({
         opts = filename;
       }
       var headers = {
-        "Content-Disposition": contentDisposition(name || path7)
+        "Content-Disposition": contentDisposition(name || path9)
       };
       if (opts && opts.headers) {
         var keys = Object.keys(opts.headers);
@@ -24468,7 +24468,7 @@ var require_response = __commonJS({
       }
       opts = Object.create(opts);
       opts.headers = headers;
-      var fullPath = !opts.root ? resolve(path7) : path7;
+      var fullPath = !opts.root ? resolve(path9) : path9;
       return this.sendFile(fullPath, opts, done);
     };
     res.contentType = res.type = function contentType(type) {
@@ -24769,11 +24769,11 @@ var require_serve_static = __commonJS({
         }
         var forwardError = !fallthrough;
         var originalUrl = parseUrl.original(req);
-        var path6 = parseUrl(req).pathname;
-        if (path6 === "/" && originalUrl.pathname.substr(-1) !== "/") {
-          path6 = "";
+        var path8 = parseUrl(req).pathname;
+        if (path8 === "/" && originalUrl.pathname.substr(-1) !== "/") {
+          path8 = "";
         }
-        var stream = send(req, path6, opts);
+        var stream = send(req, path8, opts);
         stream.on("directory", onDirectory);
         if (setHeaders) {
           stream.on("headers", setHeaders);
@@ -24837,7 +24837,7 @@ var require_express = __commonJS({
   "node_modules/express/lib/express.js"(exports2, module2) {
     "use strict";
     var bodyParser = require_body_parser();
-    var EventEmitter2 = require("events").EventEmitter;
+    var EventEmitter3 = require("events").EventEmitter;
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
@@ -24849,7 +24849,7 @@ var require_express = __commonJS({
       var app = function(req2, res2, next) {
         app.handle(req2, res2, next);
       };
-      mixin(app, EventEmitter2.prototype, false);
+      mixin(app, EventEmitter3.prototype, false);
       mixin(app, proto, false);
       app.request = Object.create(req, {
         app: { configurable: true, enumerable: true, writable: true, value: app }
@@ -25338,13 +25338,13 @@ function __disposeResources(env) {
   }
   return next();
 }
-function __rewriteRelativeImportExtension(path6, preserveJsx) {
-  if (typeof path6 === "string" && /^\.\.?\//.test(path6)) {
-    return path6.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
+function __rewriteRelativeImportExtension(path8, preserveJsx) {
+  if (typeof path8 === "string" && /^\.\.?\//.test(path8)) {
+    return path8.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
       return tsx ? preserveJsx ? ".jsx" : ".js" : d && (!ext || !cm) ? m : d + ext + "." + cm.toLowerCase() + "js";
     });
   }
-  return path6;
+  return path8;
 }
 var extendStatics, __assign, __createBinding, __setModuleDefault, ownKeys, _SuppressedError, tslib_es6_default;
 var init_tslib_es6 = __esm({
@@ -26254,13 +26254,13 @@ function __disposeResources2(env) {
   }
   return next();
 }
-function __rewriteRelativeImportExtension2(path6, preserveJsx) {
-  if (typeof path6 === "string" && /^\.\.?\//.test(path6)) {
-    return path6.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
+function __rewriteRelativeImportExtension2(path8, preserveJsx) {
+  if (typeof path8 === "string" && /^\.\.?\//.test(path8)) {
+    return path8.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
       return tsx ? preserveJsx ? ".jsx" : ".js" : d && (!ext || !cm) ? m : d + ext + "." + cm.toLowerCase() + "js";
     });
   }
-  return path6;
+  return path8;
 }
 var extendStatics2, __assign2, __createBinding2, __setModuleDefault2, ownKeys3, _SuppressedError2, tslib_es6_default2;
 var init_tslib_es62 = __esm({
@@ -31162,13 +31162,13 @@ function __disposeResources3(env) {
   }
   return next();
 }
-function __rewriteRelativeImportExtension3(path6, preserveJsx) {
-  if (typeof path6 === "string" && /^\.\.?\//.test(path6)) {
-    return path6.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
+function __rewriteRelativeImportExtension3(path8, preserveJsx) {
+  if (typeof path8 === "string" && /^\.\.?\//.test(path8)) {
+    return path8.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
       return tsx ? preserveJsx ? ".jsx" : ".js" : d && (!ext || !cm) ? m : d + ext + "." + cm.toLowerCase() + "js";
     });
   }
-  return path6;
+  return path8;
 }
 var extendStatics3, __assign3, __createBinding3, __setModuleDefault3, ownKeys5, _SuppressedError3, tslib_es6_default3;
 var init_tslib_es63 = __esm({
@@ -31945,9 +31945,9 @@ var require_helpers = __commonJS({
       const fragment = hashIndex === -1 ? "" : redirectTo.slice(hashIndex);
       const queryIndex = base.indexOf("?");
       if (queryIndex !== -1) {
-        const path6 = base.slice(0, queryIndex);
+        const path8 = base.slice(0, queryIndex);
         const remaining = base.slice(queryIndex + 1).split("&").filter((pair) => pair !== "" && pair !== constants_1.PKCE_FLOW_ID_PARAM && !pair.startsWith(`${constants_1.PKCE_FLOW_ID_PARAM}=`));
-        base = remaining.length > 0 ? `${path6}?${remaining.join("&")}` : path6;
+        base = remaining.length > 0 ? `${path8}?${remaining.join("&")}` : path8;
       }
       const separator = base.includes("?") ? "&" : "?";
       return `${base}${separator}${constants_1.PKCE_FLOW_ID_PARAM}=${encodeURIComponent(flowId)}${fragment}`;
@@ -39924,15 +39924,16 @@ module.exports = __toCommonJS(server_exports);
 
 // server.ts
 var import_express = __toESM(require_express2(), 1);
-var import_node_path5 = __toESM(require("node:path"), 1);
-var import_node_fs3 = __toESM(require("node:fs"), 1);
-var import_node_child_process = require("node:child_process");
+var import_node_path7 = __toESM(require("node:path"), 1);
+var import_node_fs4 = __toESM(require("node:fs"), 1);
+var import_node_child_process2 = require("node:child_process");
 
 // server/agentOrchestrator.ts
 var import_node_crypto6 = __toESM(require("node:crypto"), 1);
 var import_node_events = require("node:events");
 var import_node_fs2 = __toESM(require("node:fs"), 1);
-var import_node_path4 = __toESM(require("node:path"), 1);
+var import_node_os = __toESM(require("node:os"), 1);
+var import_node_path5 = __toESM(require("node:path"), 1);
 
 // node_modules/diff/libesm/diff/base.js
 var Diff = class {
@@ -40034,16 +40035,16 @@ var Diff = class {
       }
     }
   }
-  addToPath(path6, added, removed, oldPosInc, options) {
-    const last = path6.lastComponent;
+  addToPath(path8, added, removed, oldPosInc, options) {
+    const last = path8.lastComponent;
     if (last && !options.oneChangePerToken && last.added === added && last.removed === removed) {
       return {
-        oldPos: path6.oldPos + oldPosInc,
+        oldPos: path8.oldPos + oldPosInc,
         lastComponent: { count: last.count + 1, added, removed, previousComponent: last.previousComponent }
       };
     } else {
       return {
-        oldPos: path6.oldPos + oldPosInc,
+        oldPos: path8.oldPos + oldPosInc,
         lastComponent: { count: 1, added, removed, previousComponent: last }
       };
     }
@@ -40445,6 +40446,7 @@ function splitLines(text) {
 
 // server/securityEngine.ts
 var import_node_crypto = __toESM(require("node:crypto"), 1);
+var import_node_path = __toESM(require("node:path"), 1);
 var SECRET_PATTERNS = [
   { name: "GEMINI_OR_GOOGLE_KEY", regex: /AIza[0-9A-Za-z\-_]{20,}/g },
   { name: "OPENAI_KEY", regex: /sk-[A-Za-z0-9]{20,}/g },
@@ -40741,6 +40743,15 @@ function sanitizeJsonPrototype(value) {
     clean[k] = sanitizeJsonPrototype(v);
   }
   return clean;
+}
+function isAllowedTerminalDirectory(candidateDir, extraRoots = []) {
+  const resolved = import_node_path.default.resolve(candidateDir);
+  const workspaceParent = import_node_path.default.dirname(process.cwd());
+  const roots = [process.cwd(), workspaceParent, ...extraRoots].map((r) => import_node_path.default.resolve(r));
+  return roots.some((root) => {
+    const rel = import_node_path.default.relative(root, resolved);
+    return rel === "" || !rel.startsWith("..") && !import_node_path.default.isAbsolute(rel);
+  });
 }
 
 // server/ollamaRuntime.ts
@@ -43749,10 +43760,10 @@ ${rest}`;
 // server/localAuth.ts
 var import_node_crypto3 = __toESM(require("node:crypto"), 1);
 var import_node_fs = __toESM(require("node:fs"), 1);
-var import_node_path = __toESM(require("node:path"), 1);
+var import_node_path2 = __toESM(require("node:path"), 1);
 var SCHEMA_VERSION = 1;
 function atomicWriteJson(filePath, data) {
-  const dir = import_node_path.default.dirname(filePath);
+  const dir = import_node_path2.default.dirname(filePath);
   import_node_fs.default.mkdirSync(dir, { recursive: true });
   const tmpPath = `${filePath}.${import_node_crypto3.default.randomBytes(4).toString("hex")}.tmp`;
   const payload = JSON.stringify(data, null, 2);
@@ -43783,11 +43794,11 @@ var LocalProfileStore = class {
   constructor(dataDir) {
     this.profiles = /* @__PURE__ */ new Map();
     this.failedUnlockAttempts = /* @__PURE__ */ new Map();
-    this.filePath = import_node_path.default.join(import_node_path.default.resolve(dataDir), "local-profiles.json");
+    this.filePath = import_node_path2.default.join(import_node_path2.default.resolve(dataDir), "local-profiles.json");
     this.load();
   }
   reconfigureDataDir(dataDir) {
-    const nextPath = import_node_path.default.join(import_node_path.default.resolve(dataDir), "local-profiles.json");
+    const nextPath = import_node_path2.default.join(import_node_path2.default.resolve(dataDir), "local-profiles.json");
     if (nextPath === this.filePath) return;
     this.filePath = nextPath;
     this.profiles.clear();
@@ -44383,7 +44394,7 @@ ${params.jsonContractDescription}`;
 };
 
 // server/policyEngine.ts
-var import_node_path2 = __toESM(require("node:path"), 1);
+var import_node_path3 = __toESM(require("node:path"), 1);
 var DEFAULT_PERMISSION_POLICIES = [
   {
     actionType: "read_files",
@@ -44458,7 +44469,7 @@ var DEFAULT_PERMISSION_POLICIES = [
 ];
 function evaluatePolicy(actionType, policies, targetPaths = []) {
   for (const p of targetPaths) {
-    const normalized = import_node_path2.default.posix.normalize(p.replace(/\\/g, "/"));
+    const normalized = import_node_path3.default.posix.normalize(p.replace(/\\/g, "/"));
     if (normalized.startsWith("..") || normalized.startsWith("/") || normalized.includes("/../")) {
       return {
         allowed: false,
@@ -44503,7 +44514,7 @@ function evaluatePolicy(actionType, policies, targetPaths = []) {
 
 // server/repoBrain.ts
 var import_node_crypto5 = __toESM(require("node:crypto"), 1);
-var import_node_path3 = __toESM(require("node:path"), 1);
+var import_node_path4 = __toESM(require("node:path"), 1);
 var EXCLUDED_SEGMENTS = /* @__PURE__ */ new Set([
   "node_modules",
   ".git",
@@ -44519,7 +44530,7 @@ function shouldExcludePath(filePath) {
   return segments.some((seg) => EXCLUDED_SEGMENTS.has(seg));
 }
 function detectLanguage(filePath) {
-  const ext = import_node_path3.default.extname(filePath).toLowerCase();
+  const ext = import_node_path4.default.extname(filePath).toLowerCase();
   const map = {
     ".ts": "typescript",
     ".tsx": "typescript",
@@ -44640,12 +44651,12 @@ function extractSymbols(file) {
 }
 function extractImports(file, allPaths) {
   const deps = [];
-  const dir = import_node_path3.default.posix.dirname(file.path);
+  const dir = import_node_path4.default.posix.dirname(file.path);
   const importRegex = /(?:import|from)\s+['"](\.[^'"]+)['"]/g;
   let match;
   while ((match = importRegex.exec(file.content)) !== null) {
     const rawRel = match[1];
-    const resolved = import_node_path3.default.posix.normalize(import_node_path3.default.posix.join(dir === "." ? "" : dir, rawRel));
+    const resolved = import_node_path4.default.posix.normalize(import_node_path4.default.posix.join(dir === "." ? "" : dir, rawRel));
     const candidates = [
       resolved,
       `${resolved}.ts`,
@@ -44729,7 +44740,7 @@ function indexRepository(projectId, rawFiles) {
         projectId,
         filePath: file.path,
         language: file.language,
-        symbolName: import_node_path3.default.posix.basename(file.path),
+        symbolName: import_node_path4.default.posix.basename(file.path),
         symbolType: "file",
         startLine: 1,
         endLine: file.lineCount,
@@ -44754,7 +44765,7 @@ function indexRepository(projectId, rawFiles) {
   else if (files.some((f) => f.path.endsWith(".py"))) framework = "Python / FastAPI";
   const nodes = files.filter((f) => !f.path.endsWith(".json") && !f.path.endsWith(".md")).map((f) => ({
     id: f.path,
-    label: import_node_path3.default.posix.basename(f.path),
+    label: import_node_path4.default.posix.basename(f.path),
     filePath: f.path,
     layer: classifyLayer(f.path),
     symbolCount: symbols.filter((s) => s.filePath === f.path).length,
@@ -45209,6 +45220,211 @@ export function evaluateBudgetGuard(spentUsd: number, limitUsd: number): UsageAl
   }
 ];
 
+// src/services/bugRecommendationEngine.ts
+var BUG_KNOWLEDGE_DATASET = [
+  {
+    id: "DEVMIND-SEC-001",
+    cwe: "CWE-89",
+    category: "security",
+    severity: "critical",
+    title: "Raw SQL String Interpolation (SQL Injection)",
+    tag: "SQLi",
+    description: "Direct concatenation or template literal substitution of untrusted input into a SQL query string.",
+    whyIsItBad: "Allows external attackers to manipulate the SQL statement logic, bypass authentication, extract sensitive database rows, or wipe tables via stacked queries.",
+    howToFind: "Search for SQL keywords (SELECT, INSERT, UPDATE, DELETE) concatenated with variables (+, string formatting, or ${var}).",
+    howToClear: "Use parameterized queries with placeholder syntax ($1, ?, or named parameters) supported by pg, Prisma, Knex, or TypeORM.",
+    badCodeExample: `const query = \`SELECT * FROM users WHERE email = '\${email}' AND password = '\${pwd}'\`;
+const result = await db.query(query);`,
+    goodCodeExample: `const query = 'SELECT * FROM users WHERE email = $1 AND password_hash = $2';
+const result = await db.query(query, [email, hashedPwd]);`,
+    detectionRegex: /(?:SELECT|INSERT|UPDATE|DELETE|FROM)\s+[^;`'"]*?\$\{[a-zA-Z0-9_.]+\}/i
+  },
+  {
+    id: "DEVMIND-SEC-002",
+    cwe: "CWE-798",
+    category: "security",
+    severity: "critical",
+    title: "Hardcoded Fallback Credentials or Private Keys",
+    tag: "Hardcoded Secret",
+    description: "Embedding secret tokens, JWT signing secrets, or private API credentials as string literals in code.",
+    whyIsItBad: "Source code is stored in version control (git), CI logs, and client bundles. Hardcoded secrets are leaked permanently and cannot be rotated without code deployment.",
+    howToFind: 'Audit default fallback patterns like `process.env.SECRET || "supersecret"` or literals matching token formats.',
+    howToClear: "Enforce mandatory environment variables that throw during boot if missing, and store production secrets in secret managers.",
+    badCodeExample: `const JWT_SECRET = process.env.JWT_SECRET || 'devmind-insecure-fallback-secret-12345';`,
+    goodCodeExample: `const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) throw new Error('FATAL: JWT_SECRET environment variable is missing.');`,
+    detectionRegex: /process\.env\.[A-Z0-9_]*(?:SECRET|KEY|PASSWORD|TOKEN)\s*\|\|\s*['"][^'"]{4,}['"]/i
+  },
+  {
+    id: "DEVMIND-SEC-003",
+    cwe: "CWE-347",
+    category: "security",
+    severity: "critical",
+    title: 'Insecure JWT Signature Verification (alg: "none")',
+    tag: "JWT Alg None",
+    description: 'Allowing unverified or unsigned JWT tokens by permitting the "none" algorithm or missing algorithm pinning.',
+    whyIsItBad: 'Attackers can forge arbitrary claims (admin=true, user_id=1) by generating unsigned tokens with "alg": "none" in the header.',
+    howToFind: 'Inspect jwt.verify calls for missing algorithms option or presence of "none".',
+    howToClear: 'Explicitly pin the allowed algorithm, such as algorithms: ["HS256"] or ["RS256"].',
+    badCodeExample: `const decoded = jwt.verify(token, secret, { algorithms: ['none', 'HS256'] });`,
+    goodCodeExample: `const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] });`,
+    detectionRegex: /algorithms\s*:\s*\[[^\]]*?['"]none['"][^\]]*?\]/i
+  },
+  {
+    id: "DEVMIND-SEC-004",
+    cwe: "CWE-328",
+    category: "security",
+    severity: "high",
+    title: "Broken Cryptographic Hash Algorithm (MD5 / SHA1)",
+    tag: "Weak Hash",
+    description: "Using legacy MD5 or SHA1 hash functions for password storage or digital signatures.",
+    whyIsItBad: "MD5 and SHA-1 have proven collision vulnerabilities and are trivial to crack with rainbow tables and modern GPUs in seconds.",
+    howToFind: 'Look for crypto.createHash("md5") or crypto.createHash("sha1").',
+    howToClear: "Use modern salted adaptive key derivation functions like bcrypt, argon2id, or scrypt.",
+    badCodeExample: `const hash = crypto.createHash('md5').update(password).digest('hex');`,
+    goodCodeExample: `const hash = await argon2.hash(password, { type: argon2.argon2id });`,
+    detectionRegex: /createHash\s*\(\s*['"](?:md5|sha1)['"]\s*\)/i
+  },
+  {
+    id: "DEVMIND-SEC-005",
+    cwe: "CWE-208",
+    category: "security",
+    severity: "high",
+    title: "Non-Constant-Time Secret Comparison (Timing Attack)",
+    tag: "Timing Attack",
+    description: "Comparing authentication tokens, HMAC signatures, or passwords using standard equality (=== or ==).",
+    whyIsItBad: "Standard string comparison aborts early on the first mismatched character, leaking the secret byte-by-byte via timing side-channels.",
+    howToFind: "Check routes where API keys, webhook signatures, or session tokens are checked with `===`.",
+    howToClear: "Use `crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b))` with equal buffer lengths.",
+    badCodeExample: `if (userToken === expectedToken) { return grantAccess(); }`,
+    goodCodeExample: `const valid = crypto.timingSafeEqual(Buffer.from(userToken, 'utf8'), Buffer.from(expectedToken, 'utf8'));`,
+    detectionRegex: /(?:token|secret|hmac|signature|password)\s*===\s*(?:expected|target|correct|stored)/i
+  },
+  {
+    id: "DEVMIND-SEC-006",
+    cwe: "CWE-532",
+    category: "security",
+    severity: "medium",
+    title: "Sensitive Credential Leakage in Application Logs",
+    tag: "Log Leak",
+    description: "Logging request bodies, authentication headers, or passwords directly to console.log / stdout.",
+    whyIsItBad: "Log aggregators (Datadog, CloudWatch, Sentry) retain logs across many engineers, exposing user credentials in plain text.",
+    howToFind: "Search for `console.log` statements referencing `password`, `token`, `secret`, or `req.body`.",
+    howToClear: "Sanitize or mask request bodies before logging, or use structured loggers with redactors.",
+    badCodeExample: `console.log('Login attempt for:', req.body.email, 'password:', req.body.password);`,
+    goodCodeExample: `console.log('Login attempt for:', req.body.email, '[CREDENTIALS_REDACTED]');`,
+    detectionRegex: /console\.(?:log|info|warn|error)\s*\([^)]*?(?:password|req\.body|secret|token)[^)]*?\)/i
+  },
+  {
+    id: "DEVMIND-BUG-007",
+    category: "runtime",
+    severity: "high",
+    title: "Unchecked Null / Undefined Nested Property Access",
+    tag: "Null Pointer",
+    description: "Accessing deep object properties without optional chaining (?.) or defensive null checks.",
+    whyIsItBad: "Throws `TypeError: Cannot read properties of undefined` in production, causing runtime crashes or 500 internal server errors.",
+    howToFind: "Look for long chains like `data.response.user.profile.name` on API response payloads.",
+    howToClear: 'Use TypeScript optional chaining `data?.response?.user?.profile?.name ?? "Anonymous"`.',
+    badCodeExample: `const userName = response.data.user.profile.displayName;`,
+    goodCodeExample: `const userName = response?.data?.user?.profile?.displayName ?? 'Anonymous';`,
+    detectionRegex: /[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+/i
+  },
+  {
+    id: "DEVMIND-BUG-008",
+    category: "runtime",
+    severity: "medium",
+    title: "Floating Unhandled Promise (Missing await / catch)",
+    tag: "Floating Promise",
+    description: "Calling an asynchronous function returning a Promise without awaiting or attaching a .catch handler.",
+    whyIsItBad: "Rejections trigger UnhandledPromiseRejection, race conditions, or unpersisted mutations without error logs.",
+    howToFind: "Inspect async calls inside event handlers or Express routes that lack `await` or `.catch()`.",
+    howToClear: "Either `await asyncFn()` inside an async block or `void asyncFn().catch(handleError)`.",
+    badCodeExample: `const handleSubmit = () => {
+  saveUserData(payload);
+  setDone(true);
+};`,
+    goodCodeExample: `const handleSubmit = async () => {
+  try {
+    await saveUserData(payload);
+    setDone(true);
+  } catch (err) {
+    showError(err);
+  }
+};`,
+    detectionRegex: /(?:^|\s)(?:fetch|save[A-Z]\w*|update[A-Z]\w*|delete[A-Z]\w*)\s*\([^;)]*\);/m
+  },
+  {
+    id: "DEVMIND-PERF-009",
+    category: "performance",
+    severity: "medium",
+    title: "Quadratic O(N\xB2) Loop / Array Lookups Inside Iteration",
+    tag: "O(N\xB2) Perf",
+    description: "Calling array.find(), array.filter(), or array.includes() inside an outer loop over a large collection.",
+    whyIsItBad: "Causes exponential latency spikes when collections grow from 10 items to 10,000 items, locking the UI thread.",
+    howToFind: "Look for `.map((x) => otherList.find((y) => y.id === x.id))` pattern.",
+    howToClear: "Index the secondary list into a Map or Set before the loop for O(1) lookups: `const map = new Map(list.map(i => [i.id, i]))`.",
+    badCodeExample: `return users.map(user => ({
+  ...user,
+  role: roles.find(r => r.id === user.roleId)
+}));`,
+    goodCodeExample: `const roleMap = new Map(roles.map(r => [r.id, r]));
+return users.map(user => ({
+  ...user,
+  role: roleMap.get(user.roleId)
+}));`,
+    detectionRegex: /\.map\s*\([^)]*?\.(?:find|filter|some)\s*\(/i
+  },
+  {
+    id: "DEVMIND-QUAL-010",
+    category: "quality",
+    severity: "low",
+    title: "Dangerous eval() / Function() Dynamic Code Execution",
+    tag: "Code Injection",
+    description: "Using eval() or new Function() to execute arbitrary string expressions.",
+    whyIsItBad: "Creates severe arbitrary code execution vulnerabilities, disables V8 compiler optimizations, and breaks minifiers.",
+    howToFind: "Scan for `eval(` or `new Function(`. ",
+    howToClear: "Parse data using JSON.parse() or a dedicated sandbox / safe expression evaluator (e.g., mathjs).",
+    badCodeExample: `const parsed = eval('(' + jsonString + ')');`,
+    goodCodeExample: `const parsed = JSON.parse(jsonString);`,
+    detectionRegex: /(?:eval\s*\(|new\s+Function\s*\()/i
+  }
+];
+function analyzeProjectBugs(files) {
+  const recommendations = [];
+  for (const file of files) {
+    if (!file.content) continue;
+    const lines = file.content.split("\n");
+    for (const rule of BUG_KNOWLEDGE_DATASET) {
+      for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+        const lineText = lines[lineIdx];
+        if (rule.detectionRegex.test(lineText)) {
+          recommendations.push({
+            id: `rec_${rule.id}_${file.path.replace(/[^a-zA-Z0-9]/g, "_")}_L${lineIdx + 1}`,
+            ruleId: rule.id,
+            filePath: file.path,
+            line: lineIdx + 1,
+            snippet: lineText.trim(),
+            severity: rule.severity,
+            category: rule.category,
+            title: rule.title,
+            explanation: rule.whyIsItBad,
+            resolutionGuide: rule.howToClear,
+            suggestedPatch: {
+              original: lineText,
+              replacement: `// [DevMind Fix: ${rule.id} ${rule.tag}]
+` + lineText
+            }
+          });
+          if (recommendations.filter((r) => r.ruleId === rule.id && r.filePath === file.path).length >= 3) {
+            break;
+          }
+        }
+      }
+    }
+  }
+  return recommendations;
+}
+
 // server/agentOrchestrator.ts
 function uid2(prefix) {
   return `${prefix}_${import_node_crypto6.default.randomBytes(5).toString("hex")}`;
@@ -45234,7 +45450,7 @@ var DevMindStore = class _DevMindStore {
     this.defaultAiRoutingMode = "auto";
     this.defaultLocalAi = HybridAiRouter.defaultLocalConfig();
     this.dataDir = _DevMindStore.resolveDataDir();
-    this.stateFilePath = import_node_path4.default.join(this.dataDir, "devmind-state.json");
+    this.stateFilePath = import_node_path5.default.join(this.dataDir, "devmind-state.json");
     this.events.setMaxListeners(100);
     this.localProfiles = new LocalProfileStore(this.dataDir);
     if (!this.loadPersistedState()) {
@@ -45247,14 +45463,14 @@ var DevMindStore = class _DevMindStore {
     }
   }
   static resolveDataDir(customDataDir) {
-    return customDataDir ? import_node_path4.default.resolve(customDataDir) : process.env.DEVMIND_DATA_DIR ? import_node_path4.default.resolve(process.env.DEVMIND_DATA_DIR) : import_node_path4.default.resolve(process.cwd(), "data");
+    return customDataDir ? import_node_path5.default.resolve(customDataDir) : process.env.DEVMIND_DATA_DIR ? import_node_path5.default.resolve(process.env.DEVMIND_DATA_DIR) : import_node_path5.default.resolve(process.cwd(), "data");
   }
   getDataDir() {
     return this.dataDir;
   }
   reconfigureDataDir(dataDir) {
     const nextDir = _DevMindStore.resolveDataDir(dataDir);
-    const nextPath = import_node_path4.default.join(nextDir, "devmind-state.json");
+    const nextPath = import_node_path5.default.join(nextDir, "devmind-state.json");
     if (nextPath === this.stateFilePath) return;
     this.dataDir = nextDir;
     this.stateFilePath = nextPath;
@@ -45278,7 +45494,7 @@ var DevMindStore = class _DevMindStore {
   }
   persistState() {
     try {
-      const dir = import_node_path4.default.dirname(this.stateFilePath);
+      const dir = import_node_path5.default.dirname(this.stateFilePath);
       import_node_fs2.default.mkdirSync(dir, { recursive: true });
       const snapshot = {
         schemaVersion: 2,
@@ -46205,7 +46421,7 @@ Answer the developer's question directly in clear Markdown, citing real file pat
             filePath: matchedFile.path,
             startLine: lineNum,
             endLine: Math.min(matchedFile.lineCount, lineNum + 5),
-            symbolName: sym?.name || import_node_path4.default.basename(matchedFile.path)
+            symbolName: sym?.name || import_node_path5.default.basename(matchedFile.path)
           });
         }
       }
@@ -46294,6 +46510,244 @@ ${errorLog}`,
         this.debugAnalyses.set(project.id, existing.slice(0, 15));
         this.emitSync("debug_updated", project.id);
         return analysis;
+      }
+      throw err;
+    }
+  }
+  async getLaptopHardwareProfile(ctx) {
+    const totalMemGb = Number((import_node_os.default.totalmem() / 1024 ** 3).toFixed(1));
+    const freeMemGb = Number((import_node_os.default.freemem() / 1024 ** 3).toFixed(1));
+    const cpuCores = import_node_os.default.cpus()?.length || 4;
+    const status = await this.aiRouter.ollama.getStatus(ctx.localConfig.host);
+    const installedNames = status.models.map((m) => m.name);
+    const bestId = totalMemGb < 7 ? "qwen2.5-coder:1.5b" : totalMemGb < 14 ? "qwen2.5-coder:3b" : "qwen2.5-coder:7b";
+    const tierLabel = totalMemGb < 7 ? "Ultra-Lightweight (4-6 GB Laptops)" : totalMemGb < 14 ? "Balanced Laptop Tier (8-12 GB RAM)" : "Workstation Laptop Tier (16+ GB RAM)";
+    const catalog = [
+      {
+        id: "qwen2.5-coder:1.5b",
+        label: "Qwen 2.5 Coder 1.5B",
+        ramRequiredGb: 2,
+        sizeLabel: "~1.0 GB quantized",
+        bestFor: "Runs fast on virtually any 4 GB+ laptop CPU without a dedicated GPU."
+      },
+      {
+        id: "llama3.2:1b",
+        label: "Llama 3.2 1B",
+        ramRequiredGb: 2,
+        sizeLabel: "~0.8 GB quantized",
+        bestFor: "Ultra-low-memory explanations and quick bug summaries on compact laptops."
+      },
+      {
+        id: "qwen2.5-coder:3b",
+        label: "Qwen 2.5 Coder 3B",
+        ramRequiredGb: 4,
+        sizeLabel: "~2.0 GB quantized",
+        bestFor: "Strong TypeScript/JS bug analysis & patch generation on 8 GB laptops."
+      },
+      {
+        id: "qwen2.5-coder:7b",
+        label: "Qwen 2.5 Coder 7B",
+        ramRequiredGb: 8,
+        sizeLabel: "~4.7 GB quantized",
+        bestFor: "Deep multi-file root-cause reasoning & refactoring on 16 GB+ laptops."
+      }
+    ];
+    const recommendations = catalog.map((item) => {
+      const base = item.id.split(":")[0];
+      const isInstalled = installedNames.some(
+        (n) => n.toLowerCase() === item.id.toLowerCase() || n.toLowerCase().startsWith(`${base}:`)
+      );
+      return {
+        ...item,
+        pullCommand: `ollama pull ${item.id}`,
+        recommendedForHost: item.id === bestId,
+        installed: isInstalled
+      };
+    });
+    return {
+      platform: import_node_os.default.platform(),
+      arch: import_node_os.default.arch(),
+      cpuCores,
+      totalMemoryGb: totalMemGb,
+      freeMemoryGb: freeMemGb,
+      tierLabel,
+      ollamaAvailable: status.available,
+      ollamaHost: status.host,
+      activeLocalModel: ctx.localConfig.model || bestId,
+      installedModels: installedNames,
+      recommendations
+    };
+  }
+  buildDeterministicLaptopBugAudit(project, findings, extDiags, recs) {
+    const bugs = [];
+    for (const f of findings.filter((x) => x.status === "open")) {
+      bugs.push({
+        id: `aud_${f.id}`,
+        severity: f.severity,
+        category: `Security (${f.cwe})`,
+        title: f.title,
+        filePath: f.filePath,
+        line: f.line,
+        whyItHappens: f.description,
+        howToFixSteps: [
+          `Open ${f.filePath} around line ${f.line} and inspect the flagged expression.`,
+          f.remediation,
+          "Run Static Security Scan / Tests afterward to verify zero regressions."
+        ],
+        beforeSnippet: f.snippet,
+        fixPrompt: `Fix ${f.cwe} "${f.title}" in ${f.filePath}:${f.line}. ${f.remediation}`
+      });
+    }
+    for (const r of recs) {
+      bugs.push({
+        id: `aud_${r.id}`,
+        severity: r.severity,
+        category: r.category,
+        title: r.title,
+        filePath: r.filePath,
+        line: r.line,
+        whyItHappens: r.explanation,
+        howToFixSteps: [
+          `Locate ${r.filePath} line ${r.line} (${r.ruleId}).`,
+          r.resolutionGuide,
+          "Verify error handling and edge cases cleanly."
+        ],
+        beforeSnippet: r.suggestedPatch.original,
+        fixedCodeSnippet: r.suggestedPatch.replacement,
+        fixPrompt: `Fix ${r.title} (${r.ruleId}) in ${r.filePath}:${r.line}. ${r.resolutionGuide}`
+      });
+    }
+    for (const d of extDiags.slice(0, 8)) {
+      bugs.push({
+        id: `aud_${d.id}`,
+        severity: d.severity === "error" ? "high" : d.severity === "warning" ? "medium" : "low",
+        category: `Diagnostic (${d.source})`,
+        title: d.message,
+        filePath: d.filePath,
+        line: d.line,
+        whyItHappens: `Reported by ${d.source} [${d.code}] during workspace AST inspection.`,
+        howToFixSteps: [
+          `Jump to ${d.filePath} line ${d.line}.`,
+          `Resolve [${d.code}]: ${d.message}.`
+        ],
+        fixPrompt: `Resolve diagnostic [${d.code}] "${d.message}" in ${d.filePath}:${d.line}.`
+      });
+    }
+    const counts = {
+      critical: 0,
+      high: 0,
+      medium: 0,
+      low: 0,
+      info: 0
+    };
+    for (const b of bugs) counts[b.severity] += 1;
+    return {
+      id: uid2("aud"),
+      projectId: project.id,
+      summary: bugs.length > 0 ? `Found ${bugs.length} issue(s) across ${project.files.length} files (${counts.critical + counts.high} critical/high). Each bug below includes step-by-step fix instructions.` : `Scanned ${project.files.length} files in ${project.name} \u2014 zero security or runtime bugs detected!`,
+      totalBugs: bugs.length,
+      countsBySeverity: counts,
+      bugs,
+      modelUsed: "built-in-laptop-ast/offline-auditor",
+      provenance: "local-rules",
+      tokensUsed: 0,
+      createdAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+  }
+  async runProjectBugAudit(projectId, ctx) {
+    const project = this.getProject(projectId);
+    const findings = this.getSecurityFindings(project.id);
+    const extDiags = this.extensions.getSnapshot(project).diagnostics;
+    const recs = analyzeProjectBugs(project.files);
+    const baseReport = this.buildDeterministicLaptopBugAudit(project, findings, extDiags, recs);
+    const { contextBlock } = this.buildRepoContextPrompt(
+      project,
+      findings.map((f) => f.filePath).concat(recs.map((r) => r.filePath)).join(" ") || "security error token",
+      true
+    );
+    const auditSummaryPrompt = [
+      contextBlock,
+      `STATIC FINDINGS & DIAGNOSTICS DETECTED (${baseReport.totalBugs}):
+` + baseReport.bugs.slice(0, 12).map((b, i) => `${i + 1}. [${b.severity.toUpperCase()}] ${b.filePath}:${b.line} \u2014 ${b.title}: ${b.whyItHappens}`).join("\n"),
+      "TASK: Report all confirmed security, runtime, and reliability bugs in this workspace and give clear step-by-step instructions and fixed code snippets showing the developer how to fix each one."
+    ].join("\n\n");
+    try {
+      const res = await this.aiRouter.generateJson({
+        ctx,
+        operation: "laptop_bug_audit",
+        complexity: "deep",
+        systemInstruction: `${SECURITY_SYSTEM_PREAMBLE}
+You are running as a laptop-friendly Software Bug Auditor & Fix Advisor. List every real bug found in the repository and provide actionable step-by-step fix instructions plus corrected code snippets.`,
+        prompt: auditSummaryPrompt,
+        jsonContractDescription: `{
+  "summary": "string",
+  "bugs": [
+    {
+      "severity": "critical | high | medium | low",
+      "category": "string",
+      "title": "string",
+      "filePath": "string",
+      "line": 1,
+      "whyItHappens": "string",
+      "howToFixSteps": ["string"],
+      "beforeSnippet": "string",
+      "fixedCodeSnippet": "string",
+      "fixPrompt": "string"
+    }
+  ]
+}`,
+        fallbackOnNonJson: () => ({
+          summary: baseReport.summary,
+          bugs: []
+        })
+      });
+      const validPaths = new Set(project.files.map((f) => f.path));
+      const llmBugs = (Array.isArray(res.data.bugs) ? res.data.bugs : []).filter((b) => b && b.title && (!b.filePath || validPaths.has(b.filePath))).map((b, idx) => ({
+        id: uid2(`llm_bug_${idx}`),
+        severity: b.severity === "critical" || b.severity === "high" || b.severity === "medium" || b.severity === "low" ? b.severity : "medium",
+        category: b.category || "AI Code Audit",
+        title: b.title,
+        filePath: b.filePath || project.files[0]?.path || "src/index.ts",
+        line: Math.max(1, Number(b.line) || 1),
+        whyItHappens: b.whyItHappens || "Identified during generative repository audit.",
+        howToFixSteps: Array.isArray(b.howToFixSteps) && b.howToFixSteps.length > 0 ? b.howToFixSteps : ["Review the flagged location and apply input/null validation."],
+        beforeSnippet: b.beforeSnippet,
+        fixedCodeSnippet: b.fixedCodeSnippet,
+        fixPrompt: b.fixPrompt || `Fix ${b.title} in ${b.filePath || "workspace"}:${b.line || 1}`
+      }));
+      const finalBugs = llmBugs.length > 0 ? llmBugs : baseReport.bugs;
+      const counts = {
+        critical: 0,
+        high: 0,
+        medium: 0,
+        low: 0,
+        info: 0
+      };
+      for (const b of finalBugs) counts[b.severity] += 1;
+      this.logAudit({
+        actor: "debugging-agent",
+        eventType: "SECURITY_SCAN",
+        resourceType: "project",
+        resourceId: project.id,
+        summary: `Completed full bug & fix audit via ${res.provider}/${res.model} (${finalBugs.length} issue(s)).`
+      });
+      this.emitSync("usage_updated");
+      return {
+        id: uid2("aud"),
+        projectId: project.id,
+        summary: res.data.summary || baseReport.summary,
+        totalBugs: finalBugs.length,
+        countsBySeverity: counts,
+        bugs: finalBugs,
+        modelUsed: `${res.provider}/${res.model}`,
+        provenance: res.provenance,
+        tokensUsed: res.promptTokens + res.completionTokens,
+        createdAt: (/* @__PURE__ */ new Date()).toISOString()
+      };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (msg === "NO_AI_RUNTIME_AVAILABLE" || /ollama|econnrefused|not reachable|fetch failed|abort|timeout/i.test(msg)) {
+        return baseReport;
       }
       throw err;
     }
@@ -47190,6 +47644,270 @@ var GitHubIntegrationService = class {
   }
 };
 var githubService = new GitHubIntegrationService();
+
+// server/terminalManager.ts
+var import_node_crypto8 = __toESM(require("node:crypto"), 1);
+var import_node_events2 = require("node:events");
+var import_node_fs3 = __toESM(require("node:fs"), 1);
+var import_node_path6 = __toESM(require("node:path"), 1);
+var import_node_child_process = require("node:child_process");
+var MAX_SCROLLBACK_CHARS = 65536;
+function findExecutableOnPath(exeName) {
+  const pathEnv = process.env.PATH || process.env.Path || "";
+  const dirs = pathEnv.split(import_node_path6.default.delimiter).filter(Boolean);
+  for (const dir of dirs) {
+    const candidate = import_node_path6.default.join(dir, exeName);
+    if (import_node_fs3.default.existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+function getAvailableShellProfiles() {
+  if (process.platform === "win32") {
+    const profiles = [];
+    const pwshPath = findExecutableOnPath("pwsh.exe");
+    if (pwshPath) {
+      profiles.push({
+        id: "pwsh",
+        label: "PowerShell 7",
+        executable: pwshPath,
+        isDefault: true
+      });
+    }
+    profiles.push({
+      id: "powershell",
+      label: "Windows PowerShell",
+      executable: "powershell.exe",
+      isDefault: !pwshPath
+    });
+    profiles.push({
+      id: "cmd",
+      label: "Command Prompt (cmd)",
+      executable: "cmd.exe",
+      isDefault: false
+    });
+    const gitBashCandidates = [
+      "C:\\Program Files\\Git\\bin\\bash.exe",
+      "C:\\Program Files (x86)\\Git\\bin\\bash.exe"
+    ];
+    const gitBash = gitBashCandidates.find((p) => import_node_fs3.default.existsSync(p));
+    if (gitBash) {
+      profiles.push({
+        id: "git-bash",
+        label: "Git Bash",
+        executable: gitBash,
+        isDefault: false
+      });
+    }
+    return profiles;
+  }
+  const unixProfiles = [];
+  if (import_node_fs3.default.existsSync("/bin/zsh") || import_node_fs3.default.existsSync("/usr/bin/zsh")) {
+    unixProfiles.push({
+      id: "zsh",
+      label: "zsh",
+      executable: import_node_fs3.default.existsSync("/bin/zsh") ? "/bin/zsh" : "/usr/bin/zsh",
+      isDefault: true
+    });
+  }
+  if (import_node_fs3.default.existsSync("/bin/bash") || import_node_fs3.default.existsSync("/usr/bin/bash")) {
+    unixProfiles.push({
+      id: "bash",
+      label: "bash",
+      executable: import_node_fs3.default.existsSync("/bin/bash") ? "/bin/bash" : "/usr/bin/bash",
+      isDefault: unixProfiles.length === 0
+    });
+  }
+  unixProfiles.push({
+    id: "sh",
+    label: "sh",
+    executable: "/bin/sh",
+    isDefault: unixProfiles.length === 0
+  });
+  return unixProfiles;
+}
+function buildShellSpawnSpec(profile) {
+  if (profile.id === "powershell" || profile.id === "pwsh") {
+    const psScript = [
+      '$ErrorActionPreference = "Continue";',
+      "$__esc = [char]27;",
+      "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8;",
+      "[Console]::InputEncoding = [System.Text.Encoding]::UTF8;",
+      'function PromptStr { return "$__esc[32mPS " + (Get-Location).Path + "$__esc[0m> "; }',
+      "[Console]::Write((PromptStr));",
+      "while (($__dmLine = [Console]::In.ReadLine()) -ne $null) {",
+      "  $__t = $__dmLine.Trim();",
+      '  if ($__t -eq "exit") { break }',
+      '  if ($__t -eq "cls" -or $__t -eq "clear") { [Console]::Write("$__esc[2J$__esc[3J$__esc[H"); [Console]::Write((PromptStr)); continue }',
+      "  if ($__t.Length -gt 0) {",
+      "    try {",
+      "      Invoke-Expression $__dmLine 2>&1 | Out-String -Stream | ForEach-Object { [Console]::WriteLine($_) }",
+      "    } catch {",
+      '      [Console]::WriteLine("$__esc[31m" + $_.Exception.Message + "$__esc[0m")',
+      "    }",
+      "  }",
+      "  [Console]::Write((PromptStr));",
+      "}"
+    ].join(" ");
+    return {
+      exe: profile.executable,
+      args: ["-NoLogo", "-NoProfile", "-Command", psScript]
+    };
+  }
+  if (profile.id === "cmd") {
+    return {
+      exe: profile.executable,
+      args: ["/Q", "/K", "prompt $E[32m$P$E[0m$G "]
+    };
+  }
+  if (profile.id === "git-bash") {
+    return {
+      exe: profile.executable,
+      args: ["--login", "-i"]
+    };
+  }
+  return {
+    exe: profile.executable,
+    args: ["-i"]
+  };
+}
+var TerminalManager = class {
+  constructor() {
+    this.sessions = /* @__PURE__ */ new Map();
+    this.counter = 0;
+  }
+  toPublic(rec) {
+    return {
+      id: rec.id,
+      title: rec.title,
+      profileId: rec.profileId,
+      shellLabel: rec.shellLabel,
+      cwd: rec.cwd,
+      projectId: rec.projectId,
+      pid: rec.process.pid ?? null,
+      status: rec.status,
+      exitCode: rec.exitCode,
+      createdAt: rec.createdAt
+    };
+  }
+  appendScrollback(rec, text) {
+    const normalized = text.replace(/\r?\n/g, "\r\n");
+    rec.scrollback = (rec.scrollback + normalized).slice(-MAX_SCROLLBACK_CHARS);
+    rec.events.emit("data", { type: "output", chunk: normalized });
+  }
+  listSessions() {
+    return Array.from(this.sessions.values()).map((s) => this.toPublic(s));
+  }
+  getSession(id) {
+    const rec = this.sessions.get(id);
+    if (!rec) {
+      throw new Error(`Terminal session not found: ${id}`);
+    }
+    return rec;
+  }
+  createSession(opts) {
+    const available = getAvailableShellProfiles();
+    const chosen = available.find((p) => p.id === opts.profileId) ?? available.find((p) => p.isDefault) ?? available[0];
+    const spec = buildShellSpawnSpec(chosen);
+    const child = (0, import_node_child_process.spawn)(spec.exe, spec.args, {
+      cwd: opts.cwd,
+      env: sanitizeTerminalEnv(process.env),
+      stdio: ["pipe", "pipe", "pipe"],
+      windowsHide: true
+    });
+    this.counter += 1;
+    const id = `term_${import_node_crypto8.default.randomBytes(4).toString("hex")}`;
+    const title = opts.title?.trim() || `${chosen.label} (${this.counter})`;
+    const rec = {
+      id,
+      title,
+      profileId: chosen.id,
+      shellLabel: chosen.label,
+      cwd: opts.cwd,
+      projectId: opts.projectId,
+      process: child,
+      status: "running",
+      exitCode: null,
+      scrollback: "",
+      events: new import_node_events2.EventEmitter(),
+      createdAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    rec.events.setMaxListeners(25);
+    child.stdout.on("data", (buf) => {
+      this.appendScrollback(rec, buf.toString("utf8"));
+    });
+    child.stderr.on("data", (buf) => {
+      this.appendScrollback(rec, `\x1B[31m${buf.toString("utf8")}\x1B[0m`);
+    });
+    child.on("exit", (code) => {
+      rec.status = "exited";
+      rec.exitCode = code ?? 0;
+      const exitMsg = `\r
+\x1B[90m[Process exited with code ${rec.exitCode}]\x1B[0m\r
+`;
+      rec.scrollback = (rec.scrollback + exitMsg).slice(-MAX_SCROLLBACK_CHARS);
+      rec.events.emit("data", { type: "exit", chunk: exitMsg, exitCode: rec.exitCode });
+    });
+    child.on("error", (err) => {
+      rec.status = "exited";
+      rec.exitCode = 1;
+      const errMsg = `\r
+\x1B[31mFailed to spawn ${chosen.label}: ${err.message}\x1B[0m\r
+`;
+      rec.scrollback = (rec.scrollback + errMsg).slice(-MAX_SCROLLBACK_CHARS);
+      rec.events.emit("data", { type: "exit", chunk: errMsg, exitCode: 1 });
+    });
+    this.sessions.set(id, rec);
+    return this.toPublic(rec);
+  }
+  writeInput(id, input, isCommandLine = false) {
+    const rec = this.getSession(id);
+    if (rec.status !== "running" || !rec.process.stdin.writable) {
+      throw new Error("Terminal session has exited. Open a new terminal tab to continue.");
+    }
+    if (isCommandLine) {
+      const cleaned = input.replace(/[\r\n]+$/, "");
+      if (cleaned.trim()) {
+        const dangerReason = isDangerousTerminalCommand(cleaned);
+        if (dangerReason) {
+          throw new Error(dangerReason);
+        }
+      }
+      rec.process.stdin.write(`${cleaned}${process.platform === "win32" ? "\r\n" : "\n"}`);
+      return;
+    }
+    rec.process.stdin.write(input);
+  }
+  interruptSession(id) {
+    const rec = this.getSession(id);
+    if (rec.status !== "running") return;
+    if (rec.process.stdin.writable) {
+      rec.process.stdin.write("");
+    }
+    if (process.platform !== "win32") {
+      try {
+        rec.process.kill("SIGINT");
+      } catch {
+      }
+    }
+  }
+  killSession(id) {
+    const rec = this.sessions.get(id);
+    if (!rec) return false;
+    try {
+      rec.process.kill();
+    } catch {
+    }
+    rec.status = "exited";
+    rec.events.removeAllListeners();
+    this.sessions.delete(id);
+    return true;
+  }
+  disposeAll() {
+    for (const id of Array.from(this.sessions.keys())) {
+      this.killSession(id);
+    }
+  }
+};
 
 // node_modules/@supabase/supabase-js/dist/index.mjs
 var dist_exports = {};
@@ -51167,8 +51885,8 @@ var IcebergError = class extends Error {
     return this.status === 419;
   }
 };
-function buildUrl(baseUrl, path6, query) {
-  const url = new URL(path6, baseUrl);
+function buildUrl(baseUrl, path8, query) {
+  const url = new URL(path8, baseUrl);
   if (query) {
     for (const [key, value] of Object.entries(query)) {
       if (value !== void 0) {
@@ -51198,12 +51916,12 @@ function createFetchClient(options) {
   return {
     async request({
       method,
-      path: path6,
+      path: path8,
       query,
       body,
       headers
     }) {
-      const url = buildUrl(options.baseUrl, path6, query);
+      const url = buildUrl(options.baseUrl, path8, query);
       const authHeaders = await buildAuthHeaders(options.auth);
       const res = await fetchFn(url, {
         method,
@@ -51800,7 +52518,7 @@ var isValidBucketName = (bucketName) => {
   if (bucketName.includes("/") || bucketName.includes("\\")) return false;
   return /^[\w!.\*'() &$@=;:+,?-]+$/.test(bucketName);
 };
-var encodeStoragePath = (path6) => path6.split("/").map(encodeURIComponent).join("/");
+var encodeStoragePath = (path8) => path8.split("/").map(encodeURIComponent).join("/");
 var _getErrorMessage = (err) => {
   if (typeof err === "object" && err !== null) {
     const e = err;
@@ -52077,7 +52795,7 @@ var StorageFileApi = class extends BaseApiClient {
   * @param path The relative file path. Should be of the format `folder/subfolder/filename.png`. The bucket must already exist before attempting to upload.
   * @param fileBody The body of the file to be stored in the bucket.
   */
-  async uploadOrUpdate(method, path6, fileBody, fileOptions) {
+  async uploadOrUpdate(method, path8, fileBody, fileOptions) {
     var _this = this;
     return _this.handleOperation(async () => {
       let body;
@@ -52094,7 +52812,7 @@ var StorageFileApi = class extends BaseApiClient {
         if ((typeof ReadableStream !== "undefined" && body instanceof ReadableStream || body && typeof body === "object" && "pipe" in body && typeof body.pipe === "function") && !options.duplex) options.duplex = "half";
       }
       if (fileOptions === null || fileOptions === void 0 ? void 0 : fileOptions.headers) for (const [key, value] of Object.entries(fileOptions.headers)) headers = setHeader(headers, key, value);
-      const cleanPath = _this._removeEmptyFolders(path6);
+      const cleanPath = _this._removeEmptyFolders(path8);
       const data = await (method == "PUT" ? put : post)(_this.fetch, _this._getRequestUrl("object", cleanPath), body, _objectSpread22({ headers }, (options === null || options === void 0 ? void 0 : options.duplex) ? { duplex: options.duplex } : {}));
       return {
         path: cleanPath,
@@ -52170,8 +52888,8 @@ var StorageFileApi = class extends BaseApiClient {
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   * - For React Native, using either `Blob`, `File` or `FormData` does not work as intended. Upload file using `ArrayBuffer` from base64 file data instead, see example below.
   */
-  async upload(path6, fileBody, fileOptions) {
-    return this.uploadOrUpdate("POST", path6, fileBody, fileOptions);
+  async upload(path8, fileBody, fileOptions) {
+    return this.uploadOrUpdate("POST", path8, fileBody, fileOptions);
   }
   /**
   * Upload a file with a token generated from `createSignedUploadUrl`.
@@ -52211,9 +52929,9 @@ var StorageFileApi = class extends BaseApiClient {
   *   - `objects` table permissions: none
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   */
-  async uploadToSignedUrl(path6, token, fileBody, fileOptions) {
+  async uploadToSignedUrl(path8, token, fileBody, fileOptions) {
     var _this3 = this;
-    const cleanPath = _this3._removeEmptyFolders(path6);
+    const cleanPath = _this3._removeEmptyFolders(path8);
     return _this3.handleOperation(async () => {
       const url = new URL(_this3._getRequestUrl("object/upload/sign", cleanPath));
       url.searchParams.set("token", token);
@@ -52274,18 +52992,18 @@ var StorageFileApi = class extends BaseApiClient {
   *   - `objects` table permissions: `insert`
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   */
-  async createSignedUploadUrl(path6, options) {
+  async createSignedUploadUrl(path8, options) {
     var _this4 = this;
     return _this4.handleOperation(async () => {
       const headers = _objectSpread22({}, _this4.headers);
       if (options === null || options === void 0 ? void 0 : options.upsert) headers["x-upsert"] = "true";
-      const data = await post(_this4.fetch, _this4._getRequestUrl("object/upload/sign", path6), {}, { headers });
+      const data = await post(_this4.fetch, _this4._getRequestUrl("object/upload/sign", path8), {}, { headers });
       const url = new URL(_this4.url + data.url);
       const token = url.searchParams.get("token");
       if (!token) throw new StorageError("No token returned by API");
       return {
         signedUrl: url.toString(),
-        path: path6,
+        path: path8,
         token
       };
     });
@@ -52345,8 +53063,8 @@ var StorageFileApi = class extends BaseApiClient {
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   * - For React Native, using either `Blob`, `File` or `FormData` does not work as intended. Update file using `ArrayBuffer` from base64 file data instead, see example below.
   */
-  async update(path6, fileBody, fileOptions) {
-    return this.uploadOrUpdate("PUT", path6, fileBody, fileOptions);
+  async update(path8, fileBody, fileOptions) {
+    return this.uploadOrUpdate("PUT", path8, fileBody, fileOptions);
   }
   /**
   * Moves an existing file to a new path in the same bucket.
@@ -52519,11 +53237,11 @@ var StorageFileApi = class extends BaseApiClient {
   *   - `objects` table permissions: `select`
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   */
-  async createSignedUrl(path6, expiresIn, options) {
+  async createSignedUrl(path8, expiresIn, options) {
     var _this8 = this;
     return _this8.handleOperation(async () => {
       const hasTransform = typeof (options === null || options === void 0 ? void 0 : options.transform) === "object" && options.transform !== null && Object.keys(options.transform).length > 0;
-      let data = await post(_this8.fetch, _this8._getRequestUrl("object/sign", path6), _objectSpread22(_objectSpread22({ expiresIn }, hasTransform ? { transform: options.transform } : {}), (options === null || options === void 0 ? void 0 : options.versionId) != null ? { versionId: options.versionId } : {}), { headers: _this8.headers });
+      let data = await post(_this8.fetch, _this8._getRequestUrl("object/sign", path8), _objectSpread22(_objectSpread22({ expiresIn }, hasTransform ? { transform: options.transform } : {}), (options === null || options === void 0 ? void 0 : options.versionId) != null ? { versionId: options.versionId } : {}), { headers: _this8.headers });
       const query = new URLSearchParams();
       if (options === null || options === void 0 ? void 0 : options.download) query.set("download", options.download === true ? "" : options.download);
       if ((options === null || options === void 0 ? void 0 : options.cacheNonce) != null) query.set("cacheNonce", String(options.cacheNonce));
@@ -52656,14 +53374,14 @@ var StorageFileApi = class extends BaseApiClient {
   *   - `objects` table permissions: `select`
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   */
-  download(path6, options, parameters) {
+  download(path8, options, parameters) {
     const renderPath = typeof (options === null || options === void 0 ? void 0 : options.transform) === "object" && options.transform !== null && Object.keys(options.transform).length > 0 ? "render/image/authenticated" : "object";
     const query = new URLSearchParams();
     if (options === null || options === void 0 ? void 0 : options.transform) this.applyTransformOptsToQuery(query, options.transform);
     if ((options === null || options === void 0 ? void 0 : options.cacheNonce) != null) query.set("cacheNonce", String(options.cacheNonce));
     if ((options === null || options === void 0 ? void 0 : options.versionId) != null) query.set("versionId", String(options.versionId));
     const queryString = query.toString();
-    const downloadFn = () => get(this.fetch, this._getRequestUrl(renderPath, path6, { queryString }), {
+    const downloadFn = () => get(this.fetch, this._getRequestUrl(renderPath, path8, { queryString }), {
       headers: this.headers,
       noResolveJson: true
     }, parameters);
@@ -52694,13 +53412,13 @@ var StorageFileApi = class extends BaseApiClient {
   * }
   * ```
   */
-  async info(path6, options) {
+  async info(path8, options) {
     var _this10 = this;
     const query = new URLSearchParams();
     if ((options === null || options === void 0 ? void 0 : options.versionId) != null) query.set("versionId", String(options.versionId));
     const queryString = query.toString();
     return _this10.handleOperation(async () => {
-      return recursiveToCamel(await get(_this10.fetch, _this10._getRequestUrl("object/info", path6, { queryString }), { headers: _this10.headers }));
+      return recursiveToCamel(await get(_this10.fetch, _this10._getRequestUrl("object/info", path8, { queryString }), { headers: _this10.headers }));
     });
   }
   /**
@@ -52727,8 +53445,8 @@ var StorageFileApi = class extends BaseApiClient {
   *   .exists('folder/avatar1.png')
   * ```
   */
-  async exists(path6) {
-    const { error } = await this.info(path6);
+  async exists(path8) {
+    const { error } = await this.info(path8);
     if (!error) return {
       data: true,
       error: null
@@ -52799,8 +53517,8 @@ var StorageFileApi = class extends BaseApiClient {
   *   - `objects` table permissions: none
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   */
-  getPublicUrl(path6, options) {
-    const _path = this._getFinalPath(path6);
+  getPublicUrl(path8, options) {
+    const _path = this._getFinalPath(path8);
     const query = new URLSearchParams();
     if (options === null || options === void 0 ? void 0 : options.download) query.set("download", options.download === true ? "" : options.download);
     if (options === null || options === void 0 ? void 0 : options.transform) this.applyTransformOptsToQuery(query, options.transform);
@@ -52900,13 +53618,13 @@ var StorageFileApi = class extends BaseApiClient {
   *   .purgeCache('folder/avatar1.png', { transformations: true })
   * ```
   */
-  async purgeCache(path6, options, parameters) {
+  async purgeCache(path8, options, parameters) {
     var _this13 = this;
     return _this13.handleOperation(async () => {
       const query = new URLSearchParams();
       if (options === null || options === void 0 ? void 0 : options.transformations) query.set("transformations", "true");
       const queryString = query.toString();
-      return await remove(_this13.fetch, _this13._getRequestUrl("cdn", path6, {
+      return await remove(_this13.fetch, _this13._getRequestUrl("cdn", path8, {
         encodePath: true,
         queryString
       }), {}, { headers: _this13.headers }, parameters);
@@ -53003,13 +53721,13 @@ var StorageFileApi = class extends BaseApiClient {
   *   - `objects` table permissions: `select`
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   */
-  async list(path6, options, parameters) {
+  async list(path8, options, parameters) {
     var _this14 = this;
     return _this14.handleOperation(async () => {
       const sortBy = (options === null || options === void 0 ? void 0 : options.sortBy) ? _objectSpread22(_objectSpread22({}, DEFAULT_SEARCH_OPTIONS.sortBy), options.sortBy) : DEFAULT_SEARCH_OPTIONS.sortBy;
       const body = _objectSpread22(_objectSpread22(_objectSpread22({}, DEFAULT_SEARCH_OPTIONS), options), {}, {
         sortBy,
-        prefix: path6 || ""
+        prefix: path8 || ""
       });
       return await post(_this14.fetch, `${_this14.url}/object/list/${_this14.bucketId}`, body, { headers: _this14.headers }, parameters);
     });
@@ -53090,8 +53808,8 @@ var StorageFileApi = class extends BaseApiClient {
     return btoa(data);
   }
   /** Builds a request URL and checks that it stays within the intended Storage route and bucket. */
-  _getRequestUrl(route, path6, { encodePath = false, queryString = "" } = {}) {
-    const finalPath = this._getFinalPath(path6);
+  _getRequestUrl(route, path8, { encodePath = false, queryString = "" } = {}) {
+    const finalPath = this._getFinalPath(path8);
     const bucket = encodePath ? encodeStoragePath(String(this.bucketId)) : this.bucketId;
     const url = `${this.url}/${route}/${encodePath ? encodeStoragePath(finalPath) : finalPath}${queryString ? `?${queryString}` : ""}`;
     const routeUrl = new URL(`${this.url}/${route}/`);
@@ -53103,11 +53821,11 @@ var StorageFileApi = class extends BaseApiClient {
     }
     return validateStorageUrl(requestUrl, bucketUrl);
   }
-  _getFinalPath(path6) {
-    return `${this.bucketId}/${path6.replace(/^\/+/, "")}`;
+  _getFinalPath(path8) {
+    return `${this.bucketId}/${path8.replace(/^\/+/, "")}`;
   }
-  _removeEmptyFolders(path6) {
-    return path6.replace(/^\/|\/$/g, "").replace(/\/+/g, "/");
+  _removeEmptyFolders(path8) {
+    return path8.replace(/^\/|\/$/g, "").replace(/\/+/g, "/");
   }
   /** Modifies the `query`, appending values the from `transform` */
   applyTransformOptsToQuery(query, transform) {
@@ -55616,15 +56334,6 @@ function extractBearerToken(req) {
   const match = header.match(/^Bearer\s+(.+)$/i);
   return match ? match[1].trim() : null;
 }
-function isAllowedTerminalDirectory(candidateDir, extraRoots = []) {
-  const resolved = import_node_path5.default.resolve(candidateDir);
-  const workspaceParent = import_node_path5.default.dirname(process.cwd());
-  const roots = [process.cwd(), workspaceParent, ...extraRoots].map((r) => import_node_path5.default.resolve(r));
-  return roots.some((root) => {
-    const rel = import_node_path5.default.relative(root, resolved);
-    return rel === "" || !rel.startsWith("..") && !import_node_path5.default.isAbsolute(rel);
-  });
-}
 function createSlidingWindowRateLimiter(maxHits, windowMs) {
   const buckets = /* @__PURE__ */ new Map();
   return (req, res, next) => {
@@ -55663,6 +56372,7 @@ async function startServer(options) {
   const PORT = Number(options?.port ?? process.env.PORT ?? 3e3);
   const HOST = options?.host || process.env.HOST || "127.0.0.1";
   const activeSseResponses = /* @__PURE__ */ new Set();
+  const terminalManager = new TerminalManager();
   app.disable("x-powered-by");
   app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -56024,6 +56734,76 @@ async function startServer(options) {
       res.status(400).json({ error: err instanceof Error ? err.message : "Failed to update AI routing" });
     }
   });
+  app.get("/api/v1/ai/laptop-profile", requireSession, async (req, res) => {
+    try {
+      const profile = await store.getLaptopHardwareProfile(getSessionAiContext(req));
+      res.json({ profile });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : "Failed to inspect laptop hardware profile." });
+    }
+  });
+  app.post("/api/v1/ai/laptop-activate", requireSession, async (req, res) => {
+    try {
+      const token = extractBearerToken(req);
+      if (!token) return res.status(401).json({ error: "Not authenticated" });
+      const model = String(req.body?.model || "").trim() || "qwen2.5-coder:1.5b";
+      const host = typeof req.body?.host === "string" && req.body.host.trim() ? req.body.host.trim() : void 0;
+      const probe = await store.getLaptopHardwareProfile(getSessionAiContext(req));
+      const session = store.updateAiRouting(token, {
+        aiRoutingMode: probe.ollamaAvailable ? "local" : "auto",
+        localAi: {
+          enabled: true,
+          model,
+          ...host ? { host } : {}
+        }
+      });
+      const profile = await store.getLaptopHardwareProfile(getSessionAiContext(req));
+      res.json({ session, profile });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : "Failed to activate laptop local model." });
+    }
+  });
+  app.get("/api/v1/terminal/sessions/:id/stream", (req, res) => {
+    const queryToken = typeof req.query.token === "string" ? req.query.token.trim() : null;
+    const token = extractBearerToken(req) || queryToken;
+    if (!store.getSessionByToken(token)) {
+      return res.status(401).json({ error: "Authenticated session required for terminal stream." });
+    }
+    let rec;
+    try {
+      rec = terminalManager.getSession(req.params.id);
+    } catch {
+      return res.status(404).json({ error: "Terminal session not found." });
+    }
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders?.();
+    activeSseResponses.add(res);
+    if (rec.scrollback) {
+      res.write(`data: ${JSON.stringify({ type: "replay", chunk: rec.scrollback, status: rec.status })}
+
+`);
+    } else {
+      res.write(`data: ${JSON.stringify({ type: "ready", status: rec.status })}
+
+`);
+    }
+    const onData = (evt) => {
+      res.write(`data: ${JSON.stringify(evt)}
+
+`);
+    };
+    rec.events.on("data", onData);
+    const keepAlive = setInterval(() => {
+      res.write(": heartbeat\n\n");
+    }, 25e3);
+    req.on("close", () => {
+      clearInterval(keepAlive);
+      activeSseResponses.delete(res);
+      rec.events.off("data", onData);
+    });
+  });
   app.use("/api/v1/projects", requireSession);
   app.use("/api/v1/extensions", requireSession);
   app.use("/api/v1/agent", requireSession);
@@ -56321,6 +57101,17 @@ async function startServer(options) {
       res.status(500).json({ error: err instanceof Error ? err.message : "Debug analysis failed" });
     }
   });
+  app.post("/api/v1/projects/:id/bug-audit", async (req, res) => {
+    try {
+      const aiCtx = getSessionAiContext(req);
+      const report = await store.runProjectBugAudit(req.params.id, aiCtx);
+      res.json({ report });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Bug audit failed";
+      const status = msg.includes("not found") ? 404 : 500;
+      res.status(status).json({ error: msg });
+    }
+  });
   app.get("/api/v1/agent/tasks", (req, res) => {
     const projectId = req.query.projectId ? String(req.query.projectId) : void 0;
     const priorityFilter = req.query.priority ? String(req.query.priority) : void 0;
@@ -56434,6 +57225,93 @@ async function startServer(options) {
   app.get("/api/v1/audit", (_req, res) => {
     res.json({ auditLogs: store.auditLogs });
   });
+  app.get("/api/v1/terminal/profiles", requireSession, (_req, res) => {
+    res.json({ profiles: getAvailableShellProfiles() });
+  });
+  app.get("/api/v1/terminal/sessions", requireSession, (_req, res) => {
+    res.json({ sessions: terminalManager.listSessions() });
+  });
+  app.post("/api/v1/terminal/sessions", requireSession, terminalRateLimiter, (req, res) => {
+    try {
+      const shellPolicy = evaluatePolicy("arbitrary_shell", store.policies);
+      if (shellPolicy.blocked) {
+        store.gateway.recordUnauthorizedBlock();
+        return res.status(403).json({ error: shellPolicy.reason });
+      }
+      const { profileId, projectId, cwd, title } = req.body ?? {};
+      const projectRoots = store.listProjects().map((p) => p.localPath).filter((p) => Boolean(p && import_node_fs4.default.existsSync(p)));
+      let workingDir = process.cwd();
+      if (cwd && typeof cwd === "string" && import_node_fs4.default.existsSync(cwd)) {
+        const resolved = import_node_path7.default.resolve(cwd);
+        if (!isAllowedTerminalDirectory(resolved, projectRoots)) {
+          return res.status(403).json({ error: "Requested working directory is outside workspace bounds." });
+        }
+        workingDir = resolved;
+      } else if (projectId && typeof projectId === "string") {
+        try {
+          const proj = store.getProject(projectId);
+          if (proj.localPath && import_node_fs4.default.existsSync(proj.localPath)) {
+            workingDir = import_node_path7.default.resolve(proj.localPath);
+          }
+        } catch {
+        }
+      }
+      const session = terminalManager.createSession({
+        profileId: typeof profileId === "string" ? profileId : void 0,
+        cwd: workingDir,
+        projectId: typeof projectId === "string" ? projectId : void 0,
+        title: typeof title === "string" ? title : void 0
+      });
+      store.logAudit({
+        actor: "developer",
+        eventType: "TERMINAL_EXEC",
+        resourceType: "terminal",
+        resourceId: session.id,
+        summary: `Opened live system shell "${session.shellLabel}" in ${import_node_path7.default.basename(workingDir)}.`
+      });
+      res.status(201).json({ session });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : "Failed to start terminal session." });
+    }
+  });
+  app.post("/api/v1/terminal/sessions/:id/input", requireSession, terminalRateLimiter, (req, res) => {
+    try {
+      const shellPolicy = evaluatePolicy("arbitrary_shell", store.policies);
+      if (shellPolicy.blocked) {
+        store.gateway.recordUnauthorizedBlock();
+        return res.status(403).json({ error: shellPolicy.reason });
+      }
+      const input = typeof req.body?.input === "string" ? req.body.input : "";
+      const isCommandLine = Boolean(req.body?.isCommandLine);
+      terminalManager.writeInput(req.params.id, input, isCommandLine);
+      if (isCommandLine && input.trim()) {
+        store.logAudit({
+          actor: "developer",
+          eventType: "TERMINAL_EXEC",
+          resourceType: "terminal",
+          resourceId: req.params.id,
+          summary: `Terminal input: "${input.trim().slice(0, 60)}"`
+        });
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to write terminal input.";
+      const status = msg.startsWith("Blocked ") ? 403 : 400;
+      res.status(status).json({ error: msg });
+    }
+  });
+  app.post("/api/v1/terminal/sessions/:id/interrupt", requireSession, (req, res) => {
+    try {
+      terminalManager.interruptSession(req.params.id);
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(404).json({ error: err instanceof Error ? err.message : "Terminal session not found." });
+    }
+  });
+  app.delete("/api/v1/terminal/sessions/:id", requireSession, (req, res) => {
+    terminalManager.killSession(req.params.id);
+    res.json({ ok: true, sessions: terminalManager.listSessions() });
+  });
   app.post("/api/v1/terminal/exec", terminalRateLimiter, async (req, res) => {
     try {
       const shellPolicy = evaluatePolicy("arbitrary_shell", store.policies);
@@ -56457,10 +57335,10 @@ async function startServer(options) {
         });
         return res.status(403).json({ error: dangerReason });
       }
-      const projectRoots = store.listProjects().map((p) => p.localPath).filter((p) => Boolean(p && import_node_fs3.default.existsSync(p)));
+      const projectRoots = store.listProjects().map((p) => p.localPath).filter((p) => Boolean(p && import_node_fs4.default.existsSync(p)));
       let workingDir = process.cwd();
-      if (cwd && typeof cwd === "string" && import_node_fs3.default.existsSync(cwd)) {
-        const resolvedCwd = import_node_path5.default.resolve(cwd);
+      if (cwd && typeof cwd === "string" && import_node_fs4.default.existsSync(cwd)) {
+        const resolvedCwd = import_node_path7.default.resolve(cwd);
         if (!isAllowedTerminalDirectory(resolvedCwd, projectRoots)) {
           return res.status(403).json({ error: "Requested working directory is outside allowed workspace bounds." });
         }
@@ -56468,8 +57346,8 @@ async function startServer(options) {
       } else if (projectId && typeof projectId === "string") {
         try {
           const proj = store.getProject(projectId);
-          if (proj.localPath && import_node_fs3.default.existsSync(proj.localPath)) {
-            workingDir = import_node_path5.default.resolve(proj.localPath);
+          if (proj.localPath && import_node_fs4.default.existsSync(proj.localPath)) {
+            workingDir = import_node_path7.default.resolve(proj.localPath);
           }
         } catch {
         }
@@ -56489,11 +57367,11 @@ async function startServer(options) {
       }
       if (trimmed.startsWith("cd ") || trimmed.startsWith("cd	")) {
         const target = trimmed.slice(3).trim().replace(/^['"]|['"]$/g, "");
-        const targetResolved = import_node_path5.default.resolve(workingDir, target);
+        const targetResolved = import_node_path7.default.resolve(workingDir, target);
         if (!isAllowedTerminalDirectory(targetResolved, projectRoots)) {
           return res.status(403).json({ error: "Directory navigation outside allowed workspace bounds is blocked." });
         }
-        if (import_node_fs3.default.existsSync(targetResolved) && import_node_fs3.default.statSync(targetResolved).isDirectory()) {
+        if (import_node_fs4.default.existsSync(targetResolved) && import_node_fs4.default.statSync(targetResolved).isDirectory()) {
           workingDir = targetResolved;
           return res.json({
             command,
@@ -56519,7 +57397,7 @@ async function startServer(options) {
         }
       }
       const isWin = process.platform === "win32";
-      (0, import_node_child_process.exec)(
+      (0, import_node_child_process2.exec)(
         command,
         {
           cwd: workingDir,
@@ -56535,7 +57413,7 @@ async function startServer(options) {
             eventType: "TERMINAL_EXEC",
             resourceType: "terminal",
             resourceId: command.slice(0, 40),
-            summary: `Executed command "${command}" in ${import_node_path5.default.basename(workingDir)} (exit code ${error ? error.code ?? 1 : 0}).`
+            summary: `Executed command "${command}" in ${import_node_path7.default.basename(workingDir)} (exit code ${error ? error.code ?? 1 : 0}).`
           });
           res.json({
             command,
@@ -56773,10 +57651,10 @@ async function startServer(options) {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = options?.distDir ? import_node_path5.default.resolve(options.distDir) : process.env.DEVMIND_DIST_DIR ? import_node_path5.default.resolve(process.env.DEVMIND_DIST_DIR) : import_node_path5.default.resolve(process.cwd(), "dist");
+    const distDir = options?.distDir ? import_node_path7.default.resolve(options.distDir) : process.env.DEVMIND_DIST_DIR ? import_node_path7.default.resolve(process.env.DEVMIND_DIST_DIR) : import_node_path7.default.resolve(process.cwd(), "dist");
     app.use(import_express.default.static(distDir));
     app.get("*", (_req, res) => {
-      res.sendFile(import_node_path5.default.join(distDir, "index.html"));
+      res.sendFile(import_node_path7.default.join(distDir, "index.html"));
     });
   }
   return new Promise((resolve, reject) => {
@@ -56787,6 +57665,7 @@ async function startServer(options) {
       resolve({ server, port: boundPort });
     });
     server.on("close", () => {
+      terminalManager.disposeAll();
       store.flushToDisk();
       for (const sseRes of activeSseResponses) {
         try {

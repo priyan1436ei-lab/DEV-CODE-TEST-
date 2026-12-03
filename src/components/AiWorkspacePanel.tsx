@@ -45,6 +45,8 @@ import type {
   PublicUserSession,
   TaskPriority,
 } from '../types/devmind';
+import { ChatMarkdown } from './ChatMarkdown';
+import { computeDiffStats } from '../utils/diffStats';
 
 interface AiWorkspacePanelProps {
   session: PublicUserSession;
@@ -53,6 +55,7 @@ interface AiWorkspacePanelProps {
   chatMessages: ChatMessage[];
   streamingReply?: { content: string; provenance: AiProvenance; modelUsed: string } | null;
   tasksTabSignal?: number;
+  chatTabSignal?: number;
   onChangeAiRoutingMode?: (mode: AiRoutingMode) => Promise<void>;
   onUpdateSession?: (session: PublicUserSession) => void;
   onCreateTask: (
@@ -88,8 +91,11 @@ function getAiStatus(session: PublicUserSession) {
   if (llm.configured && llm.model) {
     return { label: `${llm.model}`, tone: 'text-[var(--status-success)]', ready: true };
   }
+  if (session.aiRoutingMode === 'online') {
+    return { label: 'API Key Needed', tone: 'text-[var(--status-warning)]', ready: false };
+  }
   if (session.aiRoutingMode === 'local' || session.localAi?.enabled) {
-    return { label: 'Local Rules / AST', tone: 'text-[var(--status-success)]', ready: true };
+    return { label: 'Local AST', tone: 'text-[var(--status-success)]', ready: true };
   }
   return { label: 'API Key Required', tone: 'text-[var(--status-warning)]', ready: false };
 }
@@ -101,6 +107,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
   chatMessages,
   streamingReply = null,
   tasksTabSignal = 0,
+  chatTabSignal = 0,
   onChangeAiRoutingMode,
   onUpdateSession,
   onCreateTask,
@@ -121,6 +128,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [routingChanging, setRoutingChanging] = useState(false);
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [configOpen, setConfigOpen] = useState(false);
   const [providerSelect, setProviderSelect] = useState<LlmProviderId>(session.llm?.provider || 'openai');
   const [modelInput, setModelInput] = useState(session.llm?.model || 'gpt-4o-mini');
@@ -142,6 +150,12 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
       setActiveTab('tasks');
     }
   }, [tasksTabSignal]);
+
+  useEffect(() => {
+    if (chatTabSignal > 0) {
+      setActiveTab('chat');
+    }
+  }, [chatTabSignal]);
 
   const safeTasks = Array.isArray(tasks) ? tasks : [];
   const safeChat = Array.isArray(chatMessages) ? chatMessages : [];
@@ -232,8 +246,18 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
 
   const handleRoutingChange = async (mode: AiRoutingMode) => {
     if (!onChangeAiRoutingMode) return;
+    setError(null);
     setRoutingChanging(true);
-    try { await onChangeAiRoutingMode(mode); } catch { /* ignore */ } finally { setRoutingChanging(false); }
+    try {
+      await onChangeAiRoutingMode(mode);
+      if (mode === 'online' && !session.llm?.configured) {
+        setConfigOpen(true);
+      }
+    } catch {
+      /* ignore */
+    } finally {
+      setRoutingChanging(false);
+    }
   };
 
   const handleTaskSubmit = async (e: React.FormEvent) => {
@@ -290,27 +314,32 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
       {/* Glassmorphic AI Header */}
       <div className="shrink-0 px-3 pt-3 pb-2 border-b border-[var(--border-hairline)] apple-vibrancy space-y-2">
         {/* Title row */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0">
             <div className="w-6 h-6 rounded-lg liquid-hero flex items-center justify-center shrink-0">
               <Sparkles className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
             </div>
-            <span className="text-xs font-semibold text-[var(--ink-primary)] text-heading">AI Copilot</span>
+            <span className="text-xs font-semibold text-[var(--ink-primary)] text-heading whitespace-nowrap">
+              AI Copilot
+            </span>
           </div>
           {/* Actions & AI status chip */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0 min-w-0">
             <button
               type="button"
               onClick={() => setConfigOpen((v) => !v)}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--accent-primary)] transition-all"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--accent-primary)] transition-all whitespace-nowrap shrink-0"
               title="Configure Model & API Key"
             >
-              <Key className="w-2.5 h-2.5 text-[var(--accent-primary)]" />
+              <Key className="w-2.5 h-2.5 text-[var(--accent-primary)] shrink-0" />
               <span>{session.llm?.configured ? 'API Connected' : 'Enter API Key'}</span>
             </button>
-            <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium liquid-chip ${aiStatus.tone}`}>
-              {aiStatus.ready ? <Zap className="w-2.5 h-2.5" /> : <WifiOff className="w-2.5 h-2.5" />}
-              <span>{aiStatus.ready ? aiStatus.label : 'Setup needed'}</span>
+            <div
+              title={aiStatus.label}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium liquid-chip whitespace-nowrap max-w-[115px] ${aiStatus.tone}`}
+            >
+              {aiStatus.ready ? <Zap className="w-2.5 h-2.5 shrink-0" /> : <WifiOff className="w-2.5 h-2.5 shrink-0" />}
+              <span className="truncate">{aiStatus.ready ? aiStatus.label : 'Setup needed'}</span>
             </div>
           </div>
         </div>
@@ -538,11 +567,36 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
       </div>
 
       {error && (
-        <div className="mx-3 mt-2.5 px-3 py-2 rounded-xl border border-[var(--status-danger)]/40 bg-[var(--status-danger)]/10 text-xs text-[var(--status-danger)] flex items-start justify-between gap-2 shrink-0">
-          <span className="break-words leading-relaxed">{error}</span>
-          <button type="button" onClick={() => setError(null)} className="text-[11px] underline shrink-0 mt-0.5">
-            Close
-          </button>
+        <div className="mx-3 mt-2.5 px-3 py-2 rounded-xl border border-[var(--status-danger)]/40 bg-[var(--status-danger)]/10 text-xs text-[var(--status-danger)] space-y-2 shrink-0">
+          <div className="flex items-start justify-between gap-2">
+            <span className="break-words leading-relaxed">{error}</span>
+            <button type="button" onClick={() => setError(null)} className="text-[11px] underline shrink-0 mt-0.5">
+              Close
+            </button>
+          </div>
+          {(error.toLowerCase().includes('api') || error.toLowerCase().includes('key')) && (
+            <div className="flex items-center gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setConfigOpen(true);
+                  setError(null);
+                }}
+                className="px-2 py-0.5 rounded-md bg-[var(--accent-primary)] text-white text-[11px] font-semibold"
+              >
+                Enter API Key
+              </button>
+              {onChangeAiRoutingMode && (
+                <button
+                  type="button"
+                  onClick={() => void handleRoutingChange('auto')}
+                  className="px-2 py-0.5 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] text-[11px] font-medium"
+                >
+                  Switch to Auto / Local
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -640,22 +694,31 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                     {/* Proposed / Applied File Patches */}
                     {task.changes.length > 0 && (
                       <div className="px-3 py-2 space-y-1 border-b border-[var(--border-hairline)]">
-                        {task.changes.map((chg) => (
-                          <button
-                            key={chg.id}
-                            type="button"
-                            onClick={() => onOpenDiff(chg)}
-                            className="w-full px-2 py-1 rounded-[3px] bg-[var(--surface-canvas)] hover:bg-[var(--surface-hover)] border border-[var(--border-hairline)] flex items-center justify-between gap-2 text-[11px] transition-colors"
-                          >
-                            <span className="inline-flex items-center gap-1.5 font-mono text-[var(--ink-primary)] truncate">
-                              <FileDiff className="w-3 h-3 text-[var(--accent-primary)] shrink-0" />
-                              {chg.filePath}
-                            </span>
-                            <span className="text-[10px] font-mono text-[var(--ink-muted)] shrink-0">
-                              {chg.status}
-                            </span>
-                          </button>
-                        ))}
+                        {task.changes.map((chg) => {
+                          const stats = computeDiffStats(chg.diffText || '');
+                          return (
+                            <button
+                              key={chg.id}
+                              type="button"
+                              onClick={() => onOpenDiff(chg)}
+                              className="w-full px-2 py-1 rounded-[3px] bg-[var(--surface-canvas)] hover:bg-[var(--surface-hover)] border border-[var(--border-hairline)] flex items-center justify-between gap-2 text-[11px] transition-colors"
+                            >
+                              <span className="inline-flex items-center gap-1.5 font-mono text-[var(--ink-primary)] truncate">
+                                <FileDiff className="w-3 h-3 text-[var(--accent-primary)] shrink-0" />
+                                {chg.filePath}
+                              </span>
+                              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono shrink-0">
+                                {(stats.added > 0 || stats.removed > 0) && (
+                                  <span className="inline-flex items-center gap-1">
+                                    <span className="text-[var(--status-success)]">+{stats.added}</span>
+                                    <span className="text-[var(--status-danger)]">-{stats.removed}</span>
+                                  </span>
+                                )}
+                                <span className="text-[var(--ink-muted)]">{chg.status}</span>
+                              </span>
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
 
@@ -860,9 +923,35 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                             </span>
                           )}
                           {msg.tokensUsed ? <span className="tabular-nums">{msg.tokensUsed} tok</span> : null}
+                          {msg.role === 'assistant' && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await navigator.clipboard.writeText(msg.content);
+                                  setCopiedMsgId(msg.id);
+                                  window.setTimeout(() => setCopiedMsgId(null), 1400);
+                                } catch {
+                                  // ignore clipboard failure
+                                }
+                              }}
+                              title="Copy response"
+                              className="p-0.5 rounded text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                            >
+                              {copiedMsgId === msg.id ? (
+                                <Check className="w-3 h-3 text-[var(--status-success)]" />
+                              ) : (
+                                <Copy className="w-3 h-3" />
+                              )}
+                            </button>
+                          )}
                         </span>
                       </div>
-                      <div className="whitespace-pre-wrap">{msg.content}</div>
+                      {msg.role === 'assistant' ? (
+                        <ChatMarkdown content={msg.content} />
+                      ) : (
+                        <div className="whitespace-pre-wrap">{msg.content}</div>
+                      )}
                       {msg.citations && msg.citations.length > 0 && (
                         <div className="mt-2 pt-2 border-t border-[var(--border-hairline)] flex flex-wrap gap-1.5">
                           {msg.citations.map((cit, i) => (
@@ -888,7 +977,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                         {PROVENANCE_LABEL[streamingReply.provenance].text} · Streaming
                       </span>
                     </div>
-                    <div className="whitespace-pre-wrap">{streamingReply.content || '...'}</div>
+                    <ChatMarkdown content={streamingReply.content || '...'} />
                   </div>
                 )}
               </>

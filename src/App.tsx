@@ -151,6 +151,8 @@ export function App() {
   const [explorerOpen, setExplorerOpen] = useState(true);
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
   const [tasksTabSignal, setTasksTabSignal] = useState(0);
+  const [chatTabSignal, setChatTabSignal] = useState(0);
+  const [textSearchSignal, setTextSearchSignal] = useState(0);
   const [bottomPanelCollapsed, setBottomPanelCollapsed] = useState(false);
   const [bottomTab, setBottomTab] = useState<'problems' | 'extensions' | 'audit' | 'terminal'>('problems');
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
@@ -335,6 +337,10 @@ export function App() {
         setCommandPaletteOpen(false);
         setOpenMenu(null);
         setShortcutsHelpOpen((v) => !v);
+      } else if (hasMod && e.shiftKey && key === 'f') {
+        e.preventDefault();
+        setExplorerOpen(true);
+        setTextSearchSignal((n) => n + 1);
       } else if (hasMod && key === 'b') {
         e.preventDefault();
         setExplorerOpen((v) => !v);
@@ -1618,7 +1624,7 @@ export function App() {
             aria-label="Active repository"
             value={activeProject?.id || ''}
             onChange={(e) => handleSelectProject(e.target.value)}
-            className="h-7 max-w-[130px] xl:max-w-[150px] px-2 text-xs font-medium rounded-lg bg-[var(--surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:border-[var(--accent-primary)]"
+            className="h-7 max-w-[165px] xl:max-w-[200px] px-2 text-xs font-medium rounded-lg bg-[var(--surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:border-[var(--accent-primary)] whitespace-nowrap truncate"
           >
             {dedupeById(projects).map((proj) => (
               <option key={proj.id} value={proj.id}>
@@ -1788,9 +1794,9 @@ export function App() {
                 pulsingFiles={pulsingFiles}
                 securityFindings={securityFindings}
                 extensionDiagnostics={extensionHost?.diagnostics ?? []}
-                onSelectFile={(path) => {
+                onSelectFile={(path, line) => {
                   setActiveFilePath(path);
-                  setHighlightLine(null);
+                  setHighlightLine(line ?? null);
                   setPendingDiff(null);
                   setScreen('explorer');
                 }}
@@ -1798,6 +1804,7 @@ export function App() {
                 onDeleteFile={handleDeleteFile}
                 onReindex={handleReindex}
                 onOpenImport={() => setImportModalOpen(true)}
+                textSearchSignal={textSearchSignal}
               />
 
               {/* Compact Outline Symbols */}
@@ -1870,6 +1877,29 @@ export function App() {
                 onCreateFile={handleCreateFile}
                 onDeleteFile={handleDeleteFile}
                 onRunExtensionCommand={handleExecuteExtensionCommand}
+                onAiExplain={async (prompt) => {
+                  setRightPanelOpen(true);
+                  setChatTabSignal((n) => n + 1);
+                  try {
+                    await handleSendChat(prompt);
+                  } catch (err) {
+                    showToast(err instanceof Error ? err.message : 'AI explanation failed.', 'error');
+                  }
+                }}
+                onAiTask={async (title, prompt) => {
+                  setRightPanelOpen(true);
+                  setTasksTabSignal((n) => n + 1);
+                  try {
+                    const created = await handleCreateTask(title, prompt, 'approval', 'medium');
+                    if (created?.status === 'failed') {
+                      showToast(created.errorMessage || 'Coding agent task failed.', 'error');
+                    } else {
+                      showToast(`Dispatched "${title}" to Coding Agent.`);
+                    }
+                  } catch (err) {
+                    showToast(err instanceof Error ? err.message : 'Failed to start Coding Agent task.', 'error');
+                  }
+                }}
                 onCursorChange={setCursorPos}
                 onClearDiff={() => setPendingDiff(null)}
               />
@@ -1908,6 +1938,8 @@ export function App() {
                     tasks={tasks}
                     chatMessages={chatMessages}
                     streamingReply={streamingReply}
+                    tasksTabSignal={tasksTabSignal}
+                    chatTabSignal={chatTabSignal}
                     onChangeAiRoutingMode={handleChangeAiRoutingMode}
                     onUpdateSession={setSession}
                     onCreateTask={handleCreateTask}
@@ -1991,6 +2023,18 @@ export function App() {
                 }}
                 onOpenFile={(path, line) => handleOpenFileLine(path, line)}
                 onOpenCitation={handleOpenCitation}
+                onSessionUpdated={(nextSession) => {
+                  setSession(nextSession);
+                  showToast(`Activated laptop model ${nextSession.localAi?.model || 'local LLM'}`);
+                }}
+                onRunPullInTerminal={(command) => {
+                  setBottomTab('terminal');
+                  setBottomPanelCollapsed(false);
+                  if (navigator.clipboard?.writeText) {
+                    void navigator.clipboard.writeText(command).catch(() => {});
+                  }
+                  showToast(`Terminal opened — run: ${command}`);
+                }}
               />
             )}
 
@@ -2072,6 +2116,7 @@ export function App() {
               chatMessages={chatMessages}
               streamingReply={streamingReply}
               tasksTabSignal={tasksTabSignal}
+              chatTabSignal={chatTabSignal}
               onChangeAiRoutingMode={handleChangeAiRoutingMode}
               onUpdateSession={setSession}
               onCreateTask={handleCreateTask}

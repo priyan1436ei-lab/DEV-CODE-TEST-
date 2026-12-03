@@ -60,7 +60,8 @@ export default defineConfig(() => {
               urlPattern: ({ url, request }) =>
                 request.method === 'GET' &&
                 url.pathname.startsWith('/api/v1/') &&
-                !url.pathname.startsWith('/api/v1/events'),
+                !url.pathname.startsWith('/api/v1/events') &&
+                !url.pathname.endsWith('/stream'),
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'devmind-api-cache',
@@ -105,7 +106,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
+          enabled: false,
           type: 'module',
         },
       }),
@@ -174,6 +175,9 @@ export default defineConfig(() => {
             }
             if (id.includes('node_modules/@supabase/')) {
               return 'supabase-sdk';
+            }
+            if (id.includes('node_modules/@xterm/')) {
+              return 'xterm-ui';
             }
             if (id.includes('node_modules/lucide-react/')) {
               return 'ui-icons';

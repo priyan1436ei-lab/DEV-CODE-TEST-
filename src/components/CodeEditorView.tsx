@@ -17,6 +17,9 @@ import {
   RotateCcw,
   Save,
   ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  TestTube2,
   Trash2,
   Wand2,
 } from 'lucide-react';
@@ -27,6 +30,7 @@ import type {
   RepoFile,
   SecurityFinding,
 } from '../types/devmind';
+import { computeDiffStats } from '../utils/diffStats';
 
 export interface ActiveExtensionCommand extends ExtensionCommandContribution {
   extensionId: string;
@@ -45,6 +49,8 @@ interface CodeEditorViewProps {
   onCreateFile: (path: string, content: string) => Promise<void>;
   onDeleteFile: (path: string) => Promise<void>;
   onRunExtensionCommand: (commandId: string, filePath?: string) => Promise<void>;
+  onAiExplain?: (prompt: string) => Promise<void> | void;
+  onAiTask?: (title: string, prompt: string) => Promise<void> | void;
   onCursorChange?: (pos: { line: number; col: number }) => void;
   onClearDiff: () => void;
 }
@@ -61,6 +67,8 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
   onCreateFile,
   onDeleteFile,
   onRunExtensionCommand,
+  onAiExplain,
+  onAiTask,
   onCursorChange,
   onClearDiff,
 }) => {
@@ -257,6 +265,44 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
     () => activeCommands.filter((c) => c.requiresActiveFile),
     [activeCommands]
   );
+
+  const getEditorTargetContext = (): string => {
+    const currentPath = file?.path || 'active file';
+    const ta = textareaRef.current;
+    if (ta && ta.selectionStart !== ta.selectionEnd) {
+      const selected = draft.slice(ta.selectionStart, ta.selectionEnd).trim();
+      if (selected) {
+        const startLine = draft.slice(0, ta.selectionStart).split('\n').length;
+        const endLine = draft.slice(0, ta.selectionEnd).split('\n').length;
+        return `${currentPath} (lines ${startLine}-${endLine}):\n\`\`\`\n${selected.slice(0, 1800)}\n\`\`\``;
+      }
+    }
+    return currentPath;
+  };
+
+  const handleQuickAiExplain = () => {
+    if (!onAiExplain || !file) return;
+    const ctx = getEditorTargetContext();
+    void onAiExplain(`Explain the logic, edge cases, and dependencies in ${ctx}.`);
+  };
+
+  const handleQuickAiTests = () => {
+    if (!onAiTask || !file) return;
+    const ctx = getEditorTargetContext();
+    void onAiTask(
+      `Generate unit tests for ${file.path}`,
+      `Write clean unit tests covering normal and edge cases for ${ctx}.`
+    );
+  };
+
+  const handleQuickAiHarden = () => {
+    if (!onAiTask || !file) return;
+    const ctx = getEditorTargetContext();
+    void onAiTask(
+      `Harden & refactor ${file.path}`,
+      `Review and harden ${ctx} for input validation, error handling, and security best practices.`
+    );
+  };
 
   const lineNumbers = useMemo(() => {
     const total = Math.max(1, draft.split('\n').length);
@@ -465,30 +511,71 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
         })}
       </div>
 
-      {/* Contributed Extension Actions Strip (Dynamic from Active Extensions) */}
-      {fileCommands.length > 0 && viewMode === 'code' && (
+      {/* Contextual AI Quick Actions + Contributed Extension Actions Strip */}
+      {(fileCommands.length > 0 || onAiExplain || onAiTask) && viewMode === 'code' && (
         <div className="h-8 px-3 border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)] flex items-center gap-2 overflow-x-auto shrink-0">
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ink-muted)] shrink-0">
-            <Blocks className="w-3 h-3 text-[var(--accent-primary)]" />
-            Extension Actions:
-          </span>
-          {fileCommands.map((cmd) => (
-            <button
-              key={cmd.id}
-              type="button"
-              disabled={runningCmdId !== null}
-              onClick={() => handleRunCommand(cmd.id)}
-              title={`${cmd.extensionName}: ${cmd.description}`}
-              className="h-5 px-2 text-[11px] rounded-[3px] border border-[var(--border-hairline)] bg-[var(--surface-canvas)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:opacity-40 inline-flex items-center gap-1 shrink-0 transition-colors"
-            >
-              {runningCmdId === cmd.id ? (
-                <Loader2 className="w-2.5 h-2.5 animate-spin" />
-              ) : (
-                <Play className="w-2.5 h-2.5 text-[var(--accent-primary)]" />
+          {(onAiExplain || onAiTask) && (
+            <div className="flex items-center gap-1.5 pr-2 border-r border-[var(--border-hairline)] shrink-0">
+              {onAiExplain && (
+                <button
+                  type="button"
+                  onClick={handleQuickAiExplain}
+                  title="Explain open file or highlighted selection with AI Copilot"
+                  className="h-5 px-2 text-[11px] font-medium rounded-[3px] border border-[var(--accent-primary)]/35 bg-[var(--accent-soft)] text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white inline-flex items-center gap-1 transition-colors"
+                >
+                  <Sparkles className="w-2.5 h-2.5" />
+                  AI Explain
+                </button>
               )}
-              {cmd.title}
-            </button>
-          ))}
+              {onAiTask && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleQuickAiTests}
+                    title="Generate unit tests with Coding Agent"
+                    className="h-5 px-2 text-[11px] rounded-[3px] border border-[var(--border-hairline)] bg-[var(--surface-canvas)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] inline-flex items-center gap-1 transition-colors"
+                  >
+                    <TestTube2 className="w-2.5 h-2.5 text-[var(--accent-primary)]" />
+                    Gen Tests
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleQuickAiHarden}
+                    title="Harden & refactor file with Coding Agent"
+                    className="h-5 px-2 text-[11px] rounded-[3px] border border-[var(--border-hairline)] bg-[var(--surface-canvas)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] inline-flex items-center gap-1 transition-colors"
+                  >
+                    <ShieldCheck className="w-2.5 h-2.5 text-[var(--status-success)]" />
+                    AI Harden
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+          {fileCommands.length > 0 && (
+            <>
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ink-muted)] shrink-0">
+                <Blocks className="w-3 h-3 text-[var(--accent-primary)]" />
+                Extensions:
+              </span>
+              {fileCommands.map((cmd) => (
+                <button
+                  key={cmd.id}
+                  type="button"
+                  disabled={runningCmdId !== null}
+                  onClick={() => handleRunCommand(cmd.id)}
+                  title={`${cmd.extensionName}: ${cmd.description}`}
+                  className="h-5 px-2 text-[11px] rounded-[3px] border border-[var(--border-hairline)] bg-[var(--surface-canvas)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:opacity-40 inline-flex items-center gap-1 shrink-0 transition-colors"
+                >
+                  {runningCmdId === cmd.id ? (
+                    <Loader2 className="w-2.5 h-2.5 animate-spin" />
+                  ) : (
+                    <Play className="w-2.5 h-2.5 text-[var(--accent-primary)]" />
+                  )}
+                  {cmd.title}
+                </button>
+              ))}
+            </>
+          )}
         </div>
       )}
 
@@ -565,8 +652,17 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
         <div className="flex-1 overflow-auto bg-[var(--surface-canvas)] p-4 font-mono text-xs">
           <div className="mb-3 flex items-center justify-between border-b border-[var(--border-hairline)] pb-2">
             <div>
-              <div className="text-xs font-sans font-semibold text-[var(--ink-primary)]">
-                Proposed Patch Diff — {pendingDiff.filePath}
+              <div className="flex items-center gap-2 text-xs font-sans font-semibold text-[var(--ink-primary)]">
+                <span>Proposed Patch Diff — {pendingDiff.filePath}</span>
+                {(() => {
+                  const stats = computeDiffStats(pendingDiff.diffText || '');
+                  return (
+                    <span className="font-mono text-[11px] font-medium inline-flex items-center gap-1.5">
+                      <span className="text-[var(--status-success)]">+{stats.added}</span>
+                      <span className="text-[var(--status-danger)]">-{stats.removed}</span>
+                    </span>
+                  );
+                })()}
               </div>
               <p className="text-[11px] font-sans text-[var(--ink-secondary)] mt-0.5">
                 {pendingDiff.rationale}

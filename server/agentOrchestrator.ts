@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { createTwoFilesPatch } from 'diff';
 import type {
@@ -14,11 +15,14 @@ import type {
   CodeChange,
   CodeCitation,
   DebugAnalysis,
+  ExtensionDiagnostic,
   ExtensionHostSnapshot,
   GitHubRemoteConfig,
+  LaptopHardwareProfile,
   LocalAiConfig,
   PermissionPolicyRule,
   Project,
+  ProjectBugAuditReport,
   PublicUserSession,
   SecurityFinding,
   TaskPriority,
@@ -37,6 +41,7 @@ import { DEFAULT_PERMISSION_POLICIES, evaluatePolicy } from './policyEngine.ts';
 import { buildRepoFile, computeContentHash, hybridSearchRepository, indexRepository } from './repoBrain.ts';
 import { SAMPLE_PROJECTS } from './sampleRepo.ts';
 import { assertSafeWorkspacePath, scanRepositorySecurity, wrapUntrustedRepoData } from './securityEngine.ts';
+import { analyzeProjectBugs } from '../src/services/bugRecommendationEngine.ts';
 
 function uid(prefix: string): string {
   return `${prefix}_${crypto.randomBytes(5).toString('hex')}`;
@@ -1414,6 +1419,315 @@ You are acting as a Debugging Specialist. Analyze the provided stack trace or er
         this.debugAnalyses.set(project.id, existing.slice(0, 15));
         this.emitSync('debug_updated', project.id);
         return analysis;
+      }
+      throw err;
+    }
+  }
+
+  public async getLaptopHardwareProfile(ctx: HybridAiExecutionContext): Promise<LaptopHardwareProfile> {
+    const totalMemGb = Number((os.totalmem() / 1024 ** 3).toFixed(1));
+    const freeMemGb = Number((os.freemem() / 1024 ** 3).toFixed(1));
+    const cpuCores = os.cpus()?.length || 4;
+    const status = await this.aiRouter.ollama.getStatus(ctx.localConfig.host);
+    const installedNames = status.models.map((m) => m.name);
+
+    const bestId =
+      totalMemGb < 7
+        ? 'qwen2.5-coder:1.5b'
+        : totalMemGb < 14
+        ? 'qwen2.5-coder:3b'
+        : 'qwen2.5-coder:7b';
+
+    const tierLabel =
+      totalMemGb < 7
+        ? 'Ultra-Lightweight (4-6 GB Laptops)'
+        : totalMemGb < 14
+        ? 'Balanced Laptop Tier (8-12 GB RAM)'
+        : 'Workstation Laptop Tier (16+ GB RAM)';
+
+    const catalog = [
+      {
+        id: 'qwen2.5-coder:1.5b',
+        label: 'Qwen 2.5 Coder 1.5B',
+        ramRequiredGb: 2,
+        sizeLabel: '~1.0 GB quantized',
+        bestFor: 'Runs fast on virtually any 4 GB+ laptop CPU without a dedicated GPU.',
+      },
+      {
+        id: 'llama3.2:1b',
+        label: 'Llama 3.2 1B',
+        ramRequiredGb: 2,
+        sizeLabel: '~0.8 GB quantized',
+        bestFor: 'Ultra-low-memory explanations and quick bug summaries on compact laptops.',
+      },
+      {
+        id: 'qwen2.5-coder:3b',
+        label: 'Qwen 2.5 Coder 3B',
+        ramRequiredGb: 4,
+        sizeLabel: '~2.0 GB quantized',
+        bestFor: 'Strong TypeScript/JS bug analysis & patch generation on 8 GB laptops.',
+      },
+      {
+        id: 'qwen2.5-coder:7b',
+        label: 'Qwen 2.5 Coder 7B',
+        ramRequiredGb: 8,
+        sizeLabel: '~4.7 GB quantized',
+        bestFor: 'Deep multi-file root-cause reasoning & refactoring on 16 GB+ laptops.',
+      },
+    ];
+
+    const recommendations = catalog.map((item) => {
+      const base = item.id.split(':')[0];
+      const isInstalled = installedNames.some(
+        (n) => n.toLowerCase() === item.id.toLowerCase() || n.toLowerCase().startsWith(`${base}:`)
+      );
+      return {
+        ...item,
+        pullCommand: `ollama pull ${item.id}`,
+        recommendedForHost: item.id === bestId,
+        installed: isInstalled,
+      };
+    });
+
+    return {
+      platform: os.platform(),
+      arch: os.arch(),
+      cpuCores,
+      totalMemoryGb: totalMemGb,
+      freeMemoryGb: freeMemGb,
+      tierLabel,
+      ollamaAvailable: status.available,
+      ollamaHost: status.host,
+      activeLocalModel: ctx.localConfig.model || bestId,
+      installedModels: installedNames,
+      recommendations,
+    };
+  }
+
+  private buildDeterministicLaptopBugAudit(
+    project: Project,
+    findings: SecurityFinding[],
+    extDiags: ExtensionDiagnostic[],
+    recs: ReturnType<typeof analyzeProjectBugs>
+  ): ProjectBugAuditReport {
+    const bugs: ProjectBugAuditReport['bugs'] = [];
+
+    for (const f of findings.filter((x) => x.status === 'open')) {
+      bugs.push({
+        id: `aud_${f.id}`,
+        severity: f.severity,
+        category: `Security (${f.cwe})`,
+        title: f.title,
+        filePath: f.filePath,
+        line: f.line,
+        whyItHappens: f.description,
+        howToFixSteps: [
+          `Open ${f.filePath} around line ${f.line} and inspect the flagged expression.`,
+          f.remediation,
+          'Run Static Security Scan / Tests afterward to verify zero regressions.',
+        ],
+        beforeSnippet: f.snippet,
+        fixPrompt: `Fix ${f.cwe} "${f.title}" in ${f.filePath}:${f.line}. ${f.remediation}`,
+      });
+    }
+
+    for (const r of recs) {
+      bugs.push({
+        id: `aud_${r.id}`,
+        severity: r.severity,
+        category: r.category,
+        title: r.title,
+        filePath: r.filePath,
+        line: r.line,
+        whyItHappens: r.explanation,
+        howToFixSteps: [
+          `Locate ${r.filePath} line ${r.line} (${r.ruleId}).`,
+          r.resolutionGuide,
+          'Verify error handling and edge cases cleanly.',
+        ],
+        beforeSnippet: r.suggestedPatch.original,
+        fixedCodeSnippet: r.suggestedPatch.replacement,
+        fixPrompt: `Fix ${r.title} (${r.ruleId}) in ${r.filePath}:${r.line}. ${r.resolutionGuide}`,
+      });
+    }
+
+    for (const d of extDiags.slice(0, 8)) {
+      bugs.push({
+        id: `aud_${d.id}`,
+        severity: d.severity === 'error' ? 'high' : d.severity === 'warning' ? 'medium' : 'low',
+        category: `Diagnostic (${d.source})`,
+        title: d.message,
+        filePath: d.filePath,
+        line: d.line,
+        whyItHappens: `Reported by ${d.source} [${d.code}] during workspace AST inspection.`,
+        howToFixSteps: [
+          `Jump to ${d.filePath} line ${d.line}.`,
+          `Resolve [${d.code}]: ${d.message}.`,
+        ],
+        fixPrompt: `Resolve diagnostic [${d.code}] "${d.message}" in ${d.filePath}:${d.line}.`,
+      });
+    }
+
+    const counts: Record<'critical' | 'high' | 'medium' | 'low' | 'info', number> = {
+      critical: 0,
+      high: 0,
+      medium: 0,
+      low: 0,
+      info: 0,
+    };
+    for (const b of bugs) counts[b.severity] += 1;
+
+    return {
+      id: uid('aud'),
+      projectId: project.id,
+      summary:
+        bugs.length > 0
+          ? `Found ${bugs.length} issue(s) across ${project.files.length} files (${counts.critical + counts.high} critical/high). Each bug below includes step-by-step fix instructions.`
+          : `Scanned ${project.files.length} files in ${project.name} — zero security or runtime bugs detected!`,
+      totalBugs: bugs.length,
+      countsBySeverity: counts,
+      bugs,
+      modelUsed: 'built-in-laptop-ast/offline-auditor',
+      provenance: 'local-rules',
+      tokensUsed: 0,
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  public async runProjectBugAudit(
+    projectId: string,
+    ctx: HybridAiExecutionContext
+  ): Promise<ProjectBugAuditReport> {
+    const project = this.getProject(projectId);
+    const findings = this.getSecurityFindings(project.id);
+    const extDiags = this.extensions.getSnapshot(project).diagnostics;
+    const recs = analyzeProjectBugs(project.files);
+    const baseReport = this.buildDeterministicLaptopBugAudit(project, findings, extDiags, recs);
+
+    const { contextBlock } = this.buildRepoContextPrompt(
+      project,
+      findings.map((f) => f.filePath).concat(recs.map((r) => r.filePath)).join(' ') || 'security error token',
+      true
+    );
+
+    const auditSummaryPrompt = [
+      contextBlock,
+      `STATIC FINDINGS & DIAGNOSTICS DETECTED (${baseReport.totalBugs}):\n` +
+        baseReport.bugs
+          .slice(0, 12)
+          .map((b, i) => `${i + 1}. [${b.severity.toUpperCase()}] ${b.filePath}:${b.line} — ${b.title}: ${b.whyItHappens}`)
+          .join('\n'),
+      'TASK: Report all confirmed security, runtime, and reliability bugs in this workspace and give clear step-by-step instructions and fixed code snippets showing the developer how to fix each one.',
+    ].join('\n\n');
+
+    interface AuditSchemaOut {
+      summary: string;
+      bugs: Array<{
+        severity?: string;
+        category?: string;
+        title: string;
+        filePath: string;
+        line?: number;
+        whyItHappens: string;
+        howToFixSteps?: string[];
+        beforeSnippet?: string;
+        fixedCodeSnippet?: string;
+        fixPrompt?: string;
+      }>;
+    }
+
+    try {
+      const res = await this.aiRouter.generateJson<AuditSchemaOut>({
+        ctx,
+        operation: 'laptop_bug_audit',
+        complexity: 'deep',
+        systemInstruction: `${SECURITY_SYSTEM_PREAMBLE}
+You are running as a laptop-friendly Software Bug Auditor & Fix Advisor. List every real bug found in the repository and provide actionable step-by-step fix instructions plus corrected code snippets.`,
+        prompt: auditSummaryPrompt,
+        jsonContractDescription: `{
+  "summary": "string",
+  "bugs": [
+    {
+      "severity": "critical | high | medium | low",
+      "category": "string",
+      "title": "string",
+      "filePath": "string",
+      "line": 1,
+      "whyItHappens": "string",
+      "howToFixSteps": ["string"],
+      "beforeSnippet": "string",
+      "fixedCodeSnippet": "string",
+      "fixPrompt": "string"
+    }
+  ]
+}`,
+        fallbackOnNonJson: () => ({
+          summary: baseReport.summary,
+          bugs: [],
+        }),
+      });
+
+      const validPaths = new Set(project.files.map((f) => f.path));
+      const llmBugs: ProjectBugAuditReport['bugs'] = (Array.isArray(res.data.bugs) ? res.data.bugs : [])
+        .filter((b) => b && b.title && (!b.filePath || validPaths.has(b.filePath)))
+        .map((b, idx) => ({
+          id: uid(`llm_bug_${idx}`),
+          severity:
+            b.severity === 'critical' || b.severity === 'high' || b.severity === 'medium' || b.severity === 'low'
+              ? b.severity
+              : 'medium',
+          category: b.category || 'AI Code Audit',
+          title: b.title,
+          filePath: b.filePath || project.files[0]?.path || 'src/index.ts',
+          line: Math.max(1, Number(b.line) || 1),
+          whyItHappens: b.whyItHappens || 'Identified during generative repository audit.',
+          howToFixSteps:
+            Array.isArray(b.howToFixSteps) && b.howToFixSteps.length > 0
+              ? b.howToFixSteps
+              : ['Review the flagged location and apply input/null validation.'],
+          beforeSnippet: b.beforeSnippet,
+          fixedCodeSnippet: b.fixedCodeSnippet,
+          fixPrompt: b.fixPrompt || `Fix ${b.title} in ${b.filePath || 'workspace'}:${b.line || 1}`,
+        }));
+
+      const finalBugs = llmBugs.length > 0 ? llmBugs : baseReport.bugs;
+      const counts: Record<'critical' | 'high' | 'medium' | 'low' | 'info', number> = {
+        critical: 0,
+        high: 0,
+        medium: 0,
+        low: 0,
+        info: 0,
+      };
+      for (const b of finalBugs) counts[b.severity] += 1;
+
+      this.logAudit({
+        actor: 'debugging-agent',
+        eventType: 'SECURITY_SCAN',
+        resourceType: 'project',
+        resourceId: project.id,
+        summary: `Completed full bug & fix audit via ${res.provider}/${res.model} (${finalBugs.length} issue(s)).`,
+      });
+      this.emitSync('usage_updated');
+
+      return {
+        id: uid('aud'),
+        projectId: project.id,
+        summary: res.data.summary || baseReport.summary,
+        totalBugs: finalBugs.length,
+        countsBySeverity: counts,
+        bugs: finalBugs,
+        modelUsed: `${res.provider}/${res.model}`,
+        provenance: res.provenance,
+        tokensUsed: res.promptTokens + res.completionTokens,
+        createdAt: new Date().toISOString(),
+      };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (
+        msg === 'NO_AI_RUNTIME_AVAILABLE' ||
+        /ollama|econnrefused|not reachable|fetch failed|abort|timeout/i.test(msg)
+      ) {
+        return baseReport;
       }
       throw err;
     }

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import path from 'node:path';
 import type { RepoFile, SecurityFinding, Severity } from '../src/types/devmind.ts';
 
 interface SecretPattern {
@@ -383,4 +384,15 @@ export function sanitizeJsonPrototype<T>(value: T): T {
     clean[k] = sanitizeJsonPrototype(v);
   }
   return clean as T;
+}
+
+/** Ensures a terminal working directory stays within the workspace, its parent, or linked project roots. */
+export function isAllowedTerminalDirectory(candidateDir: string, extraRoots: string[] = []): boolean {
+  const resolved = path.resolve(candidateDir);
+  const workspaceParent = path.dirname(process.cwd());
+  const roots = [process.cwd(), workspaceParent, ...extraRoots].map((r) => path.resolve(r));
+  return roots.some((root) => {
+    const rel = path.relative(root, resolved);
+    return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+  });
 }

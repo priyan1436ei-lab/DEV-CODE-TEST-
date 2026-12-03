@@ -580,3 +580,55 @@ export interface ExtensionHostSnapshot {
   diagnostics: ExtensionDiagnostic[];
   runtimeLogs: ExtensionRuntimeLog[];
 }
+
+export interface LaptopModelRecommendation {
+  id: string;
+  label: string;
+  ramRequiredGb: number;
+  sizeLabel: string;
+  bestFor: string;
+  pullCommand: string;
+  recommendedForHost: boolean;
+  installed: boolean;
+}
+
+export interface LaptopHardwareProfile {
+  platform: string;
+  arch: string;
+  cpuCores: number;
+  totalMemoryGb: number;
+  freeMemoryGb: number;
+  tierLabel: string;
+  ollamaAvailable: boolean;
+  ollamaHost: string;
+  activeLocalModel: string;
+  installedModels: string[];
+  recommendations: LaptopModelRecommendation[];
+}
+
+export interface BugAuditItem {
+  id: string;
+  severity: Severity;
+  category: string;
+  title: string;
+  filePath: string;
+  line: number;
+  whyItHappens: string;
+  howToFixSteps: string[];
+  beforeSnippet?: string;
+  fixedCodeSnippet?: string;
+  fixPrompt: string;
+}
+
+export interface ProjectBugAuditReport {
+  id: string;
+  projectId: string;
+  summary: string;
+  totalBugs: number;
+  countsBySeverity: Record<Severity, number>;
+  bugs: BugAuditItem[];
+  modelUsed: string;
+  provenance: AiProvenance;
+  tokensUsed: number;
+  createdAt: string;
+}

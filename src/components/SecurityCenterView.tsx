@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   CheckCircle2,
+  Download,
   FileCode2,
   Loader2,
   ShieldAlert,
@@ -66,6 +67,30 @@ export const SecurityCenterView: React.FC<SecurityCenterViewProps> = ({
     }
   };
 
+  const handleExportReport = () => {
+    const lines = [
+      '# DevMind Studio — Security Audit Report',
+      `Generated: ${new Date().toISOString()}`,
+      `Open Findings: ${openCount} (Critical/High: ${criticalHighCount}) | Remediated: ${remediatedCount}`,
+      usage ? `Secrets Redacted: ${usage.secretsRedactedTotal} | Blocked Actions: ${usage.unauthorizedActionsBlocked}` : '',
+      '',
+      '## Findings',
+      ...(findings.length === 0
+        ? ['No security vulnerabilities detected.']
+        : sortedFindings.map(
+            (f) =>
+              `### [${f.severity.toUpperCase()}] ${f.cwe} — ${f.title} (${f.status})\n- File: \`${f.filePath}:${f.line}\`\n- Description: ${f.description}\n- Remediation: ${f.remediation}\n`
+          )),
+    ];
+    const blob = new Blob([lines.filter(Boolean).join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `devmind-security-report-${new Date().toISOString().slice(0, 10)}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="h-full overflow-y-auto bg-[var(--surface-canvas)] p-6 space-y-6">
       {/* Header */}
@@ -79,7 +104,18 @@ export const SecurityCenterView: React.FC<SecurityCenterViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-1 border border-[var(--border-hairline)] rounded-[4px] p-0.5 bg-[var(--surface-elevated)]">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleExportReport}
+            title="Download Markdown security audit report"
+            className="h-8 px-3 text-xs font-medium rounded-[4px] border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] inline-flex items-center gap-1.5 transition-colors"
+          >
+            <Download className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+            Export Report
+          </button>
+
+          <div className="flex items-center gap-1 border border-[var(--border-hairline)] rounded-[4px] p-0.5 bg-[var(--surface-elevated)]">
           {(
             [
               { id: 'open', label: `Open (${openCount})` },
@@ -100,6 +136,7 @@ export const SecurityCenterView: React.FC<SecurityCenterViewProps> = ({
               {tab.label}
             </button>
           ))}
+          </div>
         </div>
       </div>
 

@@ -367,6 +367,39 @@ async function runSuite() {
       assert.ok(debug.json?.analysis?.rootCause);
     });
 
+    await test('Laptop LLM Profile, Model Activation & Full Bug Audit return step-by-step fix guidance', async () => {
+      const profileRes = await apiRequest(baseUrl, 'GET', '/api/v1/ai/laptop-profile', { token });
+      assert.equal(profileRes.status, 200);
+      assert.ok(profileRes.json?.profile?.totalMemoryGb > 0);
+      assert.ok(Array.isArray(profileRes.json?.profile?.recommendations));
+      assert.ok(profileRes.json.profile.recommendations.some((r) => r.id === 'qwen2.5-coder:1.5b'));
+
+      const activateRes = await apiRequest(baseUrl, 'POST', '/api/v1/ai/laptop-activate', {
+        token,
+        body: { model: 'qwen2.5-coder:1.5b' },
+      });
+      assert.equal(activateRes.status, 200);
+      assert.equal(activateRes.json?.session?.localAi?.model, 'qwen2.5-coder:1.5b');
+      assert.equal(
+        activateRes.json?.session?.aiRoutingMode,
+        activateRes.json?.profile?.ollamaAvailable ? 'local' : 'auto'
+      );
+      assert.equal(activateRes.json?.profile?.activeLocalModel, 'qwen2.5-coder:1.5b');
+
+      const auditRes = await apiRequest(baseUrl, 'POST', `/api/v1/projects/${createdProjectId}/bug-audit`, {
+        token,
+        body: {},
+      });
+      assert.equal(auditRes.status, 200);
+      assert.ok(auditRes.json?.report?.summary);
+      assert.ok(Array.isArray(auditRes.json?.report?.bugs));
+      assert.ok(auditRes.json.report.bugs.length >= 1, 'Expected seeded repo bugs to be reported');
+      const firstBug = auditRes.json.report.bugs[0];
+      assert.ok(firstBug.whyItHappens);
+      assert.ok(Array.isArray(firstBug.howToFixSteps) && firstBug.howToFixSteps.length >= 1);
+      assert.ok(firstBug.fixPrompt);
+    });
+
     await test('Policy Engine enforces immutable access_secrets guard, Budget & Audit endpoints work', async () => {
       const forbidden = await apiRequest(baseUrl, 'PUT', '/api/v1/policies/access_secrets', {
         token,
@@ -404,6 +437,54 @@ async function runSuite() {
       assert.equal(cdRes.status, 200);
       assert.equal(cdRes.json.exitCode, 0);
       assert.ok(cdRes.json.stdout.includes('Current directory'));
+
+      // Test persistent VS Code-style system shell profiles, live SSE stream, input, guard & cleanup
+      const profRes = await apiRequest(baseUrl, 'GET', '/api/v1/terminal/profiles', { token });
+      assert.equal(profRes.status, 200);
+      assert.ok(Array.isArray(profRes.json.profiles) && profRes.json.profiles.length > 0);
+
+      const sessRes = await apiRequest(baseUrl, 'POST', '/api/v1/terminal/sessions', {
+        token,
+        body: { projectId: createdProjectId },
+      });
+      assert.equal(sessRes.status, 201);
+      const termId = sessRes.json.session.id;
+
+      const blockedInputRes = await apiRequest(baseUrl, 'POST', `/api/v1/terminal/sessions/${termId}/input`, {
+        token,
+        body: { input: 'rm -rf /', isCommandLine: true },
+      });
+      assert.equal(blockedInputRes.status, 403);
+
+      const ac = new AbortController();
+      const abortTimer = setTimeout(() => ac.abort(), 10_000);
+      const streamRes = await fetch(`${baseUrl}/api/v1/terminal/sessions/${termId}/stream?token=${encodeURIComponent(token)}`, {
+        signal: ac.signal,
+      });
+      assert.equal(streamRes.status, 200);
+      const inputRes = await apiRequest(baseUrl, 'POST', `/api/v1/terminal/sessions/${termId}/input`, {
+        token,
+        body: { input: 'echo vs_code_shell_ok', isCommandLine: true },
+      });
+      assert.equal(inputRes.status, 200);
+
+      const reader = streamRes.body.getReader();
+      const decoder = new TextDecoder();
+      let collected = '';
+      try {
+        while (!collected.includes('vs_code_shell_ok')) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          collected += decoder.decode(value, { stream: true });
+        }
+      } finally {
+        clearTimeout(abortTimer);
+        ac.abort();
+      }
+      assert.ok(collected.includes('vs_code_shell_ok'), `Expected live shell output, got: ${collected}`);
+
+      const killRes = await apiRequest(baseUrl, 'DELETE', `/api/v1/terminal/sessions/${termId}`, { token });
+      assert.equal(killRes.status, 200);
     });
 
     await test('Open VSX Live Marketplace search endpoint responds', async () => {
