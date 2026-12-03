@@ -248,6 +248,24 @@ async function runSuite() {
       });
       assert.equal(del.status, 200);
       assert.ok(!del.json.project.files.some((f) => f.path === 'src/utils.ts'));
+
+      // Large multi-file workspace (>16 MB JSON payload, e.g. 143 text files) imports cleanly
+      const largeContent = 'export const errMsg = "SAMPLE_ERROR_LINE";\n'.repeat(3000); // ~126 KB per file -> ~18 MB for 143 files
+      const largeFiles = Array.from({ length: 143 }, (_, i) => ({
+        path: `data/errorcodes/file_${i}.txt`,
+        content: largeContent,
+      }));
+      const largeCreated = await apiRequest(baseUrl, 'POST', '/api/v1/projects', {
+        token,
+        body: {
+          name: 'large-import-test',
+          description: 'Verifies >15MB multi-file workspace import succeeds',
+          files: largeFiles,
+        },
+      });
+      assert.equal(largeCreated.status, 201, `Expected 201 for 18MB import, got ${largeCreated.status}: ${largeCreated.json?.error}`);
+      const delProj = await apiRequest(baseUrl, 'DELETE', `/api/v1/projects/${largeCreated.json.project.id}`, { token });
+      assert.equal(delProj.status, 200);
     });
 
     await test('Security Center detects CWE issues in repository files', async () => {

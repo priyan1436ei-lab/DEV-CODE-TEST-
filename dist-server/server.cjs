@@ -56398,8 +56398,8 @@ async function startServer(options) {
     }
     next();
   });
-  app.use(import_express.default.json({ limit: "15mb" }));
-  app.use(import_express.default.urlencoded({ limit: "15mb", extended: true }));
+  app.use(import_express.default.json({ limit: "50mb" }));
+  app.use(import_express.default.urlencoded({ limit: "50mb", extended: true }));
   app.use((req, _res, next) => {
     if (req.body && typeof req.body === "object") {
       req.body = sanitizeJsonPrototype(req.body);
@@ -56414,7 +56414,7 @@ async function startServer(options) {
       const errObj = err;
       if (errObj && (errObj.type === "entity.too.large" || errObj.status === 413 || errObj.statusCode === 413)) {
         return res.status(413).json({
-          error: "Workspace payload is too large. Please exclude virtual environment (.venv / venv), build output, or large binaries."
+          error: 'Workspace payload exceeds 50 MB server limit. Please exclude virtual environments (.venv / venv), build outputs, or click "Auto-Trim Largest Files".'
         });
       }
       next(err);

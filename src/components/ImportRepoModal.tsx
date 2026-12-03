@@ -77,7 +77,21 @@ const IGNORED_PATH_SEGMENTS = [
   /(^|\/)(node_modules|\.git|\.venv|venv|env|__pycache__|site-packages|\.pytest_cache|\.mypy_cache|\.ruff_cache|\.idea|\.vscode|dist|build|\.next|\.nuxt|\.svelte-kit|\.output|\.cache|\.turbo|coverage|vendor|target)(\/|$)/i,
 ];
 
-const IGNORED_EXTENSIONS = /\.(png|jpe?g|gif|webp|ico|svg|zip|tar|gz|bz2|7z|rar|exe|dll|so|dylib|bin|iso|dmg|woff2?|ttf|eot|pyc|pyo|pyd|whl|class|jar|war|db|sqlite|sqlite3|parquet|onnx|pt|pth|pkl|pickle|weights|lockb)$/i;
+const IGNORED_EXTENSIONS = /\.(png|jpe?g|gif|webp|ico|svg|bmp|tiff?|psd|zip|tar|gz|bz2|7z|rar|xz|exe|dll|so|dylib|bin|iso|dmg|msi|sys|asi|rpf|ybn|ydr|yft|ytd|ymap|ytyp|bik|bk2|pak|dat|mp3|wav|ogg|flac|mp4|webm|mov|avi|mkv|pdf|woff2?|ttf|eot|otf|pyc|pyo|pyd|whl|class|jar|war|db|sqlite|sqlite3|parquet|onnx|pt|pth|pkl|pickle|weights|lockb|map)$/i;
+
+const MAX_SINGLE_FILE_BYTES = 1_000_000;
+const MAX_STAGED_TOTAL_BYTES = 30 * 1024 * 1024;
+const MAX_STAGED_FILES = 500;
+
+function isProbablyBinaryText(sample: string): boolean {
+  const head = sample.slice(0, 4096);
+  return head.includes('\u0000');
+}
+
+function formatBytesLabel(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}
 
 export function shouldIgnorePath(fullPath: string): boolean {
   const normalized = fullPath.replace(/\\/g, '/').replace(/^\/+/, '');
@@ -109,13 +123,37 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
   const [loadingFolder, setLoadingFolder] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [skippedNotice, setSkippedNotice] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
   if (!open) return null;
 
+  const totalStagedBytes = files.reduce((sum, f) => sum + f.content.length, 0);
+
+  const handleTrimLargestToFit = (targetBytes = 10 * 1024 * 1024) => {
+    const sortedSmallFirst = [...files].sort((a, b) => a.content.length - b.content.length);
+    const kept: Array<{ path: string; content: string }> = [];
+    let running = 0;
+    for (const f of sortedSmallFirst) {
+      if (f.content.length > 250_000 && kept.length > 0) continue;
+      if (running + f.content.length > targetBytes && kept.length > 0) continue;
+      kept.push(f);
+      running += f.content.length;
+    }
+    const removed = files.length - kept.length;
+    setFiles(kept);
+    setError(null);
+    setSkippedNotice(
+      removed > 0
+        ? `Trimmed ${removed} large data file(s); ${kept.length} files (${formatBytesLabel(running)}) ready.`
+        : null
+    );
+  };
+
   // Modern File System Access API (Opens Windows Explorer Folder Picker)
   const handleOpenLocalDirectory = async () => {
     setError(null);
+    setSkippedNotice(null);
     if ('showDirectoryPicker' in window) {
       try {
         setLoadingFolder(true);
@@ -128,16 +166,18 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
         setLocalPath(`C:\\Workspaces\\${folderName}`);
 
         const loadedFiles: Array<{ path: string; content: string }> = [];
+        let totalBytes = 0;
+        let skipped = 0;
 
         async function walk(
           handle: FileSystemDirectoryHandle,
           currentPath = ''
         ): Promise<void> {
-          if (loadedFiles.length >= 500) return;
+          if (loadedFiles.length >= MAX_STAGED_FILES || totalBytes >= MAX_STAGED_TOTAL_BYTES) return;
 
           // @ts-ignore
           for await (const entry of (handle as any).values()) {
-            if (loadedFiles.length >= 500) break;
+            if (loadedFiles.length >= MAX_STAGED_FILES || totalBytes >= MAX_STAGED_TOTAL_BYTES) break;
             const entryPath = currentPath ? `${currentPath}/${entry.name}` : entry.name;
 
             if (entry.kind === 'directory') {
@@ -147,14 +187,25 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
               }
               await walk(entry as FileSystemDirectoryHandle, entryPath);
             } else if (entry.kind === 'file') {
-              if (shouldIgnorePath(entryPath) || !isTextFile(entry.name)) continue;
+              if (shouldIgnorePath(entryPath) || !isTextFile(entry.name)) {
+                skipped++;
+                continue;
+              }
               const fileHandle = entry as FileSystemFileHandle;
               const fileObj = await fileHandle.getFile();
-              if (fileObj.size > 2_000_000) continue; // skip files > 2MB
+              if (fileObj.size > MAX_SINGLE_FILE_BYTES || totalBytes + fileObj.size > MAX_STAGED_TOTAL_BYTES) {
+                skipped++;
+                continue;
+              }
               const text = await fileObj.text();
+              if (isProbablyBinaryText(text)) {
+                skipped++;
+                continue;
+              }
               const safe = normalizePath(entryPath);
               if (safe) {
                 loadedFiles.push({ path: safe, content: text });
+                totalBytes += text.length;
               }
             }
           }
@@ -166,6 +217,9 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
           setError('No text source files found in the chosen directory.');
         } else {
           setFiles(loadedFiles);
+          if (skipped > 0) {
+            setSkippedNotice(`Skipped ${skipped} binary/oversized file(s) to fit workspace import limit.`);
+          }
         }
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') return;
@@ -184,10 +238,13 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
     const fileList = e.target.files;
     if (!fileList || fileList.length === 0) return;
     setError(null);
+    setSkippedNotice(null);
     setLoadingFolder(true);
 
     try {
       const loaded: Array<{ path: string; content: string }> = [];
+      let totalBytes = 0;
+      let skipped = 0;
       const firstPath = fileList[0]?.webkitRelativePath || '';
       const rootDir = firstPath.split('/')[0];
       if (rootDir) {
@@ -196,11 +253,26 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
       }
 
       for (let i = 0; i < fileList.length; i++) {
-        if (loaded.length >= 500) break;
+        if (loaded.length >= MAX_STAGED_FILES || totalBytes >= MAX_STAGED_TOTAL_BYTES) {
+          skipped += fileList.length - i;
+          break;
+        }
         const f = fileList[i];
         const rel = f.webkitRelativePath || f.name;
-        if (shouldIgnorePath(rel) || !isTextFile(f.name) || f.size > 2_000_000) continue;
+        if (
+          shouldIgnorePath(rel) ||
+          !isTextFile(f.name) ||
+          f.size > MAX_SINGLE_FILE_BYTES ||
+          totalBytes + f.size > MAX_STAGED_TOTAL_BYTES
+        ) {
+          skipped++;
+          continue;
+        }
         const text = await f.text();
+        if (isProbablyBinaryText(text)) {
+          skipped++;
+          continue;
+        }
         // Strip top-level directory prefix if uniform
         let clean = rel.replace(/\\/g, '/');
         if (rootDir && clean.startsWith(`${rootDir}/`)) {
@@ -209,11 +281,15 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
         const safe = normalizePath(clean);
         if (safe) {
           loaded.push({ path: safe, content: text });
+          totalBytes += text.length;
         }
       }
 
       if (loaded.length > 0) {
         setFiles(loaded);
+        if (skipped > 0) {
+          setSkippedNotice(`Skipped ${skipped} binary/oversized file(s) to fit workspace import limit.`);
+        }
       } else {
         setError('No valid source files found in the selected folder.');
       }
@@ -227,14 +303,30 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
   const handleMultipleFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileList = e.target.files;
     if (!fileList || fileList.length === 0) return;
+    setError(null);
     const loaded: Array<{ path: string; content: string }> = [];
-    for (let i = 0; i < Math.min(fileList.length, 300); i++) {
+    let totalBytes = totalStagedBytes;
+    let skipped = 0;
+    for (let i = 0; i < Math.min(fileList.length, MAX_STAGED_FILES); i++) {
       const f = fileList[i];
-      if (f.size > 2_000_000 || shouldIgnorePath(f.name) || !isTextFile(f.name)) continue;
+      if (
+        f.size > MAX_SINGLE_FILE_BYTES ||
+        totalBytes + f.size > MAX_STAGED_TOTAL_BYTES ||
+        shouldIgnorePath(f.name) ||
+        !isTextFile(f.name)
+      ) {
+        skipped++;
+        continue;
+      }
       const content = await f.text();
+      if (isProbablyBinaryText(content)) {
+        skipped++;
+        continue;
+      }
       const safe = normalizePath(f.name);
       if (safe) {
         loaded.push({ path: safe, content });
+        totalBytes += content.length;
       }
     }
     if (loaded.length > 0) {
@@ -243,24 +335,49 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
         return [...prev.filter((p) => !existingPaths.has(p.path)), ...loaded];
       });
     }
+    if (skipped > 0) {
+      setSkippedNotice(`Skipped ${skipped} binary/oversized file(s) to fit workspace import limit.`);
+    }
   };
 
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault();
     setDragOver(false);
+    setError(null);
+    setSkippedNotice(null);
     const dt = e.dataTransfer;
     if (!dt.files || dt.files.length === 0) return;
 
     const loaded: Array<{ path: string; content: string }> = [];
-    for (let i = 0; i < Math.min(dt.files.length, 300); i++) {
+    let totalBytes = 0;
+    let skipped = 0;
+    for (let i = 0; i < Math.min(dt.files.length, MAX_STAGED_FILES); i++) {
       const f = dt.files[i];
-      if (f.size > 2_000_000 || shouldIgnorePath(f.name) || !isTextFile(f.name)) continue;
+      if (
+        f.size > MAX_SINGLE_FILE_BYTES ||
+        totalBytes + f.size > MAX_STAGED_TOTAL_BYTES ||
+        shouldIgnorePath(f.name) ||
+        !isTextFile(f.name)
+      ) {
+        skipped++;
+        continue;
+      }
       const text = await f.text();
+      if (isProbablyBinaryText(text)) {
+        skipped++;
+        continue;
+      }
       const safe = normalizePath(f.name);
-      if (safe) loaded.push({ path: safe, content: text });
+      if (safe) {
+        loaded.push({ path: safe, content: text });
+        totalBytes += text.length;
+      }
     }
     if (loaded.length > 0) {
       setFiles(loaded);
+      if (skipped > 0) {
+        setSkippedNotice(`Skipped ${skipped} binary/oversized file(s) to fit workspace import limit.`);
+      }
     }
   };
 
@@ -294,7 +411,9 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] shadow-2xl overflow-hidden apple-sheet flex flex-col max-h-[90vh]"
+        className={`w-full max-w-xl rounded-2xl border bg-[var(--surface-elevated)] shadow-2xl overflow-hidden apple-sheet flex flex-col max-h-[90vh] ${
+          dragOver ? 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30' : 'border-[var(--border-strong)]'
+        }`}
         onClick={(e) => e.stopPropagation()}
         onDragOver={(e) => {
           e.preventDefault();
@@ -304,7 +423,7 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
         onDrop={handleDrop}
       >
         {/* Apple macOS Sheet Header */}
-        <div className="px-5 h-12 border-b border-[var(--border-hairline)] bg-[var(--surface-chrome)] apple-vibrancy flex items-center justify-between">
+        <div className="px-5 h-12 border-b border-[var(--border-hairline)] bg-[var(--surface-chrome)] apple-vibrancy flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-primary)] flex items-center justify-center">
               <FolderPlus className="w-4 h-4" />
@@ -323,159 +442,197 @@ export const ImportRepoModal: React.FC<ImportRepoModalProps> = ({ open, onClose,
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto flex-1">
-          {/* Main Action: Open Local Folder Button */}
-          <div className="p-4 rounded-xl border-2 border-dashed border-[var(--accent-primary)]/40 bg-[var(--accent-soft)]/20 text-center space-y-2.5">
-            <div className="flex items-center justify-center gap-2">
-              <button
-                type="button"
-                disabled={loadingFolder}
-                onClick={handleOpenLocalDirectory}
-                className="h-10 px-5 rounded-xl bg-[var(--accent-primary)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] font-medium text-xs flex items-center gap-2 shadow-sm transition-all"
-              >
-                {loadingFolder ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <FolderOpen className="w-4 h-4" />
-                )}
-                <span>📂 Choose Folder from Windows Explorer</span>
-              </button>
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+          <div className="p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
+            {/* Main Action: Open Local Folder Button */}
+            <div className="p-4 rounded-xl border-2 border-dashed border-[var(--accent-primary)]/40 bg-[var(--accent-soft)]/20 text-center space-y-2.5">
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  disabled={loadingFolder}
+                  onClick={handleOpenLocalDirectory}
+                  className="h-10 px-5 rounded-xl bg-[var(--accent-primary)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] font-medium text-xs flex items-center gap-2 shadow-sm transition-all"
+                >
+                  {loadingFolder ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <FolderOpen className="w-4 h-4" />
+                  )}
+                  <span>📂 Choose Folder from Windows Explorer</span>
+                </button>
 
-              <label className="h-10 px-4 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] font-medium text-xs flex items-center gap-2 cursor-pointer transition-colors">
-                <Upload className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-                <span>Upload Files</span>
-                <input type="file" multiple onChange={handleMultipleFiles} className="hidden" />
-              </label>
+                <label className="h-10 px-4 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] font-medium text-xs flex items-center gap-2 cursor-pointer transition-colors">
+                  <Upload className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+                  <span>Upload Files</span>
+                  <input type="file" multiple onChange={handleMultipleFiles} className="hidden" />
+                </label>
 
-              {/* Hidden directory input fallback */}
-              <input
-                id="devmind-folder-input"
-                type="file"
-                // @ts-expect-error - webkitdirectory standard
-                webkitdirectory=""
-                directory=""
-                multiple
-                onChange={handleFolderInput}
-                className="hidden"
-              />
+                {/* Hidden directory input fallback */}
+                <input
+                  id="devmind-folder-input"
+                  type="file"
+                  // @ts-expect-error - webkitdirectory standard
+                  webkitdirectory=""
+                  directory=""
+                  multiple
+                  onChange={handleFolderInput}
+                  className="hidden"
+                />
+              </div>
+              <p className="text-[11px] text-[var(--ink-secondary)]">
+                Or drag & drop your project folder directly into this window. Automatically skips .venv, node_modules, build caches, and binaries.
+              </p>
             </div>
-            <p className="text-[11px] text-[var(--ink-secondary)]">
-              Or drag & drop your project folder directly into this window. Automatically imports code and skips .venv, virtual environments, node_modules & build caches.
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-[11px] font-medium text-[var(--ink-secondary)] mb-1">Project Name *</label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setLocalPath(`C:\\Workspaces\\${e.target.value.trim() || 'workspace'}`);
+                  }}
+                  required
+                  className="w-full h-8 px-3 text-xs rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:border-[var(--accent-primary)]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-medium text-[var(--ink-secondary)] mb-1">Local Directory Path</label>
+                <input
+                  type="text"
+                  value={localPath}
+                  onChange={(e) => setLocalPath(e.target.value)}
+                  className="w-full h-8 px-3 text-xs font-mono rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:border-[var(--accent-primary)]"
+                />
+              </div>
+            </div>
+
             <div>
-              <label className="block text-[11px] font-medium text-[var(--ink-secondary)] mb-1">Project Name *</label>
+              <label className="block text-[11px] font-medium text-[var(--ink-secondary)] mb-1">Description (Optional)</label>
               <input
                 type="text"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setLocalPath(`C:\\Workspaces\\${e.target.value.trim() || 'workspace'}`);
-                }}
-                required
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="e.g. Next.js fullstack application"
                 className="w-full h-8 px-3 text-xs rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:border-[var(--accent-primary)]"
               />
             </div>
 
-            <div>
-              <label className="block text-[11px] font-medium text-[var(--ink-secondary)] mb-1">Local Directory Path</label>
-              <input
-                type="text"
-                value={localPath}
-                onChange={(e) => setLocalPath(e.target.value)}
-                className="w-full h-8 px-3 text-xs font-mono rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:border-[var(--accent-primary)]"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-medium text-[var(--ink-secondary)] mb-1">Description (Optional)</label>
-            <input
-              type="text"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. Next.js fullstack application"
-              className="w-full h-8 px-3 text-xs rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:border-[var(--accent-primary)]"
-            />
-          </div>
-
-          {/* Staged Files Preview */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="font-semibold text-[var(--ink-primary)] flex items-center gap-1.5">
-                <FileCode2 className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-                Staged Files ({files.length})
-              </span>
-              <div className="flex items-center gap-2.5">
-                {files.some((f) => shouldIgnorePath(f.path)) && (
+            {/* Staged Files Preview */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="font-semibold text-[var(--ink-primary)] flex items-center gap-1.5">
+                  <FileCode2 className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" />
+                  <span>
+                    Staged Files ({files.length} · {formatBytesLabel(totalStagedBytes)})
+                  </span>
+                </span>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  {totalStagedBytes > 5 * 1024 * 1024 && (
+                    <button
+                      type="button"
+                      onClick={() => handleTrimLargestToFit()}
+                      className="text-[10px] text-[var(--accent-primary)] hover:underline font-medium"
+                      title="Remove oversized text dumps (>250 KB) to speed up indexing"
+                    >
+                      Trim large files
+                    </button>
+                  )}
+                  {files.some((f) => shouldIgnorePath(f.path)) && (
+                    <button
+                      type="button"
+                      onClick={() => setFiles((prev) => prev.filter((f) => !shouldIgnorePath(f.path)))}
+                      className="text-[10px] text-[var(--accent-primary)] hover:underline flex items-center gap-1 font-medium"
+                      title="Remove virtualenv, build artifacts, and caches"
+                    >
+                      Filter .venv / cache ({files.filter((f) => shouldIgnorePath(f.path)).length})
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => setFiles((prev) => prev.filter((f) => !shouldIgnorePath(f.path)))}
-                    className="text-[10px] text-[var(--accent-primary)] hover:underline flex items-center gap-1 font-medium"
-                    title="Remove virtualenv, build artifacts, and caches"
+                    onClick={() => {
+                      setFiles([]);
+                      setSkippedNotice(null);
+                      setError(null);
+                    }}
+                    className="text-[10px] text-[var(--status-danger)] hover:underline flex items-center gap-1"
                   >
-                    Filter .venv / cache ({files.filter((f) => shouldIgnorePath(f.path)).length})
+                    <Trash2 className="w-3 h-3" />
+                    Clear
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setFiles([])}
-                  className="text-[10px] text-[var(--status-danger)] hover:underline flex items-center gap-1"
-                >
-                  <Trash2 className="w-3 h-3" />
-                  Clear
-                </button>
-              </div>
-            </div>
-
-            <div className="max-h-40 overflow-y-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] divide-y divide-[var(--border-hairline)] text-xs font-mono">
-              {files.slice(0, 80).map((file, idx) => (
-                <div key={idx} className="px-3 py-1 flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-[var(--ink-primary)] truncate">{file.path}</span>
-                  <span className="text-[10px] text-[var(--ink-muted)] shrink-0">
-                    {(file.content.length / 1024).toFixed(1)} KB
-                  </span>
                 </div>
-              ))}
-              {files.length > 80 && (
-                <div className="px-3 py-1 text-[11px] text-[var(--ink-muted)] text-center">
-                  + {files.length - 80} more files
+              </div>
+
+              {skippedNotice && (
+                <div className="px-2.5 py-1.5 rounded-lg bg-[var(--accent-soft)]/50 border border-[var(--accent-primary)]/30 text-[11px] text-[var(--ink-secondary)]">
+                  {skippedNotice}
                 </div>
               )}
+
+              <div className="max-h-40 overflow-y-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] divide-y divide-[var(--border-hairline)] text-xs font-mono">
+                {files.slice(0, 80).map((file, idx) => (
+                  <div key={idx} className="px-3 py-1 flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-[var(--ink-primary)] truncate">{file.path}</span>
+                    <span className="text-[10px] text-[var(--ink-muted)] shrink-0">
+                      {(file.content.length / 1024).toFixed(1)} KB
+                    </span>
+                  </div>
+                ))}
+                {files.length > 80 && (
+                  <div className="px-3 py-1 text-[11px] text-[var(--ink-muted)] text-center">
+                    + {files.length - 80} more files
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
-          {error && (
-            <div className="p-3 rounded-xl border border-[var(--status-danger)]/40 bg-[var(--status-danger)]/10 text-xs text-[var(--status-danger)] flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
+          {/* Pinned Modal Footer (Always Visible) */}
+          <div className="px-5 py-3.5 border-t border-[var(--border-hairline)] bg-[var(--surface-elevated)] shrink-0 space-y-2.5">
+            {error && (
+              <div className="p-2.5 rounded-xl border border-[var(--status-danger)]/40 bg-[var(--status-danger)]/10 text-xs text-[var(--status-danger)] flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span className="break-words">{error}</span>
+                </div>
+                {(error.toLowerCase().includes('large') || error.toLowerCase().includes('limit')) && files.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => handleTrimLargestToFit()}
+                    className="px-2.5 py-1 rounded-lg bg-[var(--accent-primary)] text-white text-[11px] font-semibold shrink-0"
+                  >
+                    Auto-Trim Largest Files
+                  </button>
+                )}
+              </div>
+            )}
 
-          <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between">
-            <span className="text-[11px] text-[var(--ink-muted)] flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--status-success)]" />
-              Ready to index and launch workspace
-            </span>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[11px] text-[var(--ink-muted)] flex items-center gap-1 min-w-0 truncate">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[var(--status-success)] shrink-0" />
+                <span className="truncate">Ready to index and launch workspace</span>
+              </span>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="h-8 px-3.5 text-xs rounded-lg border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={submitting || files.length === 0}
-                className="h-8 px-4 text-xs font-semibold rounded-lg bg-[var(--accent-primary)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-40 flex items-center gap-1.5 shadow-sm transition-colors"
-              >
-                {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                Import & Open Workspace
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="h-8 px-3.5 text-xs rounded-lg border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting || files.length === 0}
+                  className="h-8 px-4 text-xs font-semibold rounded-lg bg-[var(--accent-primary)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-40 flex items-center gap-1.5 shadow-sm transition-colors"
+                >
+                  {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  Import & Open Workspace
+                </button>
+              </div>
             </div>
           </div>
         </form>
