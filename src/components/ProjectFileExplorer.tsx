@@ -1,4 +1,8 @@
+<<<<<<< HEAD
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+=======
 import React, { useMemo, useState } from 'react';
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import {
   AlertTriangle,
   ChevronDown,
@@ -28,11 +32,19 @@ interface ProjectFileExplorerProps {
   pulsingFiles?: Set<string>;
   securityFindings?: SecurityFinding[];
   extensionDiagnostics?: ExtensionDiagnostic[];
+<<<<<<< HEAD
+  onSelectFile: (path: string, line?: number) => void;
+=======
   onSelectFile: (path: string) => void;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   onCreateFile: (path: string, content?: string) => Promise<void>;
   onDeleteFile: (path: string) => Promise<void>;
   onReindex: () => void;
   onOpenImport: () => void;
+<<<<<<< HEAD
+  textSearchSignal?: number;
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 
 interface TreeNode {
@@ -81,8 +93,57 @@ export const ProjectFileExplorer: React.FC<ProjectFileExplorerProps> = ({
   onDeleteFile,
   onReindex,
   onOpenImport,
+<<<<<<< HEAD
+  textSearchSignal = 0,
 }) => {
   const [searchFilter, setSearchFilter] = useState('');
+  const [searchMode, setSearchMode] = useState<'files' | 'text'>('files');
+  const [caseSensitive, setCaseSensitive] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (textSearchSignal > 0) {
+      setSearchMode('text');
+      window.setTimeout(() => searchInputRef.current?.focus(), 40);
+    }
+  }, [textSearchSignal]);
+
+  const textSearchResults = useMemo(() => {
+    const query = searchFilter.trim();
+    if (searchMode !== 'text' || !query || !project) return [];
+    const needle = caseSensitive ? query : query.toLowerCase();
+    const groups: Array<{
+      filePath: string;
+      matches: Array<{ line: number; preview: string }>;
+    }> = [];
+    let totalCount = 0;
+
+    for (const f of project.files) {
+      const lines = f.content.split('\n');
+      const fileMatches: Array<{ line: number; preview: string }> = [];
+      for (let i = 0; i < lines.length; i++) {
+        const lineText = lines[i];
+        const hay = caseSensitive ? lineText : lineText.toLowerCase();
+        if (hay.includes(needle)) {
+          fileMatches.push({
+            line: i + 1,
+            preview: lineText.trim().slice(0, 120),
+          });
+          totalCount += 1;
+          if (totalCount >= 120) break;
+        }
+      }
+      if (fileMatches.length > 0) {
+        groups.push({ filePath: f.path, matches: fileMatches });
+      }
+      if (totalCount >= 120) break;
+    }
+    return groups;
+  }, [project, searchFilter, searchMode, caseSensitive]);
+=======
+}) => {
+  const [searchFilter, setSearchFilter] = useState('');
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const [collapsedFolders, setCollapsedFolders] = useState<Set<string>>(new Set());
   const [creatingType, setCreatingType] = useState<'file' | 'folder' | null>(null);
   const [newItemPath, setNewItemPath] = useState('');
@@ -357,6 +418,71 @@ export const ProjectFileExplorer: React.FC<ProjectFileExplorerProps> = ({
         </div>
       </div>
 
+<<<<<<< HEAD
+      {/* Filter & Global Text Search */}
+      <div className="p-2 border-b border-[var(--border-hairline)] space-y-1.5 shrink-0">
+        <div className="flex items-center justify-between gap-1">
+          <div className="flex items-center rounded border border-[var(--border-hairline)] bg-[var(--surface-canvas)] p-0.5 text-[10px]">
+            <button
+              type="button"
+              onClick={() => setSearchMode('files')}
+              className={`px-2 py-0.5 rounded transition-colors ${
+                searchMode === 'files'
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] font-semibold'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              Files
+            </button>
+            <button
+              type="button"
+              onClick={() => setSearchMode('text')}
+              title="Search text across all files (Ctrl+Shift+F)"
+              className={`px-2 py-0.5 rounded transition-colors ${
+                searchMode === 'text'
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] font-semibold'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              Find Text
+            </button>
+          </div>
+          {searchMode === 'text' && (
+            <button
+              type="button"
+              onClick={() => setCaseSensitive((v) => !v)}
+              title="Match Case"
+              className={`h-5 px-1.5 rounded text-[10px] font-mono border transition-colors ${
+                caseSensitive
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                  : 'border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              Aa
+            </button>
+          )}
+        </div>
+        <div className="relative">
+          <Search className="w-3 h-3 text-[var(--ink-muted)] absolute left-2 top-2" />
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={searchFilter}
+            onChange={(e) => setSearchFilter(e.target.value)}
+            placeholder={searchMode === 'text' ? 'Find in all files...' : 'Filter files...'}
+            className="w-full h-7 pl-6 pr-6 text-xs rounded bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--accent-primary)] font-mono"
+          />
+          {searchFilter && (
+            <button
+              type="button"
+              onClick={() => setSearchFilter('')}
+              aria-label="Clear search"
+              className="absolute right-1.5 top-1.5 p-0.5 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          )}
+=======
       {/* Filter search */}
       <div className="p-2 border-b border-[var(--border-hairline)] shrink-0">
         <div className="relative">
@@ -368,6 +494,7 @@ export const ProjectFileExplorer: React.FC<ProjectFileExplorerProps> = ({
             placeholder="Filter files..."
             className="w-full h-7 pl-6 pr-2 text-xs rounded bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--accent-primary)] font-mono"
           />
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         </div>
       </div>
 
@@ -375,6 +502,84 @@ export const ProjectFileExplorer: React.FC<ProjectFileExplorerProps> = ({
       {creatingType && (
         <form
           onSubmit={handleCreateSubmit}
+<<<<<<< HEAD
+          className="p-2 bg-[var(--surface-elevated)] border-b border-[var(--border-hairline)] flex flex-col gap-1.5 shrink-0"
+        >
+          <div className="flex items-center gap-1.5 min-w-0">
+            {creatingType === 'folder' ? (
+              <FolderPlus className="w-4 h-4 text-[#FBC02D] shrink-0" />
+            ) : (
+              <FilePlus className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
+            )}
+            <input
+              type="text"
+              value={newItemPath}
+              onChange={(e) => setNewItemPath(e.target.value)}
+              autoFocus
+              disabled={busyAction}
+              placeholder={creatingType === 'folder' ? 'Folder path (e.g. src/utils)' : 'File path (e.g. src/auth/token.ts)'}
+              className="w-full min-w-0 h-6 px-1.5 text-xs font-mono rounded bg-[var(--surface-canvas)] border border-[var(--border-strong)] text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
+            />
+          </div>
+          <div className="flex items-center justify-end gap-1.5">
+            <button
+              type="button"
+              onClick={() => setCreatingType(null)}
+              className="h-6 px-2 text-[10px] rounded text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={busyAction || !newItemPath.trim()}
+              className="h-6 px-2.5 text-[10px] font-semibold rounded bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-40"
+            >
+              Create
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* File Tree List or Multi-File Text Search Matches */}
+      <div className="flex-1 overflow-y-auto p-1.5 space-y-0.5">
+        {searchMode === 'text' ? (
+          !searchFilter.trim() ? (
+            <div className="p-4 text-center text-[11px] text-[var(--ink-muted)]">
+              Type a symbol, error, or keyword to search across all {project?.files.length ?? 0} files.
+            </div>
+          ) : textSearchResults.length === 0 ? (
+            <div className="p-4 text-center text-[11px] text-[var(--ink-muted)]">
+              No text matches found for &ldquo;{searchFilter.trim()}&rdquo;.
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {textSearchResults.map((group) => (
+                <div key={group.filePath} className="space-y-0.5">
+                  <div className="px-2 py-0.5 text-[11px] font-mono font-semibold text-[var(--ink-primary)] flex items-center justify-between gap-1 truncate">
+                    <span className="truncate">{group.filePath}</span>
+                    <span className="text-[10px] text-[var(--accent-primary)] shrink-0">
+                      {group.matches.length}
+                    </span>
+                  </div>
+                  {group.matches.map((m) => (
+                    <button
+                      key={`${group.filePath}:${m.line}`}
+                      type="button"
+                      onClick={() => onSelectFile(group.filePath, m.line)}
+                      className="w-full text-left px-2.5 py-1 rounded text-[11px] font-mono text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] flex items-start gap-1.5 transition-colors"
+                    >
+                      <span className="text-[10px] text-[var(--accent-primary)] shrink-0 mt-0.5">
+                        L{m.line}
+                      </span>
+                      <span className="truncate">{m.preview}</span>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )
+        ) : project?.files.length === 0 ? (
+=======
           className="p-2 bg-[var(--surface-elevated)] border-b border-[var(--border-hairline)] flex items-center gap-1.5 shrink-0"
         >
           {creatingType === 'folder' ? (
@@ -411,6 +616,7 @@ export const ProjectFileExplorer: React.FC<ProjectFileExplorerProps> = ({
       {/* File Tree List */}
       <div className="flex-1 overflow-y-auto p-1.5 space-y-0.5">
         {project?.files.length === 0 ? (
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           <div className="p-4 text-center text-xs text-[var(--ink-muted)]">
             <p>No files in project.</p>
             <button

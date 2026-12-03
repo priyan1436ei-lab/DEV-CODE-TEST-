@@ -9,6 +9,11 @@ interface StoredLocalProfileRecord {
   email: string;
   passcodeSalt?: string;
   passcodeHash?: string;
+<<<<<<< HEAD
+  linkedCloudUid?: string;
+  linkedCloudEmail?: string;
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   linkedFirebaseUid?: string;
   linkedFirebaseEmail?: string;
   createdAt: string;
@@ -56,6 +61,10 @@ function verifyPasscodeHash(passcode: string, saltHex: string, expectedHashHex: 
 
 export class LocalProfileStore {
   private profiles = new Map<string, StoredLocalProfileRecord>();
+<<<<<<< HEAD
+  private failedUnlockAttempts = new Map<string, { count: number; lockedUntil: number }>();
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   private filePath: string;
 
   constructor(dataDir: string) {
@@ -77,8 +86,13 @@ export class LocalProfileStore {
       displayName: rec.displayName,
       email: rec.email,
       hasPasscode: Boolean(rec.passcodeHash && rec.passcodeSalt),
+<<<<<<< HEAD
+      linkedCloudUid: rec.linkedCloudUid ?? rec.linkedFirebaseUid,
+      linkedCloudEmail: rec.linkedCloudEmail ?? rec.linkedFirebaseEmail,
+=======
       linkedFirebaseUid: rec.linkedFirebaseUid,
       linkedFirebaseEmail: rec.linkedFirebaseEmail,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       createdAt: rec.createdAt,
       lastActiveAt: rec.lastActiveAt,
     };
@@ -131,8 +145,13 @@ export class LocalProfileStore {
     displayName: string;
     email?: string;
     passcode?: string;
+<<<<<<< HEAD
+    linkedCloudUid?: string;
+    linkedCloudEmail?: string;
+=======
     linkedFirebaseUid?: string;
     linkedFirebaseEmail?: string;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }): LocalProfile {
     const displayName = input.displayName.trim().slice(0, 80);
     if (!displayName) {
@@ -150,8 +169,13 @@ export class LocalProfileStore {
       id: `lprof_${crypto.randomBytes(5).toString('hex')}`,
       displayName,
       email,
+<<<<<<< HEAD
+      linkedCloudUid: input.linkedCloudUid?.trim() || undefined,
+      linkedCloudEmail: input.linkedCloudEmail?.trim() || undefined,
+=======
       linkedFirebaseUid: input.linkedFirebaseUid?.trim() || undefined,
       linkedFirebaseEmail: input.linkedFirebaseEmail?.trim() || undefined,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       createdAt: now,
       lastActiveAt: now,
     };
@@ -174,13 +198,32 @@ export class LocalProfileStore {
     }
 
     if (rec.passcodeHash && rec.passcodeSalt) {
+<<<<<<< HEAD
+      const attempt = this.failedUnlockAttempts.get(id);
+      if (attempt && attempt.lockedUntil > Date.now()) {
+        const waitSec = Math.ceil((attempt.lockedUntil - Date.now()) / 1000);
+        throw new Error(`Too many failed passcode attempts. Try again in ${waitSec}s.`);
+      }
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const provided = (passcode ?? '').trim();
       if (!provided) {
         throw new Error('Passcode is required to unlock this local profile.');
       }
       if (!verifyPasscodeHash(provided, rec.passcodeSalt, rec.passcodeHash)) {
+<<<<<<< HEAD
+        const nextCount = (attempt?.count ?? 0) + 1;
+        this.failedUnlockAttempts.set(id, {
+          count: nextCount,
+          lockedUntil: nextCount >= 5 ? Date.now() + 60_000 : 0,
+        });
         throw new Error('Invalid local profile passcode.');
       }
+      this.failedUnlockAttempts.delete(id);
+=======
+        throw new Error('Invalid local profile passcode.');
+      }
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
 
     rec.lastActiveAt = new Date().toISOString();
@@ -188,17 +231,31 @@ export class LocalProfileStore {
     return this.toPublic(rec);
   }
 
+<<<<<<< HEAD
+  public linkCloudAccount(
+    id: string,
+    cloudUid: string | null,
+    cloudEmail?: string | null
+=======
   public linkFirebaseAccount(
     id: string,
     firebaseUid: string | null,
     firebaseEmail?: string | null
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   ): LocalProfile {
     const rec = this.profiles.get(id);
     if (!rec) {
       throw new Error('Local profile not found.');
     }
+<<<<<<< HEAD
+    rec.linkedCloudUid = cloudUid?.trim() || undefined;
+    rec.linkedCloudEmail = cloudEmail?.trim() || undefined;
+    delete rec.linkedFirebaseUid;
+    delete rec.linkedFirebaseEmail;
+=======
     rec.linkedFirebaseUid = firebaseUid?.trim() || undefined;
     rec.linkedFirebaseEmail = firebaseEmail?.trim() || undefined;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     rec.lastActiveAt = new Date().toISOString();
     this.flush();
     return this.toPublic(rec);

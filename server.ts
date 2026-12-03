@@ -7,7 +7,24 @@ import { exec } from 'node:child_process';
 import { store, type RealtimeSyncEvent } from './server/agentOrchestrator.ts';
 import { githubService } from './server/githubIntegration.ts';
 import { LLM_PROVIDER_PRESETS } from './server/modelGateway.ts';
+<<<<<<< HEAD
+import { evaluatePolicy } from './server/policyEngine.ts';
 import { hybridSearchRepository } from './server/repoBrain.ts';
+import {
+  assertSafeWorkspacePath,
+  isAllowedTerminalDirectory,
+  isDangerousTerminalCommand,
+  sanitizeJsonPrototype,
+  sanitizeTerminalEnv,
+} from './server/securityEngine.ts';
+import {
+  getAvailableShellProfiles,
+  TerminalManager,
+  type ShellProfileId,
+} from './server/terminalManager.ts';
+=======
+import { hybridSearchRepository } from './server/repoBrain.ts';
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import type { AiRoutingMode, LlmProviderId, TaskPriority } from './src/types/devmind.ts';
 import type { HybridAiExecutionContext } from './server/aiRouter.ts';
 import {
@@ -17,6 +34,10 @@ import {
   upsertDeviceSession,
   logAuditToSupabase,
   isSupabaseConfigured,
+<<<<<<< HEAD
+  configureSupabaseRuntime,
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 } from './server/supabaseAdmin.ts';
 
 function extractBearerToken(req: express.Request): string | null {
@@ -26,6 +47,28 @@ function extractBearerToken(req: express.Request): string | null {
   return match ? match[1].trim() : null;
 }
 
+<<<<<<< HEAD
+function createSlidingWindowRateLimiter(maxHits: number, windowMs: number): express.RequestHandler {
+  const buckets = new Map<string, number[]>();
+  return (req, res, next) => {
+    const now = Date.now();
+    const key = `${req.ip || 'local'}:${req.baseUrl}${req.path}`;
+    const recent = (buckets.get(key) ?? []).filter((ts) => now - ts < windowMs);
+    if (recent.length >= maxHits) {
+      return res.status(429).json({
+        error: 'Too many requests in a short window. Please wait a moment and try again.',
+      });
+    }
+    recent.push(now);
+    buckets.set(key, recent);
+    if (buckets.size > 500) {
+      for (const [k, list] of buckets.entries()) {
+        if (list.every((ts) => now - ts >= windowMs)) buckets.delete(k);
+      }
+    }
+    next();
+  };
+=======
 function assertSafeRepoFilePath(rawPath: string): string {
   const normalized = rawPath.replace(/\\/g, '/').trim();
   if (!normalized || normalized.length > 260) {
@@ -39,6 +82,7 @@ function assertSafeRepoFilePath(rawPath: string): string {
     throw new Error('Invalid file path: relative traversal segments are not permitted.');
   }
   return normalized;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 
 function getSessionAiContext(req: express.Request): HybridAiExecutionContext {
@@ -70,6 +114,48 @@ export async function startServer(
 
   const app = express();
   const PORT = Number(options?.port ?? process.env.PORT ?? 3000);
+<<<<<<< HEAD
+  const HOST = options?.host || process.env.HOST || '127.0.0.1';
+  const activeSseResponses = new Set<express.Response>();
+  const terminalManager = new TerminalManager();
+
+  app.disable('x-powered-by');
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    res.setHeader(
+      'Content-Security-Policy',
+      "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+    );
+
+    // Block cross-origin browser requests to local API routes (DNS-rebinding / CSRF protection)
+    const originHeader = req.headers.origin;
+    if (req.path.startsWith('/api/') && typeof originHeader === 'string' && originHeader !== 'null') {
+      try {
+        const originHost = new URL(originHeader).hostname.toLowerCase();
+        const requestHost = String(req.headers.host || '').split(':')[0].toLowerCase();
+        const isLocalOrigin = originHost === 'localhost' || originHost === '127.0.0.1';
+        if (!isLocalOrigin && originHost !== requestHost) {
+          return res.status(403).json({ error: 'Cross-origin API request rejected.' });
+        }
+      } catch {
+        return res.status(403).json({ error: 'Invalid request Origin header.' });
+      }
+    }
+    next();
+  });
+
+  app.use(express.json({ limit: '50mb' }));
+  app.use(express.urlencoded({ limit: '50mb', extended: true }));
+  app.use((req, _res, next) => {
+    if (req.body && typeof req.body === 'object') {
+      req.body = sanitizeJsonPrototype(req.body);
+    }
+    next();
+  });
+=======
   const HOST = options?.host || process.env.HOST || '0.0.0.0';
   const activeSseResponses = new Set<express.Response>();
 
@@ -82,6 +168,7 @@ export async function startServer(
 
   app.use(express.json({ limit: '100mb' }));
   app.use(express.urlencoded({ limit: '100mb', extended: true }));
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   app.use(
     (
       err: unknown,
@@ -95,7 +182,12 @@ export async function startServer(
       const errObj = err as { type?: string; status?: number; statusCode?: number } | null;
       if (errObj && (errObj.type === 'entity.too.large' || errObj.status === 413 || errObj.statusCode === 413)) {
         return res.status(413).json({
+<<<<<<< HEAD
+          error:
+            'Workspace payload exceeds 50 MB server limit. Please exclude virtual environments (.venv / venv), build outputs, or click "Auto-Trim Largest Files".',
+=======
           error: 'Workspace payload is too large. Please exclude virtual environment (.venv / venv), build output, or large binaries.',
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         });
       }
       next(err);
@@ -119,8 +211,41 @@ export async function startServer(
     res.json({ presets: LLM_PROVIDER_PRESETS });
   });
 
+<<<<<<< HEAD
+  const authRateLimiter = createSlidingWindowRateLimiter(30, 60_000);
+  const terminalRateLimiter = createSlidingWindowRateLimiter(45, 60_000);
+  app.use('/api/v1/auth/login', authRateLimiter);
+  app.use('/api/v1/auth/test-llm', authRateLimiter);
+  app.use('/api/v1/local-profiles', authRateLimiter);
+
+  // Require valid authenticated session for protected workspace API routes
+  const requireSession: express.RequestHandler = (req, res, next) => {
+    const token = extractBearerToken(req);
+    const storeSession = store.getSessionByToken(token);
+    const supabaseUser = (req as express.Request & { supabaseUser?: unknown }).supabaseUser;
+    if (!storeSession && !supabaseUser) {
+      return res.status(401).json({ error: 'Session required. Please sign in to access the workspace.' });
+    }
+    next();
+  };
+
+  // ── Supabase Auth endpoints ────────────────────────────────────────────────
+  app.post('/api/v1/auth/supabase/config', requireSession, (req, res) => {
+    try {
+      const url = String(req.body?.supabaseUrl ?? '').trim();
+      const anonKey = String(req.body?.supabaseAnonKey ?? '').trim();
+      configureSupabaseRuntime({ url, anonKey });
+      res.json({ ok: true, supabase: isSupabaseConfigured() ? 'connected' : 'not_configured' });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Invalid Supabase configuration.' });
+    }
+  });
+
+  app.post('/api/v1/auth/supabase/verify', authRateLimiter, async (req, res) => {
+=======
   // ── Supabase Auth endpoints (Electron EXE — no domain restrictions) ──────
   app.post('/api/v1/auth/supabase/verify', async (req, res) => {
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     try {
       const accessToken = String(req.body?.accessToken ?? '').trim();
       if (!accessToken) {
@@ -279,7 +404,15 @@ export async function startServer(
     try {
       const token = extractBearerToken(req);
       if (!token) return res.status(401).json({ error: 'Not authenticated' });
+<<<<<<< HEAD
+      const { provider, baseUrl, model, apiKey, clearKey } = req.body ?? {};
+      if (clearKey) {
+        const session = store.clearSessionLlm(token);
+        return res.json({ session });
+      }
+=======
       const { provider, baseUrl, model, apiKey } = req.body ?? {};
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const session = store.updateSessionLlm(token, {
         provider: (provider || 'openai') as LlmProviderId,
         baseUrl: String(baseUrl || ''),
@@ -293,21 +426,34 @@ export async function startServer(
     }
   });
 
+<<<<<<< HEAD
+  // Local Offline-First Profile Management (works with zero internet)
+=======
   // Local Offline-First Profile Management (works with zero internet/Firebase)
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   app.get('/api/v1/local-profiles', (_req, res) => {
     res.json({ profiles: store.localProfiles.listProfiles() });
   });
 
   app.post('/api/v1/local-profiles', (req, res) => {
     try {
+<<<<<<< HEAD
+      const { displayName, email, passcode, linkedCloudUid, linkedCloudEmail, autoUnlock } =
+=======
       const { displayName, email, passcode, linkedFirebaseUid, linkedFirebaseEmail, autoUnlock } =
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         req.body ?? {};
       const profile = store.localProfiles.createProfile({
         displayName: String(displayName || ''),
         email: typeof email === 'string' ? email : undefined,
         passcode: typeof passcode === 'string' ? passcode : undefined,
+<<<<<<< HEAD
+        linkedCloudUid: typeof linkedCloudUid === 'string' ? linkedCloudUid : undefined,
+        linkedCloudEmail: typeof linkedCloudEmail === 'string' ? linkedCloudEmail : undefined,
+=======
         linkedFirebaseUid: typeof linkedFirebaseUid === 'string' ? linkedFirebaseUid : undefined,
         linkedFirebaseEmail: typeof linkedFirebaseEmail === 'string' ? linkedFirebaseEmail : undefined,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       });
 
       if (autoUnlock === false) {
@@ -318,9 +464,15 @@ export async function startServer(
       const created = store.createSession({
         displayName: profile.displayName,
         email: profile.email,
+<<<<<<< HEAD
+        authMode: profile.linkedCloudUid ? 'hybrid' : 'local',
+        localProfileId: profile.id,
+        linkedCloudUid: profile.linkedCloudUid,
+=======
         authMode: profile.linkedFirebaseUid ? 'hybrid' : 'local',
         localProfileId: profile.id,
         linkedFirebaseUid: profile.linkedFirebaseUid,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         llm: {
           provider: preset.id,
           baseUrl: preset.defaultBaseUrl,
@@ -343,9 +495,15 @@ export async function startServer(
       const created = store.createSession({
         displayName: profile.displayName,
         email: profile.email,
+<<<<<<< HEAD
+        authMode: profile.linkedCloudUid ? 'hybrid' : 'local',
+        localProfileId: profile.id,
+        linkedCloudUid: profile.linkedCloudUid,
+=======
         authMode: profile.linkedFirebaseUid ? 'hybrid' : 'local',
         localProfileId: profile.id,
         linkedFirebaseUid: profile.linkedFirebaseUid,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         llm: {
           provider: preset.id,
           baseUrl: preset.defaultBaseUrl,
@@ -368,6 +526,8 @@ export async function startServer(
     res.json({ ok: true });
   });
 
+<<<<<<< HEAD
+=======
   // Require valid authenticated session for all workspace API routes below
   const requireSession: express.RequestHandler = (req, res, next) => {
     const token = extractBearerToken(req);
@@ -379,14 +539,22 @@ export async function startServer(
     next();
   };
 
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   app.patch('/api/v1/local-profiles/:id/link-cloud', requireSession, (req, res) => {
     try {
       const token = extractBearerToken(req);
       if (!token) return res.status(401).json({ error: 'Not authenticated' });
+<<<<<<< HEAD
+      const cloudUid = typeof req.body?.cloudUid === 'string' ? req.body.cloudUid : null;
+      const cloudEmail = typeof req.body?.cloudEmail === 'string' ? req.body.cloudEmail : null;
+      const profile = store.localProfiles.linkCloudAccount(req.params.id, cloudUid, cloudEmail);
+      const session = store.linkSessionCloud(token, cloudUid, cloudEmail);
+=======
       const firebaseUid = typeof req.body?.firebaseUid === 'string' ? req.body.firebaseUid : null;
       const firebaseEmail = typeof req.body?.firebaseEmail === 'string' ? req.body.firebaseEmail : null;
       const profile = store.localProfiles.linkFirebaseAccount(req.params.id, firebaseUid, firebaseEmail);
       const session = store.linkSessionFirebase(token, firebaseUid, firebaseEmail);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       res.json({ profile, session });
     } catch (err) {
       res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to link cloud account' });
@@ -443,6 +611,83 @@ export async function startServer(
     }
   });
 
+<<<<<<< HEAD
+  // Laptop Hardware-Adaptive Local LLM Profiler & One-Click Model Activation
+  app.get('/api/v1/ai/laptop-profile', requireSession, async (req, res) => {
+    try {
+      const profile = await store.getLaptopHardwareProfile(getSessionAiContext(req));
+      res.json({ profile });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to inspect laptop hardware profile.' });
+    }
+  });
+
+  app.post('/api/v1/ai/laptop-activate', requireSession, async (req, res) => {
+    try {
+      const token = extractBearerToken(req);
+      if (!token) return res.status(401).json({ error: 'Not authenticated' });
+      const model = String(req.body?.model || '').trim() || 'qwen2.5-coder:1.5b';
+      const host = typeof req.body?.host === 'string' && req.body.host.trim() ? req.body.host.trim() : undefined;
+      const probe = await store.getLaptopHardwareProfile(getSessionAiContext(req));
+      const session = store.updateAiRouting(token, {
+        aiRoutingMode: probe.ollamaAvailable ? 'local' : 'auto',
+        localAi: {
+          enabled: true,
+          model,
+          ...(host ? { host } : {}),
+        },
+      });
+      const profile = await store.getLaptopHardwareProfile(getSessionAiContext(req));
+      res.json({ session, profile });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to activate laptop local model.' });
+    }
+  });
+
+  app.get('/api/v1/terminal/sessions/:id/stream', (req, res) => {
+    const queryToken = typeof req.query.token === 'string' ? req.query.token.trim() : null;
+    const token = extractBearerToken(req) || queryToken;
+    if (!store.getSessionByToken(token)) {
+      return res.status(401).json({ error: 'Authenticated session required for terminal stream.' });
+    }
+
+    let rec;
+    try {
+      rec = terminalManager.getSession(req.params.id);
+    } catch {
+      return res.status(404).json({ error: 'Terminal session not found.' });
+    }
+
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+    activeSseResponses.add(res);
+
+    if (rec.scrollback) {
+      res.write(`data: ${JSON.stringify({ type: 'replay', chunk: rec.scrollback, status: rec.status })}\n\n`);
+    } else {
+      res.write(`data: ${JSON.stringify({ type: 'ready', status: rec.status })}\n\n`);
+    }
+
+    const onData = (evt: { type: string; chunk?: string; exitCode?: number }) => {
+      res.write(`data: ${JSON.stringify(evt)}\n\n`);
+    };
+    rec.events.on('data', onData);
+
+    const keepAlive = setInterval(() => {
+      res.write(': heartbeat\n\n');
+    }, 25000);
+
+    req.on('close', () => {
+      clearInterval(keepAlive);
+      activeSseResponses.delete(res);
+      rec.events.off('data', onData);
+    });
+  });
+
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   app.use('/api/v1/projects', requireSession);
   app.use('/api/v1/extensions', requireSession);
   app.use('/api/v1/agent', requireSession);
@@ -464,7 +709,11 @@ export async function startServer(
         return res.status(400).json({ error: 'Project name and at least one file are required.' });
       }
       const sanitizedFiles = files.map((f: { path?: unknown; content?: unknown }) => ({
+<<<<<<< HEAD
+        path: assertSafeWorkspacePath(String(f?.path ?? '')),
+=======
         path: assertSafeRepoFilePath(String(f?.path ?? '')),
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         content: typeof f?.content === 'string' ? f.content : '',
       }));
       const project = store.createProject({
@@ -494,7 +743,11 @@ export async function startServer(
       if (typeof filePath !== 'string' || typeof content !== 'string') {
         return res.status(400).json({ error: 'File path and content strings are required.' });
       }
+<<<<<<< HEAD
+      const safePath = assertSafeWorkspacePath(filePath);
+=======
       const safePath = assertSafeRepoFilePath(filePath);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const project = store.upsertFile(req.params.id, safePath, content);
       res.json({ project });
     } catch (err) {
@@ -508,7 +761,11 @@ export async function startServer(
       if (!filePath) {
         return res.status(400).json({ error: 'File path is required.' });
       }
+<<<<<<< HEAD
+      const safePath = assertSafeWorkspacePath(filePath);
+=======
       const safePath = assertSafeRepoFilePath(filePath);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const project = store.deleteFile(req.params.id, safePath);
       res.json({ project });
     } catch (err) {
@@ -785,6 +1042,21 @@ export async function startServer(
     }
   });
 
+<<<<<<< HEAD
+  app.post('/api/v1/projects/:id/bug-audit', async (req, res) => {
+    try {
+      const aiCtx = getSessionAiContext(req);
+      const report = await store.runProjectBugAudit(req.params.id, aiCtx);
+      res.json({ report });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Bug audit failed';
+      const status = msg.includes('not found') ? 404 : 500;
+      res.status(status).json({ error: msg });
+    }
+  });
+
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   // Engineering Tasks & Approvals
   app.get('/api/v1/agent/tasks', (req, res) => {
     const projectId = req.query.projectId ? String(req.query.projectId) : undefined;
@@ -912,22 +1184,168 @@ export async function startServer(
     res.json({ auditLogs: store.auditLogs });
   });
 
+<<<<<<< HEAD
+  // Persistent Interactive VS Code-Style System Terminal Sessions
+  app.get('/api/v1/terminal/profiles', requireSession, (_req, res) => {
+    res.json({ profiles: getAvailableShellProfiles() });
+  });
+
+  app.get('/api/v1/terminal/sessions', requireSession, (_req, res) => {
+    res.json({ sessions: terminalManager.listSessions() });
+  });
+
+  app.post('/api/v1/terminal/sessions', requireSession, terminalRateLimiter, (req, res) => {
+    try {
+      const shellPolicy = evaluatePolicy('arbitrary_shell', store.policies);
+      if (shellPolicy.blocked) {
+        store.gateway.recordUnauthorizedBlock();
+        return res.status(403).json({ error: shellPolicy.reason });
+      }
+
+      const { profileId, projectId, cwd, title } = req.body ?? {};
+      const projectRoots = store
+        .listProjects()
+        .map((p) => p.localPath)
+        .filter((p): p is string => Boolean(p && fs.existsSync(p)));
+
+      let workingDir = process.cwd();
+      if (cwd && typeof cwd === 'string' && fs.existsSync(cwd)) {
+        const resolved = path.resolve(cwd);
+        if (!isAllowedTerminalDirectory(resolved, projectRoots)) {
+          return res.status(403).json({ error: 'Requested working directory is outside workspace bounds.' });
+        }
+        workingDir = resolved;
+      } else if (projectId && typeof projectId === 'string') {
+        try {
+          const proj = store.getProject(projectId);
+          if (proj.localPath && fs.existsSync(proj.localPath)) {
+            workingDir = path.resolve(proj.localPath);
+          }
+        } catch {
+          // Fall back to process.cwd()
+        }
+      }
+
+      const session = terminalManager.createSession({
+        profileId: typeof profileId === 'string' ? (profileId as ShellProfileId) : undefined,
+        cwd: workingDir,
+        projectId: typeof projectId === 'string' ? projectId : undefined,
+        title: typeof title === 'string' ? title : undefined,
+      });
+
+      store.logAudit({
+        actor: 'developer',
+        eventType: 'TERMINAL_EXEC',
+        resourceType: 'terminal',
+        resourceId: session.id,
+        summary: `Opened live system shell "${session.shellLabel}" in ${path.basename(workingDir)}.`,
+      });
+      res.status(201).json({ session });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to start terminal session.' });
+    }
+  });
+
+  app.post('/api/v1/terminal/sessions/:id/input', requireSession, terminalRateLimiter, (req, res) => {
+    try {
+      const shellPolicy = evaluatePolicy('arbitrary_shell', store.policies);
+      if (shellPolicy.blocked) {
+        store.gateway.recordUnauthorizedBlock();
+        return res.status(403).json({ error: shellPolicy.reason });
+      }
+      const input = typeof req.body?.input === 'string' ? req.body.input : '';
+      const isCommandLine = Boolean(req.body?.isCommandLine);
+      terminalManager.writeInput(req.params.id, input, isCommandLine);
+      if (isCommandLine && input.trim()) {
+        store.logAudit({
+          actor: 'developer',
+          eventType: 'TERMINAL_EXEC',
+          resourceType: 'terminal',
+          resourceId: req.params.id,
+          summary: `Terminal input: "${input.trim().slice(0, 60)}"`,
+        });
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to write terminal input.';
+      const status = msg.startsWith('Blocked ') ? 403 : 400;
+      res.status(status).json({ error: msg });
+    }
+  });
+
+  app.post('/api/v1/terminal/sessions/:id/interrupt', requireSession, (req, res) => {
+    try {
+      terminalManager.interruptSession(req.params.id);
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(404).json({ error: err instanceof Error ? err.message : 'Terminal session not found.' });
+    }
+  });
+
+  app.delete('/api/v1/terminal/sessions/:id', requireSession, (req, res) => {
+    terminalManager.killSession(req.params.id);
+    res.json({ ok: true, sessions: terminalManager.listSessions() });
+  });
+
+  // Integrated Terminal Runner for Workspace & Project Execution
+  app.post('/api/v1/terminal/exec', terminalRateLimiter, async (req, res) => {
+    try {
+      const shellPolicy = evaluatePolicy('arbitrary_shell', store.policies);
+      if (shellPolicy.blocked) {
+        store.gateway.recordUnauthorizedBlock();
+        return res.status(403).json({ error: shellPolicy.reason });
+      }
+
+=======
   // Integrated Terminal Runner for Workspace & Project Execution
   app.post('/api/v1/terminal/exec', async (req, res) => {
     try {
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const { command, cwd, projectId } = req.body ?? {};
       if (!command || typeof command !== 'string') {
         return res.status(400).json({ error: 'Command string is required.' });
       }
 
+<<<<<<< HEAD
+      const dangerReason = isDangerousTerminalCommand(command);
+      if (dangerReason) {
+        store.gateway.recordUnauthorizedBlock();
+        store.logAudit({
+          actor: 'policy-engine',
+          eventType: 'POLICY_CHECK',
+          resourceType: 'terminal',
+          resourceId: command.slice(0, 40),
+          summary: `Blocked unsafe terminal command: ${dangerReason}`,
+        });
+        return res.status(403).json({ error: dangerReason });
+      }
+
+      const projectRoots = store
+        .listProjects()
+        .map((p) => p.localPath)
+        .filter((p): p is string => Boolean(p && fs.existsSync(p)));
+
+      let workingDir = process.cwd();
+      if (cwd && typeof cwd === 'string' && fs.existsSync(cwd)) {
+        const resolvedCwd = path.resolve(cwd);
+        if (!isAllowedTerminalDirectory(resolvedCwd, projectRoots)) {
+          return res.status(403).json({ error: 'Requested working directory is outside allowed workspace bounds.' });
+        }
+        workingDir = resolvedCwd;
+=======
       let workingDir = process.cwd();
       if (cwd && typeof cwd === 'string' && fs.existsSync(cwd)) {
         workingDir = path.resolve(cwd);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       } else if (projectId && typeof projectId === 'string') {
         try {
           const proj = store.getProject(projectId);
           if (proj.localPath && fs.existsSync(proj.localPath)) {
+<<<<<<< HEAD
+            workingDir = path.resolve(proj.localPath);
+=======
             workingDir = proj.localPath;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           }
         } catch {
           // Fall back to process.cwd()
@@ -953,6 +1371,12 @@ export async function startServer(
       if (trimmed.startsWith('cd ') || trimmed.startsWith('cd\t')) {
         const target = trimmed.slice(3).trim().replace(/^['"]|['"]$/g, '');
         const targetResolved = path.resolve(workingDir, target);
+<<<<<<< HEAD
+        if (!isAllowedTerminalDirectory(targetResolved, projectRoots)) {
+          return res.status(403).json({ error: 'Directory navigation outside allowed workspace bounds is blocked.' });
+        }
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         if (fs.existsSync(targetResolved) && fs.statSync(targetResolved).isDirectory()) {
           workingDir = targetResolved;
           return res.json({
@@ -978,7 +1402,20 @@ export async function startServer(
       }
 
       const isWin = process.platform === 'win32';
+<<<<<<< HEAD
+      exec(
+        command,
+        {
+          cwd: workingDir,
+          env: sanitizeTerminalEnv(process.env),
+          timeout: 45_000,
+          maxBuffer: 1024 * 1024 * 8,
+          ...(isWin ? {} : { shell: '/bin/sh' }),
+        },
+        (error, stdout, stderr) => {
+=======
       exec(command, { cwd: workingDir, timeout: 45_000, maxBuffer: 1024 * 1024 * 8, ...(isWin ? {} : { shell: '/bin/sh' }) }, (error, stdout, stderr) => {
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         const durationMs = Date.now() - startMs;
         store.logAudit({
           actor: 'developer',
@@ -1014,7 +1451,11 @@ export async function startServer(
         <html><body style="font-family:system-ui;padding:24px;background:#1c1c1e;color:#f5f5f7">
           <script>
             if (window.opener) {
+<<<<<<< HEAD
+              window.opener.postMessage({ type: 'GITHUB_OAUTH_ERROR', error: ${JSON.stringify(msg)} }, window.location.origin);
+=======
               window.opener.postMessage({ type: 'GITHUB_OAUTH_ERROR', error: ${JSON.stringify(msg)} }, '*');
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               window.close();
             }
           </script>
@@ -1029,7 +1470,11 @@ export async function startServer(
         <html><body style="font-family:system-ui;padding:24px;background:#1c1c1e;color:#f5f5f7">
           <script>
             if (window.opener) {
+<<<<<<< HEAD
+              window.opener.postMessage({ type: 'GITHUB_OAUTH_SUCCESS', username: ${JSON.stringify(status.username || '')} }, window.location.origin);
+=======
               window.opener.postMessage({ type: 'GITHUB_OAUTH_SUCCESS', username: ${JSON.stringify(status.username || '')} }, '*');
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               window.close();
             } else {
               window.location.href = '/';
@@ -1044,7 +1489,11 @@ export async function startServer(
         <html><body style="font-family:system-ui;padding:24px;background:#1c1c1e;color:#f5f5f7">
           <script>
             if (window.opener) {
+<<<<<<< HEAD
+              window.opener.postMessage({ type: 'GITHUB_OAUTH_ERROR', error: ${JSON.stringify(errText)} }, window.location.origin);
+=======
               window.opener.postMessage({ type: 'GITHUB_OAUTH_ERROR', error: ${JSON.stringify(errText)} }, '*');
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               window.close();
             }
           </script>
@@ -1274,6 +1723,10 @@ export async function startServer(
       resolve({ server, port: boundPort });
     });
     server.on('close', () => {
+<<<<<<< HEAD
+      terminalManager.disposeAll();
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       store.flushToDisk();
       for (const sseRes of activeSseResponses) {
         try {

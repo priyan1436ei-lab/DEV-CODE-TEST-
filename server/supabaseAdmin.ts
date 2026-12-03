@@ -11,6 +11,55 @@
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Request, Response, NextFunction } from 'express';
+<<<<<<< HEAD
+import { validateOutboundServiceUrl } from './securityEngine.ts';
+
+// ── Env vars & runtime configuration ──────────────────────────────────────────
+let runtimeSupabaseUrl = (process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? '').trim();
+let runtimeServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
+let runtimeAnonKey = (
+  process.env.SUPABASE_ANON_KEY ??
+  process.env.VITE_SUPABASE_ANON_KEY ??
+  ''
+).trim();
+
+// Admin client — full DB access when service role key is set, or auth verification with anon key
+let _adminClient: SupabaseClient | null = null;
+
+export function configureSupabaseRuntime(opts: {
+  url: string;
+  anonKey: string;
+  serviceRoleKey?: string;
+}): void {
+  const cleanUrl = opts.url.trim().replace(/\/+$/, '');
+  const cleanAnon = opts.anonKey.trim();
+  const parsed = validateOutboundServiceUrl(cleanUrl, {
+    allowLoopback: false,
+    requireHttps: true,
+    label: 'Supabase URL',
+  });
+  const host = parsed.hostname.toLowerCase();
+  if (!host.endsWith('.supabase.co') && !host.endsWith('.supabase.in')) {
+    throw new Error('Supabase URL must point to a valid *.supabase.co or *.supabase.in domain.');
+  }
+  if (!cleanAnon || cleanAnon.length < 20) {
+    throw new Error('Valid Supabase anon key is required.');
+  }
+  runtimeSupabaseUrl = cleanUrl;
+  runtimeAnonKey = cleanAnon;
+  if (opts.serviceRoleKey?.trim()) {
+    runtimeServiceKey = opts.serviceRoleKey.trim();
+  }
+  _adminClient = null;
+}
+
+function getAdminClient(): SupabaseClient {
+  if (!_adminClient) {
+    if (!runtimeSupabaseUrl) {
+      throw new Error('[DevMind] SUPABASE_URL is missing. Configure it in .env or Settings.');
+    }
+    const key = runtimeServiceKey || runtimeAnonKey;
+=======
 
 // ── Env vars (set in .env, NOT exposed to Vite/frontend) ─────────────────────
 const SUPABASE_URL = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? '';
@@ -28,12 +77,17 @@ function getAdminClient(): SupabaseClient {
     }
     // Falls back to anon key if service role not configured (read-only mode)
     const key = SUPABASE_SERVICE_KEY || SUPABASE_ANON_KEY;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     if (!key) {
       throw new Error(
         '[DevMind] Neither SUPABASE_SERVICE_ROLE_KEY nor SUPABASE_ANON_KEY is set.'
       );
     }
+<<<<<<< HEAD
+    _adminClient = createClient(runtimeSupabaseUrl, key, {
+=======
     _adminClient = createClient(SUPABASE_URL, key, {
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       auth: {
         autoRefreshToken: false,
         persistSession: false,
@@ -45,7 +99,11 @@ function getAdminClient(): SupabaseClient {
 }
 
 export function isSupabaseConfigured(): boolean {
+<<<<<<< HEAD
+  return Boolean(runtimeSupabaseUrl && (runtimeServiceKey || runtimeAnonKey));
+=======
   return Boolean(SUPABASE_URL && (SUPABASE_SERVICE_KEY || SUPABASE_ANON_KEY));
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 
 // ── Token verification ────────────────────────────────────────────────────────
@@ -59,7 +117,11 @@ export interface VerifiedSupabaseUser {
 
 /**
  * Verify a Supabase access token (JWT).
+<<<<<<< HEAD
+ * Works across web and Electron desktop sessions with zero domain restrictions.
+=======
  * Works for Electron EXE sessions — no authorized-domain checks.
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
  */
 export async function verifySupabaseToken(
   accessToken: string

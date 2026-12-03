@@ -1,5 +1,9 @@
 import crypto from 'node:crypto';
 import type { LlmProviderId, UsageLedger, UserLlmConfig } from '../src/types/devmind.ts';
+<<<<<<< HEAD
+import { validateOutboundServiceUrl } from './securityEngine.ts';
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
 export type TaskComplexity = 'fast' | 'deep';
 
@@ -44,6 +48,20 @@ export const LLM_PROVIDER_PRESETS: ProviderPreset[] = [
     outputPerMillionUsd: 0.9,
   },
   {
+<<<<<<< HEAD
+    id: 'gemini',
+    name: 'Google Gemini',
+    protocol: 'openai_compatible',
+    defaultBaseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    defaultModel: 'gemini-2.5-flash',
+    requiresKey: true,
+    suggestedModels: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'],
+    inputPerMillionUsd: 0.15,
+    outputPerMillionUsd: 0.6,
+  },
+  {
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     id: 'anthropic',
     name: 'Anthropic Claude',
     protocol: 'anthropic',
@@ -127,20 +145,53 @@ function normalizeBaseUrl(url: string): string {
 /**
  * Extracts a JSON object safely even when an LLM wraps JSON in markdown code fences.
  */
+<<<<<<< HEAD
+function extractJsonObject<T>(raw: string, finishReason?: string): T {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    throw new Error(
+      finishReason === 'length' || finishReason === 'max_tokens'
+        ? 'Model response was cut off at the token limit before producing output. Try a smaller task or higher-limit model.'
+        : 'Model returned an empty response. Check your model name and API key.'
+    );
+  }
+=======
 function extractJsonObject<T>(raw: string): T {
   const trimmed = raw.trim();
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   try {
     return JSON.parse(trimmed) as T;
   } catch {
     // Strip ```json ... ``` fences if present
     const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
     if (fenceMatch) {
+<<<<<<< HEAD
+      try {
+        return JSON.parse(fenceMatch[1].trim()) as T;
+      } catch {
+        // fall through to brace extraction / cutoff check
+      }
+=======
       return JSON.parse(fenceMatch[1].trim()) as T;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
     const firstBrace = trimmed.indexOf('{');
     const lastBrace = trimmed.lastIndexOf('}');
     if (firstBrace >= 0 && lastBrace > firstBrace) {
+<<<<<<< HEAD
+      try {
+        return JSON.parse(trimmed.slice(firstBrace, lastBrace + 1)) as T;
+      } catch {
+        // fall through
+      }
+    }
+    if (finishReason === 'length' || finishReason === 'max_tokens') {
+      throw new Error(
+        'Model response was cut off at the max_tokens limit before completing JSON output. Try narrowing the task or choosing a model with a higher output limit.'
+      );
+=======
       return JSON.parse(trimmed.slice(firstBrace, lastBrace + 1)) as T;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
     throw new Error('Model returned non-JSON output. Check model compatibility or retry.');
   }
@@ -160,7 +211,11 @@ export interface GatewayCallResult<T> {
 export class ModelGateway {
   public ledger: UsageLedger = {
     planName: 'Pro',
+<<<<<<< HEAD
+    monthlyTokenLimit: 5_000_000,
+=======
     monthlyTokenLimit: 2_000_000,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     tokensUsed: 0,
     monthlyBudgetUsd: 25.0,
     spentUsd: 0,
@@ -186,9 +241,15 @@ export class ModelGateway {
     this.recomputeAlerts();
   }
 
+<<<<<<< HEAD
+  public recomputeAlerts(): void {
+    const pctSpend = this.ledger.spentUsd / Math.max(0.01, this.ledger.monthlyBudgetUsd);
+    const pctTokens = this.ledger.tokensUsed / Math.max(1, this.ledger.monthlyTokenLimit);
+=======
   private recomputeAlerts(): void {
     const pctSpend = this.ledger.spentUsd / this.ledger.monthlyBudgetUsd;
     const pctTokens = this.ledger.tokensUsed / this.ledger.monthlyTokenLimit;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     const maxPct = Math.max(pctSpend, pctTokens);
     this.ledger.alertThreshold80Triggered = maxPct >= 0.8;
     this.ledger.alertThreshold100Triggered = maxPct >= 1.0;
@@ -232,6 +293,28 @@ export class ModelGateway {
 
   private validateProviderUrl(rawUrl: string, provider: LlmProviderId): string {
     const cleaned = normalizeBaseUrl(rawUrl);
+<<<<<<< HEAD
+    const allowLoopback = provider === 'ollama' || provider === 'custom';
+    const requireHttps = !allowLoopback;
+    const parsed = validateOutboundServiceUrl(cleaned, {
+      allowLoopback,
+      requireHttps,
+      label: 'LLM API Base URL',
+    });
+
+    // Pin official cloud provider presets to their canonical domain so preset API keys cannot be redirected
+    if (!allowLoopback) {
+      const preset = LLM_PROVIDER_PRESETS.find((p) => p.id === provider);
+      if (preset) {
+        const expectedHost = new URL(preset.defaultBaseUrl).hostname.toLowerCase();
+        const actualHost = parsed.hostname.toLowerCase();
+        if (actualHost !== expectedHost && !actualHost.endsWith(`.${expectedHost}`)) {
+          throw new Error(
+            `${preset.name} API Base URL must use ${expectedHost}. Select "Custom OpenAI-Compatible" for third-party gateways.`
+          );
+        }
+      }
+=======
     let parsed: URL;
     try {
       parsed = new URL(cleaned);
@@ -257,6 +340,7 @@ export class ModelGateway {
       host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
     if (isLoopback && provider !== 'ollama' && provider !== 'custom') {
       throw new Error(`Loopback URLs are only permitted for Ollama or Custom endpoints.`);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
     return cleaned;
   }
@@ -268,6 +352,32 @@ export class ModelGateway {
     expectJson: boolean;
     maxTokens?: number;
     disableResponseFormat?: boolean;
+<<<<<<< HEAD
+    useMaxCompletionTokens?: boolean;
+    affordabilityRetriesLeft?: number;
+  }): Promise<{ text: string; promptTokens: number; completionTokens: number; finishReason?: string }> {
+    const {
+      config,
+      systemInstruction,
+      prompt,
+      expectJson,
+      maxTokens,
+      disableResponseFormat,
+      useMaxCompletionTokens,
+      affordabilityRetriesLeft = 1,
+    } = params;
+    const preset = LLM_PROVIDER_PRESETS.find((p) => p.id === config.provider);
+    const rawBaseUrl = config.baseUrl || preset?.defaultBaseUrl || '';
+    const model = (config.model || preset?.defaultModel || '').trim();
+    const cleanedApiKey = (config.apiKey || '').trim().replace(/^["']+|["']+$/g, '');
+
+    if (!config.configured || !rawBaseUrl.trim() || !model) {
+      throw new Error(
+        'No LLM API configured for this session. Open Settings or click "Enter API Key" to connect your provider API key and model.'
+      );
+    }
+    if (preset?.requiresKey && !cleanedApiKey) {
+=======
   }): Promise<{ text: string; promptTokens: number; completionTokens: number }> {
     const { config, systemInstruction, prompt, expectJson, maxTokens, disableResponseFormat } = params;
     const preset = LLM_PROVIDER_PRESETS.find((p) => p.id === config.provider);
@@ -280,6 +390,7 @@ export class ModelGateway {
       );
     }
     if (preset?.requiresKey && !config.apiKey.trim()) {
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       throw new Error(`An API key is required for ${preset.name}. Update your LLM credentials.`);
     }
 
@@ -295,7 +406,11 @@ export class ModelGateway {
           signal: controller.signal,
           headers: {
             'Content-Type': 'application/json',
+<<<<<<< HEAD
+            'x-api-key': cleanedApiKey,
+=======
             'x-api-key': config.apiKey.trim(),
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             'anthropic-version': '2023-06-01',
           },
           body: JSON.stringify({
@@ -310,6 +425,10 @@ export class ModelGateway {
           error?: { message?: string };
           content?: Array<{ type: string; text?: string }>;
           usage?: { input_tokens?: number; output_tokens?: number };
+<<<<<<< HEAD
+          stop_reason?: string;
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         };
 
         if (!res.ok) {
@@ -326,6 +445,10 @@ export class ModelGateway {
           text,
           promptTokens: body.usage?.input_tokens ?? Math.ceil(prompt.length / 4),
           completionTokens: body.usage?.output_tokens ?? Math.ceil(text.length / 4),
+<<<<<<< HEAD
+          finishReason: body.stop_reason,
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         };
       }
 
@@ -333,8 +456,13 @@ export class ModelGateway {
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
       };
+<<<<<<< HEAD
+      if (cleanedApiKey) {
+        headers['Authorization'] = `Bearer ${cleanedApiKey}`;
+=======
       if (config.apiKey.trim()) {
         headers['Authorization'] = `Bearer ${config.apiKey.trim()}`;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       }
       if (config.provider === 'openrouter') {
         headers['HTTP-Referer'] = process.env.APP_URL || 'http://localhost:3000';
@@ -349,7 +477,15 @@ export class ModelGateway {
         ],
       };
       if (maxTokens) {
+<<<<<<< HEAD
+        if (useMaxCompletionTokens) {
+          payload.max_completion_tokens = maxTokens;
+        } else {
+          payload.max_tokens = maxTokens;
+        }
+=======
         payload.max_tokens = maxTokens;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       }
       if (expectJson && !disableResponseFormat && config.provider !== 'ollama') {
         payload.response_format = { type: 'json_object' };
@@ -368,7 +504,14 @@ export class ModelGateway {
 
       const body = (await res.json().catch(() => ({}))) as {
         error?: { message?: string } | string;
+<<<<<<< HEAD
+        choices?: Array<{
+          message?: { content?: string; refusal?: string };
+          finish_reason?: string;
+        }>;
+=======
         choices?: Array<{ message?: { content?: string } }>;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         usage?: { prompt_tokens?: number; completion_tokens?: number };
       };
 
@@ -391,14 +534,63 @@ export class ModelGateway {
             disableResponseFormat: true,
           });
         }
+<<<<<<< HEAD
+
+        // Automatic fallback for reasoning models requiring max_completion_tokens instead of max_tokens
+        if (
+          res.status === 400 &&
+          maxTokens &&
+          !useMaxCompletionTokens &&
+          /max_completion_tokens/i.test(errMsg)
+        ) {
+          clearTimeout(timer);
+          return this.invokeProviderHttp({
+            ...params,
+            useMaxCompletionTokens: true,
+          });
+        }
+
+        // Automatic fallback for OpenRouter 402/400 credit/token-cap errors ("can only afford N")
+        if ((res.status === 402 || res.status === 400) && affordabilityRetriesLeft > 0) {
+          const affordMatch = errMsg.match(/can only afford\s+(\d+)/i);
+          if (affordMatch) {
+            const affordable = parseInt(affordMatch[1], 10);
+            if (Number.isFinite(affordable) && affordable >= 64) {
+              const clampedMax = Math.max(64, affordable - 32);
+              if (!maxTokens || clampedMax < maxTokens) {
+                clearTimeout(timer);
+                return this.invokeProviderHttp({
+                  ...params,
+                  maxTokens: clampedMax,
+                  affordabilityRetriesLeft: affordabilityRetriesLeft - 1,
+                });
+              }
+            }
+          }
+        }
+
+        throw new Error(errMsg);
+      }
+
+      const firstChoice = body.choices?.[0];
+      const text = (firstChoice?.message?.content ?? '').trim();
+      if (!text && firstChoice?.message?.refusal) {
+        throw new Error(`Model refused request: ${firstChoice.message.refusal}`);
+      }
+=======
         throw new Error(errMsg);
       }
 
       const text = (body.choices?.[0]?.message?.content ?? '').trim();
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       return {
         text,
         promptTokens: body.usage?.prompt_tokens ?? Math.ceil(prompt.length / 4),
         completionTokens: body.usage?.completion_tokens ?? Math.ceil(text.length / 4),
+<<<<<<< HEAD
+        finishReason: firstChoice?.finish_reason,
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       };
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') {
@@ -440,7 +632,15 @@ export class ModelGateway {
       } catch (err) {
         lastError = err;
         const msg = err instanceof Error ? err.message : String(err);
+<<<<<<< HEAD
+        if (
+          /401|402|403|invalid api key|incorrect api key|unauthorized|not configured|insufficient|more credits|quota/i.test(
+            msg
+          )
+        ) {
+=======
         if (/401|403|invalid api key|incorrect api key|unauthorized|not configured/i.test(msg)) {
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           throw err;
         }
         if (attempt < maxRetries) {
@@ -458,6 +658,10 @@ export class ModelGateway {
     prompt: string;
     jsonContractDescription: string;
     complexity?: TaskComplexity;
+<<<<<<< HEAD
+    fallbackOnNonJson?: (rawText: string) => T;
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }): Promise<GatewayCallResult<T>> {
     if (this.ledger.alertThreshold100Triggered) {
       throw new Error(
@@ -467,6 +671,10 @@ export class ModelGateway {
 
     const startedAt = Date.now();
     const fullSystem = `${params.systemInstruction}\n\nSTRICT OUTPUT FORMAT:\nReturn ONLY a valid JSON object matching this exact schema (no prose before or after JSON):\n${params.jsonContractDescription}`;
+<<<<<<< HEAD
+    const defaultMaxTokens = params.complexity === 'deep' ? 4096 : 2048;
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
     const out = await this.withRetry(() =>
       this.invokeProviderHttp({
@@ -474,11 +682,28 @@ export class ModelGateway {
         systemInstruction: fullSystem,
         prompt: params.prompt,
         expectJson: true,
+<<<<<<< HEAD
+        maxTokens: defaultMaxTokens,
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       })
     );
 
     const latencyMs = Math.max(1, Date.now() - startedAt);
+<<<<<<< HEAD
+    let parsed: T;
+    try {
+      parsed = extractJsonObject<T>(out.text, out.finishReason);
+    } catch (parseErr) {
+      if (params.fallbackOnNonJson && out.text.trim()) {
+        parsed = params.fallbackOnNonJson(out.text.trim());
+      } else {
+        throw parseErr;
+      }
+    }
+=======
     const parsed = extractJsonObject<T>(out.text);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     const costUsd = this.recordUsage(
       params.config.provider,
       params.config.model,

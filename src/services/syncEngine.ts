@@ -1,12 +1,20 @@
+<<<<<<< HEAD
+=======
 import type { User } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { db, isFirestoreOfflineError } from '../firebase';
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import type {
   AgentTask,
   Project,
   SyncConflictRecord,
   SyncStateStatus,
 } from '../types/devmind';
+<<<<<<< HEAD
+import type { SupabaseUser } from '../services/supabaseAuth';
+import { devmindApi, syncOfflineMutations } from './api';
+import {
+=======
 import { devmindApi, syncOfflineMutations } from './api';
 import {
   sanitizeDocId,
@@ -14,11 +22,15 @@ import {
   syncTaskRecordToFirestore,
 } from './firestoreSync';
 import {
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   getPendingMutationCount,
   getSyncConflicts,
   getSyncMetaValue,
   removeSyncConflict,
+<<<<<<< HEAD
+=======
   saveSyncConflict,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   setSyncMetaValue,
 } from './offlineStore';
 
@@ -65,6 +77,8 @@ export function computeBackoffMs(retryCount: number): number {
   return Math.min(60_000, 1_000 * Math.pow(2, safeRetries));
 }
 
+<<<<<<< HEAD
+=======
 export function isFirebaseAuthExpiredError(err: unknown): boolean {
   const code =
     typeof err === 'object' && err !== null && 'code' in err
@@ -86,6 +100,7 @@ export function isFirebaseAuthExpiredError(err: unknown): boolean {
  * A conflict occurs when the remote Firestore document has a newer server timestamp
  * than our last synced baseline AND key semantic fields diverge.
  */
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 export function detectCloudConflict(params: {
   entityType: SyncConflictRecord['entityType'];
   entityId: string;
@@ -107,7 +122,10 @@ export function detectCloudConflict(params: {
   if (!diverged) return null;
 
   const baselineMs = params.localBaseCloudUpdatedAtMs ?? 0;
+<<<<<<< HEAD
+=======
   // Remote cloud record advanced after our last known sync baseline -> explicit conflict!
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   if (baselineMs > 0 && params.cloudUpdatedAtMs > baselineMs) {
     return {
       id: `conf_${params.entityType}_${params.entityId}`,
@@ -199,6 +217,10 @@ export async function refreshSyncEngineState(): Promise<SyncEngineSnapshot> {
   return getSyncEngineSnapshot();
 }
 
+<<<<<<< HEAD
+export async function runHybridSync(options: {
+  supabaseUser: SupabaseUser | null;
+=======
 async function syncProjectsWithConflictCheck(uid: string, projects: Project[]): Promise<void> {
   const safeUid = sanitizeDocId(uid);
   for (const project of projects) {
@@ -315,6 +337,7 @@ async function syncTasksWithConflictCheck(
 
 export async function runHybridSync(options: {
   firebaseUser: User | null;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   projects: Project[];
   tasks: AgentTask[];
   force?: boolean;
@@ -339,6 +362,10 @@ export async function runHybridSync(options: {
     emit();
 
     try {
+<<<<<<< HEAD
+      await syncOfflineMutations({ force: options.force });
+
+=======
       // 1. Replay queued local IndexedDB mutations idempotently to backend
       await syncOfflineMutations({ force: options.force });
 
@@ -352,6 +379,7 @@ export async function runHybridSync(options: {
         );
       }
 
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const now = new Date().toISOString();
       await setSyncMetaValue('lastSyncedAt', now);
       const [pendingCount, conflicts] = await Promise.all([
@@ -378,6 +406,9 @@ export async function runHybridSync(options: {
       emit();
       return getSyncEngineSnapshot();
     } catch (err) {
+<<<<<<< HEAD
+      const msg = err instanceof Error ? err.message : 'Synchronization failed';
+=======
       if (isFirestoreOfflineError(err)) {
         state = { ...state, isSyncing: false, status: 'Offline' };
         emit();
@@ -391,6 +422,7 @@ export async function runHybridSync(options: {
         ? err.message
         : 'Synchronization failed';
 
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const [pendingCount, conflicts] = await Promise.all([
         getPendingMutationCount(),
         getSyncConflicts(),
@@ -402,7 +434,11 @@ export async function runHybridSync(options: {
         pendingCount,
         conflicts,
         lastError: msg,
+<<<<<<< HEAD
+        authExpired: false,
+=======
         authExpired,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         status: 'Error',
       };
       emit();
@@ -418,6 +454,17 @@ export async function runHybridSync(options: {
 export async function resolveSyncConflict(
   conflict: SyncConflictRecord,
   resolution: 'keep-local' | 'keep-cloud',
+<<<<<<< HEAD
+  _supabaseUser: SupabaseUser | null
+): Promise<SyncEngineSnapshot> {
+  if (resolution === 'keep-cloud' && conflict.entityType === 'task') {
+    const cloudPriority = conflict.cloudSnapshot.priority;
+    if (cloudPriority === 'high' || cloudPriority === 'medium' || cloudPriority === 'low') {
+      try {
+        await devmindApi.updateTaskPriority(conflict.entityId, cloudPriority);
+      } catch {
+        // Non-fatal if task no longer exists in local backend
+=======
   firebaseUser: User | null
 ): Promise<SyncEngineSnapshot> {
   if (firebaseUser) {
@@ -482,6 +529,7 @@ export async function resolveSyncConflict(
           `cloudTs:project:${safeUid}:${safeEntityId}`,
           new Date(conflict.cloudUpdatedAt).getTime()
         );
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       }
     }
   }

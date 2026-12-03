@@ -1,6 +1,10 @@
 export type LlmProviderId =
   | 'openai'
   | 'openrouter'
+<<<<<<< HEAD
+  | 'gemini'
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   | 'anthropic'
   | 'groq'
   | 'deepseek'
@@ -39,15 +43,24 @@ export interface LocalProfile {
   displayName: string;
   email: string;
   hasPasscode: boolean;
+<<<<<<< HEAD
+  linkedCloudUid?: string;
+  linkedCloudEmail?: string;
+=======
   linkedFirebaseUid?: string;
   linkedFirebaseEmail?: string;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   createdAt: string;
   lastActiveAt: string;
 }
 
 export type SyncStateStatus = 'Synced' | 'Offline' | 'Pending' | 'Syncing' | 'Conflict' | 'Error';
 
+<<<<<<< HEAD
+export type CloudConnectionStatus = 'connected' | 'local-only' | 'offline' | 'reauth-required';
+=======
 export type FirebaseConnectionStatus = 'connected' | 'local-only' | 'offline' | 'reauth-required';
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
 export interface SyncConflictRecord {
   id: string;
@@ -117,7 +130,11 @@ export interface PublicUserSession {
   email: string;
   authMode?: 'local' | 'hybrid';
   localProfileId?: string;
+<<<<<<< HEAD
+  linkedCloudUid?: string;
+=======
   linkedFirebaseUid?: string;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   aiRoutingMode?: AiRoutingMode;
   localAi?: LocalAiConfig;
   llm: {
@@ -579,3 +596,58 @@ export interface ExtensionHostSnapshot {
   diagnostics: ExtensionDiagnostic[];
   runtimeLogs: ExtensionRuntimeLog[];
 }
+<<<<<<< HEAD
+
+export interface LaptopModelRecommendation {
+  id: string;
+  label: string;
+  ramRequiredGb: number;
+  sizeLabel: string;
+  bestFor: string;
+  pullCommand: string;
+  recommendedForHost: boolean;
+  installed: boolean;
+}
+
+export interface LaptopHardwareProfile {
+  platform: string;
+  arch: string;
+  cpuCores: number;
+  totalMemoryGb: number;
+  freeMemoryGb: number;
+  tierLabel: string;
+  ollamaAvailable: boolean;
+  ollamaHost: string;
+  activeLocalModel: string;
+  installedModels: string[];
+  recommendations: LaptopModelRecommendation[];
+}
+
+export interface BugAuditItem {
+  id: string;
+  severity: Severity;
+  category: string;
+  title: string;
+  filePath: string;
+  line: number;
+  whyItHappens: string;
+  howToFixSteps: string[];
+  beforeSnippet?: string;
+  fixedCodeSnippet?: string;
+  fixPrompt: string;
+}
+
+export interface ProjectBugAuditReport {
+  id: string;
+  projectId: string;
+  summary: string;
+  totalBugs: number;
+  countsBySeverity: Record<Severity, number>;
+  bugs: BugAuditItem[];
+  modelUsed: string;
+  provenance: AiProvenance;
+  tokensUsed: number;
+  createdAt: string;
+}
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca

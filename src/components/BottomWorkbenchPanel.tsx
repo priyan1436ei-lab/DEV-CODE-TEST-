@@ -1,10 +1,23 @@
+<<<<<<< HEAD
+import React, { useMemo, useState } from 'react';
+=======
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import {
   AlertCircle,
   AlertTriangle,
   Blocks,
   ChevronDown,
   ChevronUp,
+<<<<<<< HEAD
+  Info,
+  Loader2,
+  Maximize2,
+  Minimize2,
+  ScrollText,
+  ShieldAlert,
+  Terminal as TerminalIcon,
+=======
   CornerDownLeft,
   Info,
   Loader2,
@@ -14,6 +27,7 @@ import {
   ShieldAlert,
   Terminal as TerminalIcon,
   Trash2,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 } from 'lucide-react';
 import type {
   AuditLogEntry,
@@ -21,6 +35,12 @@ import type {
   ExtensionRuntimeLog,
   SecurityFinding,
 } from '../types/devmind';
+<<<<<<< HEAD
+import { VsCodeTerminalPane } from './VsCodeTerminalPane';
+
+export type WorkbenchTab = 'problems' | 'extensions' | 'audit' | 'terminal';
+
+=======
 import { devmindApi } from '../services/api';
 
 export type WorkbenchTab = 'problems' | 'extensions' | 'audit' | 'terminal';
@@ -35,6 +55,7 @@ interface TerminalHistoryItem {
   timestamp: string;
 }
 
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 interface BottomWorkbenchPanelProps {
   diagnostics: ExtensionDiagnostic[];
   securityFindings: SecurityFinding[];
@@ -63,6 +84,10 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
   projectName = 'workspace',
 }) => {
   const [severityFilter, setSeverityFilter] = useState<'all' | 'error' | 'warning' | 'info'>('all');
+<<<<<<< HEAD
+  const [terminalBusy, setTerminalBusy] = useState(false);
+  const [panelMaximized, setPanelMaximized] = useState(false);
+=======
 
   // Terminal state
   const [terminalInput, setTerminalInput] = useState('');
@@ -176,6 +201,7 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
       terminalInputRef.current?.focus();
     }
   }, [activeTab, collapsed]);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
   const openSecurity = useMemo(
     () => securityFindings.filter((f) => f.status === 'open'),
@@ -237,8 +263,13 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
   return (
     <div className="border-t border-[var(--border-hairline)] bg-[var(--surface-elevated)] flex flex-col shrink-0">
       {/* Apple Xcode-style Segmented Console Header */}
+<<<<<<< HEAD
+      <div className="min-h-10 py-1 px-2.5 flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] apple-vibrancy select-none">
+        <div className="apple-segmented min-w-0 overflow-x-auto max-w-full shrink">
+=======
       <div className="h-10 px-3 flex items-center justify-between border-b border-[var(--border-hairline)] apple-vibrancy select-none">
         <div className="apple-segmented">
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           <button
             type="button"
             data-active={activeTab === 'problems' && !collapsed}
@@ -246,10 +277,17 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
               onTabChange('problems');
               if (collapsed) onToggleCollapse();
             }}
+<<<<<<< HEAD
+            className="apple-segmented-item h-6 px-2 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+          >
+            <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+            <span>Problems</span>
+=======
             className="apple-segmented-item h-6 px-2.5 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1.5"
           >
             <ShieldAlert className="w-3.5 h-3.5" />
             Problems
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             <span className="font-mono tabular-nums text-[10px] text-[var(--ink-muted)]">
               {totalProblems}
             </span>
@@ -262,10 +300,17 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
               onTabChange('extensions');
               if (collapsed) onToggleCollapse();
             }}
+<<<<<<< HEAD
+            className="apple-segmented-item h-6 px-2 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+          >
+            <Blocks className="w-3.5 h-3.5 shrink-0" />
+            <span>Extensions</span>
+=======
             className="apple-segmented-item h-6 px-2.5 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1.5"
           >
             <Blocks className="w-3.5 h-3.5" />
             Extension Host
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             <span className="font-mono tabular-nums text-[10px] text-[var(--ink-muted)]">
               {runtimeLogs.length}
             </span>
@@ -278,11 +323,19 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
               onTabChange('terminal');
               if (collapsed) onToggleCollapse();
             }}
+<<<<<<< HEAD
+            className="apple-segmented-item h-6 px-2 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+          >
+            <TerminalIcon className="w-3.5 h-3.5 text-[var(--status-success)] shrink-0" />
+            <span>Terminal</span>
+            {terminalBusy && <Loader2 className="w-3 h-3 animate-spin text-[var(--accent-primary)]" />}
+=======
             className="apple-segmented-item h-6 px-2.5 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1.5"
           >
             <TerminalIcon className="w-3.5 h-3.5 text-[var(--status-success)]" />
             Terminal
             {terminalRunning && <Loader2 className="w-3 h-3 animate-spin text-[var(--accent-primary)]" />}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           </button>
 
           <button
@@ -292,16 +345,33 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
               onTabChange('audit');
               if (collapsed) onToggleCollapse();
             }}
+<<<<<<< HEAD
+            className="apple-segmented-item h-6 px-2 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+          >
+            <ScrollText className="w-3.5 h-3.5 shrink-0" />
+            <span>Audit Log</span>
+=======
             className="apple-segmented-item h-6 px-2.5 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1.5"
           >
             <ScrollText className="w-3.5 h-3.5" />
             Audit Log
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             <span className="font-mono tabular-nums text-[10px] text-[var(--ink-muted)]">
               {auditLogs.length}
             </span>
           </button>
         </div>
 
+<<<<<<< HEAD
+        <div className="flex items-center gap-1.5 shrink-0">
+          {!collapsed && activeTab === 'problems' && (
+            <div className="flex items-center gap-1.5 text-[11px] shrink-0">
+              <span className="hidden xl:inline font-mono tabular-nums text-[var(--status-danger)] whitespace-nowrap">
+                {errorCount} errors
+              </span>
+              <span className="hidden xl:inline text-[var(--ink-muted)]">·</span>
+              <span className="hidden xl:inline font-mono tabular-nums text-[var(--status-warning)] whitespace-nowrap">
+=======
         <div className="flex items-center gap-3">
           {!collapsed && activeTab === 'problems' && (
             <div className="flex items-center gap-2 text-[11px]">
@@ -310,16 +380,26 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
               </span>
               <span className="text-[var(--ink-muted)]">·</span>
               <span className="font-mono tabular-nums text-[var(--status-warning)]">
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                 {warningCount} warnings
               </span>
               <select
                 value={severityFilter}
                 onChange={(e) => setSeverityFilter(e.target.value as 'all' | 'error' | 'warning' | 'info')}
+<<<<<<< HEAD
+                aria-label="Filter problems by severity"
+                className="h-6 px-1.5 text-[11px] rounded-md bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:outline-none shrink-0"
+              >
+                <option value="all">All ({totalProblems})</option>
+                <option value="error">Errors ({errorCount})</option>
+                <option value="warning">Warnings ({warningCount})</option>
+=======
                 className="h-6 px-2 text-[11px] rounded-md bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:outline-none"
               >
                 <option value="all">All</option>
                 <option value="error">Errors</option>
                 <option value="warning">Warnings</option>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                 <option value="info">Info</option>
               </select>
             </div>
@@ -327,9 +407,27 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
 
           <button
             type="button"
+<<<<<<< HEAD
+            onClick={() => {
+              if (collapsed) onToggleCollapse();
+              setPanelMaximized((v) => !v);
+            }}
+            title={panelMaximized ? 'Restore panel size' : 'Maximize panel size'}
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] transition-colors shrink-0"
+          >
+            {panelMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            title={collapsed ? 'Expand console' : 'Collapse console'}
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] transition-colors shrink-0"
+=======
             onClick={onToggleCollapse}
             title={collapsed ? 'Expand console' : 'Collapse console'}
             className="w-7 h-7 flex items-center justify-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           >
             {collapsed ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
@@ -338,7 +436,11 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
 
       {/* Body */}
       {!collapsed && (
+<<<<<<< HEAD
+        <div className={`${panelMaximized ? 'h-[340px]' : 'h-[210px]'} overflow-y-auto overflow-x-hidden bg-[var(--surface-canvas)] transition-all`}>
+=======
         <div className="h-[192px] overflow-y-auto bg-[var(--surface-canvas)]">
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           {activeTab === 'problems' && (
             combinedProblems.length === 0 ? (
               <div className="h-full flex items-center justify-center text-xs text-[var(--ink-muted)]">
@@ -351,6 +453,30 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
                     key={problem.id}
                     type="button"
                     onClick={() => onOpenFileLine(problem.filePath, problem.line)}
+<<<<<<< HEAD
+                    className="w-full px-3.5 py-2 text-left hover:bg-[var(--surface-hover)] flex flex-col gap-0.5 text-xs transition-colors overflow-hidden"
+                  >
+                    <div className="flex items-center justify-between gap-3 w-full min-w-0">
+                      <div className="flex items-center gap-2 flex-1 min-w-0 overflow-hidden">
+                        {problem.severity === 'error' ? (
+                          <AlertCircle className="w-3.5 h-3.5 text-[var(--status-danger)] shrink-0" />
+                        ) : problem.severity === 'warning' ? (
+                          <AlertTriangle className="w-3.5 h-3.5 text-[var(--status-warning)] shrink-0" />
+                        ) : (
+                          <Info className="w-3.5 h-3.5 text-[var(--status-info)] shrink-0" />
+                        )}
+                        <span className="text-[var(--ink-primary)] font-medium truncate">
+                          {problem.message}
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-mono tabular-nums text-[var(--ink-secondary)] shrink-0 max-w-[45%] truncate text-right">
+                        {problem.filePath}:{problem.line}
+                      </span>
+                    </div>
+                    <div className="pl-5.5 text-[10.5px] font-mono text-[var(--ink-muted)] truncate w-full text-left">
+                      {problem.source} · {problem.code}
+                    </div>
+=======
                     className="w-full px-4 py-2 text-left hover:bg-[var(--surface-hover)] flex items-center justify-between gap-4 text-xs transition-colors"
                   >
                     <div className="flex items-center gap-2 min-w-0">
@@ -369,6 +495,7 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
                     <span className="text-[11px] font-mono tabular-nums text-[var(--ink-secondary)] shrink-0">
                       {problem.filePath}:{problem.line}
                     </span>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                   </button>
                 ))}
               </div>
@@ -438,6 +565,14 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
             )
           )}
           {activeTab === 'terminal' && (
+<<<<<<< HEAD
+            <VsCodeTerminalPane
+              activeProjectId={activeProjectId}
+              projectName={projectName}
+              visible={activeTab === 'terminal' && !collapsed}
+              onStatusChange={setTerminalBusy}
+            />
+=======
             <div className="h-full flex flex-col bg-[var(--surface-canvas)] font-mono text-xs select-text">
               {/* Terminal Quick Presets Toolbar */}
               <div className="px-3 py-1.5 border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)] flex items-center justify-between gap-2 overflow-x-auto text-[11px]">
@@ -540,6 +675,7 @@ export const BottomWorkbenchPanel: React.FC<BottomWorkbenchPanelProps> = ({
                 </button>
               </form>
             </div>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           )}
         </div>
       )}

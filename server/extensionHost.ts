@@ -97,7 +97,11 @@ export const MARKETPLACE_CATALOG: ExtensionManifest[] = [
       commands: [
         {
           id: 'devmind.ast.inspectSummary',
+<<<<<<< HEAD
+          title: 'Print Workspace Symbol Summary',
+=======
           title: 'AST Runtime: Print Workspace Symbol Summary',
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           category: 'AST Runtime',
           description: 'Computes symbol distribution and module fan-in across the active workspace.',
         },

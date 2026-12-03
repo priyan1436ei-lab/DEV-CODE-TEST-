@@ -1,4 +1,8 @@
 import crypto from 'node:crypto';
+<<<<<<< HEAD
+import path from 'node:path';
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import type { RepoFile, SecurityFinding, Severity } from '../src/types/devmind.ts';
 
 interface SecretPattern {
@@ -217,3 +221,184 @@ export function scanRepositorySecurity(projectId: string, files: RepoFile[]): Se
   };
   return findings.sort((a, b) => order[a.severity] - order[b.severity]);
 }
+<<<<<<< HEAD
+
+const RESERVED_WIN_NAMES = new Set([
+  'con', 'prn', 'aux', 'nul',
+  'com1', 'com2', 'com3', 'com4', 'com5', 'com6', 'com7', 'com8', 'com9',
+  'lpt1', 'lpt2', 'lpt3', 'lpt4', 'lpt5', 'lpt6', 'lpt7', 'lpt8', 'lpt9',
+]);
+
+/**
+ * Validates and normalizes a workspace-relative file path against traversal,
+ * reserved OS device names, and sensitive secret/hook files.
+ */
+export function assertSafeWorkspacePath(rawPath: string): string {
+  const normalized = String(rawPath ?? '').replace(/\\/g, '/').trim();
+  if (!normalized || normalized.length > 260) {
+    throw new Error('File path must be between 1 and 260 characters.');
+  }
+  if (normalized.includes('\0') || normalized.startsWith('/') || /^[a-zA-Z]:/.test(normalized)) {
+    throw new Error('Invalid file path: absolute paths, drive prefixes, and null bytes are not permitted.');
+  }
+  const segments = normalized.split('/');
+  if (segments.some((seg) => seg === '' || seg === '.' || seg === '..')) {
+    throw new Error('Invalid file path: relative traversal segments are not permitted.');
+  }
+  for (const seg of segments) {
+    const base = seg.split('.')[0].toLowerCase();
+    if (RESERVED_WIN_NAMES.has(base)) {
+      throw new Error(`Invalid file path: reserved device name "${seg}" is not permitted.`);
+    }
+  }
+  const lower = normalized.toLowerCase();
+  const fileName = segments[segments.length - 1].toLowerCase();
+  const isEnvExample = /^\.env\.(example|sample|template)$/i.test(fileName);
+  if (
+    (!isEnvExample && (fileName === '.env' || fileName.startsWith('.env.'))) ||
+    lower === '.git/config' ||
+    lower.startsWith('.git/hooks/') ||
+    lower.startsWith('.ssh/') ||
+    fileName === 'id_rsa' ||
+    fileName === 'id_ed25519' ||
+    fileName === '.npmrc' ||
+    fileName === '.netrc'
+  ) {
+    throw new Error(`Security policy blocks writing sensitive file path "${normalized}".`);
+  }
+  return normalized;
+}
+
+function isBlockedPrivateOrMetadataHost(hostname: string, allowLoopback: boolean): boolean {
+  const clean = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (!clean) return true;
+
+  // Reject hex/octal/integer obfuscated IPv4 literals (e.g. 2130706433, 0x7f000001, 0177.0.0.1)
+  if (/^\d+$/.test(clean) || /^0x[0-9a-f]+$/i.test(clean)) return true;
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(clean)) {
+    const octets = clean.split('.');
+    if (octets.some((o) => o.length > 1 && o.startsWith('0'))) return true;
+    const nums = octets.map((o) => Number(o));
+    if (nums.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return true;
+    const [a, b] = nums;
+    if (a === 0 || a === 10 || a === 169 && b === 254) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+    if (a === 172 && b >= 16 && b <= 31) return true;  // RFC1918
+    if (a === 192 && b === 168) return true;           // RFC1918
+    if (a === 127) return !allowLoopback;
+    return false;
+  }
+
+  if (clean === 'localhost' || clean === '::1') {
+    return !allowLoopback;
+  }
+  if (
+    clean === '::' ||
+    clean === '0:0:0:0:0:0:0:0' ||
+    clean.startsWith('fe80:') ||
+    clean.startsWith('fc') ||
+    clean.startsWith('fd') ||
+    clean.startsWith('::ffff:')
+  ) {
+    return true;
+  }
+  if (
+    clean === 'metadata.google.internal' ||
+    clean === 'metadata.goog' ||
+    clean.endsWith('.internal') ||
+    clean.endsWith('.local')
+  ) {
+    return clean !== 'localhost.local' && !(allowLoopback && clean === 'localhost');
+  }
+  return false;
+}
+
+/**
+ * Validates outbound HTTP(S) service URLs against SSRF, credential embedding, and obfuscated IPs.
+ */
+export function validateOutboundServiceUrl(
+  rawUrl: string,
+  opts: { allowLoopback?: boolean; requireHttps?: boolean; label?: string } = {}
+): URL {
+  const cleaned = String(rawUrl ?? '').trim().replace(/\/+$/, '');
+  const label = opts.label || 'Service URL';
+  let parsed: URL;
+  try {
+    parsed = new URL(cleaned);
+  } catch {
+    throw new Error(`Invalid ${label}. Provide a well-formed URL.`);
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error(`${label} must not embed username or password credentials.`);
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new Error(`${label} must use https:// or http://.`);
+  }
+  if (opts.requireHttps && parsed.protocol !== 'https:') {
+    throw new Error(`${label} must use https:// for encrypted transport.`);
+  }
+  if (isBlockedPrivateOrMetadataHost(parsed.hostname, Boolean(opts.allowLoopback))) {
+    throw new Error(`Blocked unsafe or internal target host "${parsed.hostname}" in ${label}.`);
+  }
+  return parsed;
+}
+
+/** Strips API keys, tokens, and secret environment variables before spawning workspace shell commands. */
+export function sanitizeTerminalEnv(env: NodeJS.ProcessEnv): Record<string, string> {
+  const safe: Record<string, string> = {};
+  const secretKeyPattern =
+    /(key|secret|token|password|passwd|auth|credential|supabase|github|openai|openrouter|anthropic|gemini|groq|deepseek|aws_|azure_|gcp_|private)/i;
+  for (const [k, v] of Object.entries(env)) {
+    if (typeof v !== 'string') continue;
+    if (secretKeyPattern.test(k)) continue;
+    safe[k] = v;
+  }
+  return safe;
+}
+
+/** Rejects manifestly destructive OS/system-wipe or obfuscated cradle shell commands. */
+export function isDangerousTerminalCommand(command: string): string | null {
+  const cmd = command.trim();
+  if (!cmd) return 'Command string is empty.';
+  if (cmd.length > 1000) return 'Command exceeds maximum allowed length (1000 characters).';
+  const blockedPatterns: Array<{ re: RegExp; reason: string }> = [
+    { re: /\brm\s+-[a-z]*r[a-z]*f[a-z]*\s+(?:\/|~|\$HOME|%USERPROFILE%|C:\\|\/etc|\/usr|\/var)(?:\s|$|\/)/i, reason: 'Blocked destructive recursive delete targeting system/root directory.' },
+    { re: /\b(mkfs|fdisk|parted|diskpart|cipher\s+\/w|bcdedit|bootrec)\b/i, reason: 'Blocked destructive disk/boot utility.' },
+    { re: /\b(shutdown|reboot|halt|poweroff)\b/i, reason: 'Blocked system power-state command.' },
+    { re: /\breg\s+(delete|add)\s+HK(LM|CR|U)/i, reason: 'Blocked system registry modification.' },
+    { re: /(curl|wget|iwr|invoke-webrequest)[^\n|;]*\|\s*(sh|bash|zsh|pwsh|powershell|cmd)/i, reason: 'Blocked remote script pipe-to-shell execution.' },
+    { re: /\b(powershell|pwsh)(\.exe)?\b[^\n]*\s-(e|enc|encodedcommand)\b/i, reason: 'Blocked encoded PowerShell payload execution.' },
+    { re: /:\(\)\s*\{\s*:\|:&\s*\};:/, reason: 'Blocked fork-bomb pattern.' },
+  ];
+  for (const item of blockedPatterns) {
+    if (item.re.test(cmd)) return item.reason;
+  }
+  return null;
+}
+
+/** Recursively strips prototype-pollution keys (__proto__, constructor, prototype) from parsed JSON values. */
+export function sanitizeJsonPrototype<T>(value: T): T {
+  if (!value || typeof value !== 'object') return value;
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeJsonPrototype(item)) as unknown as T;
+  }
+  const clean: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+    clean[k] = sanitizeJsonPrototype(v);
+  }
+  return clean as T;
+}
+
+/** Ensures a terminal working directory stays within the workspace, its parent, or linked project roots. */
+export function isAllowedTerminalDirectory(candidateDir: string, extraRoots: string[] = []): boolean {
+  const resolved = path.resolve(candidateDir);
+  const workspaceParent = path.dirname(process.cwd());
+  const roots = [process.cwd(), workspaceParent, ...extraRoots].map((r) => path.resolve(r));
+  return roots.some((root) => {
+    const rel = path.relative(root, resolved);
+    return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+  });
+}
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca

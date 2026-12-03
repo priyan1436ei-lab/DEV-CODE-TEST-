@@ -10,6 +10,10 @@ import type {
   GitHubCommitInfo,
   GitHubRemoteConfig,
   GitHubSyncResult,
+<<<<<<< HEAD
+  LaptopHardwareProfile,
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   LlmProviderId,
   LocalAiConfig,
   LocalProfile,
@@ -17,6 +21,10 @@ import type {
   PermissionLevel,
   PermissionPolicyRule,
   Project,
+<<<<<<< HEAD
+  ProjectBugAuditReport,
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   PublicUserSession,
   SearchHit,
   SecurityFinding,
@@ -46,6 +54,36 @@ import {
   updatePendingMutation,
 } from './offlineStore';
 
+<<<<<<< HEAD
+export const DEFAULT_PROVIDER_ENDPOINTS: Record<
+  LlmProviderId,
+  { baseUrl: string; model: string }
+> = {
+  openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+  openrouter: { baseUrl: 'https://openrouter.ai/api/v1', model: 'openai/gpt-4o-mini' },
+  gemini: {
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    model: 'gemini-2.5-flash',
+  },
+  anthropic: { baseUrl: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-20250514' },
+  groq: { baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile' },
+  deepseek: { baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+  ollama: { baseUrl: 'http://localhost:11434/v1', model: 'qwen2.5-coder:7b' },
+  custom: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+};
+
+export function detectProviderFromApiKey(rawKey: string): LlmProviderId | null {
+  const key = rawKey.trim();
+  if (!key) return null;
+  if (key.startsWith('sk-or-')) return 'openrouter';
+  if (key.startsWith('sk-ant-')) return 'anthropic';
+  if (key.startsWith('gsk_')) return 'groq';
+  if (key.startsWith('AIza')) return 'gemini';
+  return null;
+}
+
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 export interface ProviderPreset {
   id: LlmProviderId;
   name: string;
@@ -64,6 +102,11 @@ export function getStoredSessionToken(): string | null {
   if (memorySessionToken) return memorySessionToken;
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
+<<<<<<< HEAD
+      const devmindToken = window.localStorage.getItem('devmind_session_token');
+      if (devmindToken) return devmindToken;
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       for (let i = 0; i < window.localStorage.length; i++) {
         const key = window.localStorage.key(i);
         if (key && (key.startsWith('sb-') || key.includes('supabase.auth.token'))) {
@@ -79,8 +122,11 @@ export function getStoredSessionToken(): string | null {
           }
         }
       }
+<<<<<<< HEAD
+=======
       const generic = window.localStorage.getItem('devmind_session_token');
       if (generic) return generic;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
   } catch {
     // Ignore storage error
@@ -144,6 +190,20 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
   const payload = await res.json();
   if (!res.ok) {
+<<<<<<< HEAD
+    if (
+      res.status === 401 &&
+      !url.includes('/api/v1/auth/') &&
+      !url.includes('/api/v1/local-profiles') &&
+      getStoredSessionToken()
+    ) {
+      setStoredSessionToken(null);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('devmind:session-expired'));
+      }
+    }
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     throw new Error(payload?.error || `Request failed (${res.status})`);
   }
   return payload as T;
@@ -317,6 +377,10 @@ export const devmindApi = {
     baseUrl: string;
     model: string;
     apiKey: string;
+<<<<<<< HEAD
+    clearKey?: boolean;
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }) =>
     request<{ session: PublicUserSession }>('/api/v1/auth/llm-config', {
       method: 'PUT',
@@ -325,7 +389,29 @@ export const devmindApi = {
 
   logout: () => request<{ ok: boolean }>('/api/v1/auth/logout', { method: 'POST' }),
 
+<<<<<<< HEAD
+  configureSupabase: (supabaseUrl: string, supabaseAnonKey: string) =>
+    request<{ ok: boolean; supabase: string }>('/api/v1/auth/supabase/config', {
+      method: 'POST',
+      body: JSON.stringify({ supabaseUrl, supabaseAnonKey }),
+    }),
+
+  verifySupabaseSession: (
+    accessToken: string,
+    supabaseConfig?: { supabaseUrl: string; supabaseAnonKey: string }
+  ) =>
+    request<{ token: string; session: PublicUserSession; supabaseUser: { id: string; email: string | null; displayName: string | null } }>(
+      '/api/v1/auth/supabase/verify',
+      {
+        method: 'POST',
+        body: JSON.stringify({ accessToken, ...supabaseConfig }),
+      }
+    ),
+
+  // Offline-First Local Profiles (works with zero internet)
+=======
   // Offline-First Local Profiles (works with zero internet/Firebase)
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   listLocalProfiles: async () => {
     try {
       const res = await request<{ profiles: LocalProfile[] }>('/api/v1/local-profiles');
@@ -343,8 +429,13 @@ export const devmindApi = {
     displayName: string;
     email?: string;
     passcode?: string;
+<<<<<<< HEAD
+    linkedCloudUid?: string;
+    linkedCloudEmail?: string;
+=======
     linkedFirebaseUid?: string;
     linkedFirebaseEmail?: string;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }) => {
     const res = await request<{
       profile: LocalProfile;
@@ -371,16 +462,27 @@ export const devmindApi = {
     return res;
   },
 
+<<<<<<< HEAD
+  linkProfileToCloud: (
+    profileId: string,
+    cloudUid: string | null,
+    cloudEmail?: string | null
+=======
   linkProfileToFirebase: (
     profileId: string,
     firebaseUid: string | null,
     firebaseEmail?: string | null
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   ) =>
     request<{ profile: LocalProfile; session: PublicUserSession }>(
       `/api/v1/local-profiles/${encodeURIComponent(profileId)}/link-cloud`,
       {
         method: 'PATCH',
+<<<<<<< HEAD
+        body: JSON.stringify({ cloudUid, cloudEmail }),
+=======
         body: JSON.stringify({ firebaseUid, firebaseEmail }),
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       }
     ),
 
@@ -701,7 +803,15 @@ export const devmindApi = {
         } else if (evt.type === 'done' && evt.reply && Array.isArray(evt.messages)) {
           finalResult = { reply: evt.reply, messages: evt.messages };
         } else if (evt.type === 'error') {
+<<<<<<< HEAD
+          const streamErr = new Error(evt.error || 'Streaming AI response failed') as Error & {
+            noFallback?: boolean;
+          };
+          streamErr.noFallback = true;
+          throw streamErr;
+=======
           throw new Error(evt.error || 'Streaming AI response failed');
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         }
       }
     }
@@ -728,6 +838,27 @@ export const devmindApi = {
       body: JSON.stringify({ errorLog }),
     }),
 
+<<<<<<< HEAD
+  getLaptopProfile: () =>
+    request<{ profile: LaptopHardwareProfile }>('/api/v1/ai/laptop-profile'),
+
+  activateLaptopModel: (model: string, host?: string) =>
+    request<{ session: PublicUserSession; profile: LaptopHardwareProfile }>(
+      '/api/v1/ai/laptop-activate',
+      {
+        method: 'POST',
+        body: JSON.stringify({ model, host }),
+      }
+    ),
+
+  runProjectBugAudit: (projectId: string) =>
+    request<{ report: ProjectBugAuditReport }>(`/api/v1/projects/${projectId}/bug-audit`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }),
+
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   listTasks: async (projectId?: string) => {
     try {
       const res = await request<{ tasks: AgentTask[] }>(
@@ -926,7 +1057,72 @@ export const devmindApi = {
     return res;
   },
 
+<<<<<<< HEAD
+  // Integrated Terminal Runner & Persistent System Shell Sessions
+  listTerminalProfiles: () =>
+    request<{
+      profiles: Array<{ id: string; label: string; executable: string; isDefault: boolean }>;
+    }>('/api/v1/terminal/profiles'),
+
+  listTerminalSessions: () =>
+    request<{
+      sessions: Array<{
+        id: string;
+        title: string;
+        profileId: string;
+        shellLabel: string;
+        cwd: string;
+        projectId?: string;
+        pid: number | null;
+        status: 'running' | 'exited';
+        exitCode: number | null;
+        createdAt: string;
+      }>;
+    }>('/api/v1/terminal/sessions'),
+
+  createTerminalSession: (params: { profileId?: string; projectId?: string; cwd?: string; title?: string }) =>
+    request<{
+      session: {
+        id: string;
+        title: string;
+        profileId: string;
+        shellLabel: string;
+        cwd: string;
+        projectId?: string;
+        pid: number | null;
+        status: 'running' | 'exited';
+        exitCode: number | null;
+        createdAt: string;
+      };
+    }>('/api/v1/terminal/sessions', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    }),
+
+  writeTerminalInput: (sessionId: string, input: string, isCommandLine = true) =>
+    request<{ ok: boolean }>(`/api/v1/terminal/sessions/${sessionId}/input`, {
+      method: 'POST',
+      body: JSON.stringify({ input, isCommandLine }),
+    }),
+
+  interruptTerminalSession: (sessionId: string) =>
+    request<{ ok: boolean }>(`/api/v1/terminal/sessions/${sessionId}/interrupt`, {
+      method: 'POST',
+    }),
+
+  killTerminalSession: (sessionId: string) =>
+    request<{ ok: boolean }>(`/api/v1/terminal/sessions/${sessionId}`, {
+      method: 'DELETE',
+    }),
+
+  getTerminalStreamUrl: (sessionId: string) => {
+    const token = getStoredSessionToken() || '';
+    return `/api/v1/terminal/sessions/${sessionId}/stream?token=${encodeURIComponent(token)}`;
+  },
+
+=======
   // Integrated Terminal Runner
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   executeTerminal: async (params: {
     command: string;
     projectId?: string;

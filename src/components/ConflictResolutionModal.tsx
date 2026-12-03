@@ -51,7 +51,11 @@ export const ConflictResolutionModal: React.FC<ConflictResolutionModalProps> = (
                 Sync Conflicts Detected ({conflicts.length})
               </h2>
               <p className="text-[11px] text-[var(--ink-secondary)]">
+<<<<<<< HEAD
+                Newer cloud changes were found. Choose which version to keep — cloud data is never silently overwritten.
+=======
                 Newer cloud changes were found in Firestore. Choose which version to keep — cloud data is never silently overwritten.
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               </p>
             </div>
           </div>
@@ -111,7 +115,11 @@ export const ConflictResolutionModal: React.FC<ConflictResolutionModalProps> = (
                     <div className="flex items-center justify-between text-[11px] font-medium text-[var(--ink-primary)]">
                       <span className="inline-flex items-center gap-1.5">
                         <Cloud className="w-3.5 h-3.5 text-[var(--status-info)]" />
+<<<<<<< HEAD
+                        Supabase Cloud
+=======
                         Firebase Cloud
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                       </span>
                       <span className="font-mono text-[10px] text-[var(--ink-muted)]">
                         {new Date(conflict.cloudUpdatedAt).toLocaleTimeString()}

@@ -20,16 +20,27 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+<<<<<<< HEAD
+=======
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     "@supabase/supabase-js": "^2.119.2",
     "@tailwindcss/vite": "^4.3.3",
     "@types/diff": "^7.0.2",
     "@vitejs/plugin-react": "^6.1.1",
+<<<<<<< HEAD
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     "diff": "^9.0.0",
     "dotenv": "^17.2.3",
     "eslint": "^10.15.0",
     "express": "^4.21.2",
+<<<<<<< HEAD
+=======
     "firebase": "^13.4.0",
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "react": "^19.0.1",

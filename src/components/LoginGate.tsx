@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
+<<<<<<< HEAD
+=======
 import type { User } from 'firebase/auth';
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import {
   AlertCircle,
   ArrowRight,
@@ -14,13 +17,32 @@ import {
   KeyRound,
   Loader2,
   Lock,
+<<<<<<< HEAD
+=======
   LogOut,
   Mail,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   Monitor,
   Plus,
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
+<<<<<<< HEAD
+import {
+  getSupabaseConfig,
+  getSupabaseSession,
+  getSupabaseUser,
+  isSupabaseConfigured,
+  onSupabaseAuthStateChange,
+  type SupabaseUser,
+} from '../services/supabaseAuth';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import {
+  detectProviderFromApiKey,
+  devmindApi,
+  type ProviderPreset,
+} from '../services/api';
+=======
 import { signInWithGoogle, signOutFirebase } from '../firebase';
 import {
   supabaseSignIn,
@@ -33,10 +55,16 @@ import {
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { devmindApi, type ProviderPreset } from '../services/api';
 import type { FirestoreUserProfile } from '../services/firestoreSync';
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import type { LlmProviderId, LocalProfile, PublicUserSession } from '../types/devmind';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface LoginGateProps {
+<<<<<<< HEAD
+  onAuthenticated: (
+    token: string,
+    session: PublicUserSession,
+=======
   firebaseUser: User | null;
   firebaseAuthReady: boolean;
   cloudProfile: FirestoreUserProfile | null;
@@ -45,10 +73,21 @@ interface LoginGateProps {
     token: string,
     session: PublicUserSession,
     profile?: FirestoreUserProfile | null,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     localProfile?: LocalProfile | null
   ) => void;
 }
 
+<<<<<<< HEAD
+export const LoginGate: React.FC<LoginGateProps> = ({ onAuthenticated }) => {
+  const { isOnline } = useOnlineStatus();
+  const [authTab, setAuthTab] = useState<'local' | 'cloud'>('local');
+
+  // Optional Supabase session check when configured via .env
+  const [supabaseUser, setSupabaseUser] = useState<SupabaseUser | null>(null);
+
+  // Local Profile state (Offline-First Auth)
+=======
 export const LoginGate: React.FC<LoginGateProps> = ({
   firebaseUser,
   firebaseAuthReady,
@@ -71,6 +110,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
   const [sbSubmitting, setSbSubmitting] = useState(false);
 
   // Local Profile state (Phase 1: Offline-First Auth)
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const [localProfiles, setLocalProfiles] = useState<LocalProfile[]>([]);
   const [loadingProfiles, setLoadingProfiles] = useState(true);
   const [selectedProfileId, setSelectedProfileId] = useState<string>('');
@@ -80,7 +120,11 @@ export const LoginGate: React.FC<LoginGateProps> = ({
   const [newProfileEmail, setNewProfileEmail] = useState('');
   const [newProfilePasscode, setNewProfilePasscode] = useState('');
 
+<<<<<<< HEAD
+  // BYOK LLM state
+=======
   // Cloud + BYOK state
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const [presets, setPresets] = useState<ProviderPreset[]>([]);
   const [provider, setProvider] = useState<LlmProviderId>('openai');
   const [baseUrl, setBaseUrl] = useState('https://api.openai.com/v1');
@@ -88,8 +132,11 @@ export const LoginGate: React.FC<LoginGateProps> = ({
   const [apiKey, setApiKey] = useState('');
   const [showKey, setShowKey] = useState(false);
 
+<<<<<<< HEAD
+=======
   const [signingInGoogle, setSigningInGoogle] = useState(false);
 
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{
     ok: boolean;
@@ -106,7 +153,11 @@ export const LoginGate: React.FC<LoginGateProps> = ({
       .then((res) => {
         setPresets(res.presets);
         const first = res.presets[0];
+<<<<<<< HEAD
+        if (first) {
+=======
         if (first && !cloudProfile) {
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           setProvider(first.id);
           setBaseUrl(first.defaultBaseUrl);
           setModel(first.defaultModel);
@@ -131,6 +182,31 @@ export const LoginGate: React.FC<LoginGateProps> = ({
         setCreatingProfile(true);
       })
       .finally(() => setLoadingProfiles(false));
+<<<<<<< HEAD
+  }, []);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+
+    let cancelled = false;
+    getSupabaseUser()
+      .then((u) => {
+        if (!cancelled) setSupabaseUser(u);
+      })
+      .catch(() => {});
+
+    const unsubscribeSb = onSupabaseAuthStateChange((u) => {
+      if (!cancelled) {
+        setSupabaseUser(u);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      unsubscribeSb();
+    };
+  }, []);
+=======
 
     // Load initial Supabase user
     getSupabaseUser()
@@ -151,6 +227,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
       setAuthTab('cloud');
     }
   }, [firebaseUser]);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
   const currentPreset = presets.find((p) => p.id === provider);
   const selectedProfile = localProfiles.find((p) => p.id === selectedProfileId) ?? null;
@@ -166,6 +243,8 @@ export const LoginGate: React.FC<LoginGateProps> = ({
     }
   };
 
+<<<<<<< HEAD
+=======
   const handleGoogleSignIn = async () => {
     if (!isOnline) {
       setError('Internet connection is required for Firebase Google Sign-In. Use a Local Profile to work offline.');
@@ -194,6 +273,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
     }
   };
 
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const handleCreateLocalProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     const displayName = newProfileName.trim();
@@ -208,10 +288,17 @@ export const LoginGate: React.FC<LoginGateProps> = ({
         displayName,
         email: newProfileEmail.trim() || undefined,
         passcode: newProfilePasscode.trim() || undefined,
+<<<<<<< HEAD
+        linkedCloudUid: supabaseUser?.id,
+        linkedCloudEmail: supabaseUser?.email || undefined,
+      });
+      onAuthenticated(res.token, res.session, res.profile);
+=======
         linkedFirebaseUid: firebaseUser?.uid,
         linkedFirebaseEmail: firebaseUser?.email || undefined,
       });
       onAuthenticated(res.token, res.session, cloudProfile, res.profile);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to create local profile.');
     } finally {
@@ -232,7 +319,11 @@ export const LoginGate: React.FC<LoginGateProps> = ({
         selectedProfile.id,
         selectedProfile.hasPasscode ? unlockPasscode : undefined
       );
+<<<<<<< HEAD
+      onAuthenticated(res.token, res.session, res.profile);
+=======
       onAuthenticated(res.token, res.session, cloudProfile, res.profile);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to unlock local profile.');
     } finally {
@@ -266,6 +357,13 @@ export const LoginGate: React.FC<LoginGateProps> = ({
     }
   };
 
+<<<<<<< HEAD
+  const handleOpenStudio = async (localWorkspaceOnly: boolean) => {
+    const trimmedKey = apiKey.trim().replace(/^["']+|["']+$/g, '');
+    if (!localWorkspaceOnly && currentPreset?.requiresKey !== false && !trimmedKey) {
+      setError(
+        `Please enter your ${currentPreset?.name || provider} API key, or click "Open Local Workspace".`
+=======
   const handleSupabaseAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!sbEmail.trim() || !sbPassword.trim()) {
@@ -311,12 +409,61 @@ export const LoginGate: React.FC<LoginGateProps> = ({
     if (!activeAuthUser) {
       setError(
         'Sign in with Supabase Cloud, or switch to the Local Profile tab to work completely offline.'
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       );
       return;
     }
     setError(null);
     setSubmitting(true);
     try {
+<<<<<<< HEAD
+      if (!localWorkspaceOnly && isOnline && provider !== 'ollama' && (trimmedKey || provider === 'custom')) {
+        await devmindApi.testLlmConnection({
+          provider,
+          baseUrl: baseUrl.trim(),
+          model: model.trim(),
+          apiKey: trimmedKey,
+        });
+      }
+      const displayName =
+        (supabaseUser?.user_metadata?.full_name as string) ||
+        (supabaseUser?.user_metadata?.name as string) ||
+        'Developer';
+      const email = supabaseUser?.email || 'dev@workspace.local';
+
+      // Verify Supabase JWT with backend when signed into Supabase
+      if (supabaseUser) {
+        const sbSession = await getSupabaseSession().catch(() => null);
+        if (sbSession?.access_token) {
+          const cfg = getSupabaseConfig();
+          try {
+            const verified = await devmindApi.verifySupabaseSession(
+              sbSession.access_token,
+              cfg.url && cfg.anonKey
+                ? { supabaseUrl: cfg.url, supabaseAnonKey: cfg.anonKey }
+                : undefined
+            );
+            if (!localWorkspaceOnly && trimmedKey) {
+              const loginRes = await devmindApi.login({
+                displayName,
+                email,
+                provider,
+                baseUrl: baseUrl.trim(),
+                model: model.trim(),
+                apiKey: trimmedKey,
+                localWorkspaceOnly: false,
+              });
+              onAuthenticated(loginRes.token, loginRes.session, null);
+              return;
+            }
+            onAuthenticated(verified.token, verified.session, null);
+            return;
+          } catch {
+            // Fall through to standard session login if server-side verification fails
+          }
+        }
+      }
+=======
       const displayName =
         (supabaseUser?.user_metadata?.full_name as string) ||
         (supabaseUser?.user_metadata?.name as string) ||
@@ -328,6 +475,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
         firebaseUser?.email ||
         cloudProfile?.email ||
         'dev@workspace.local';
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
       const res = await devmindApi.login({
         displayName,
@@ -335,10 +483,17 @@ export const LoginGate: React.FC<LoginGateProps> = ({
         provider,
         baseUrl: baseUrl.trim(),
         model: model.trim(),
+<<<<<<< HEAD
+        apiKey: localWorkspaceOnly ? '' : trimmedKey,
+        localWorkspaceOnly,
+      });
+      onAuthenticated(res.token, res.session, null);
+=======
         apiKey: localWorkspaceOnly ? '' : apiKey.trim(),
         localWorkspaceOnly,
       });
       onAuthenticated(res.token, res.session, cloudProfile, null);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Workspace session startup failed.');
     } finally {
@@ -426,17 +581,28 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                     DevMind Studio
                   </div>
                   <div className="text-sm font-semibold text-[var(--ink-primary)]">
+<<<<<<< HEAD
+                    Hybrid Offline + BYOK Workbench
+=======
                     Hybrid Offline + Cloud Workbench
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                   </div>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[var(--ink-primary)] leading-snug">
+<<<<<<< HEAD
+                  Work offline locally, or launch directly with your API key.
+                </h1>
+                <p className="text-[12.5px] text-[var(--ink-secondary)] leading-relaxed">
+                  Local profiles open your workspace with zero internet connection, or switch to Cloud API (BYOK) to route AI across your own provider key or Local Ollama.
+=======
                   Work offline locally, or sync privately with Cloud.
                 </h1>
                 <p className="text-[12.5px] text-[var(--ink-secondary)] leading-relaxed">
                   Local profiles open your workspace with zero internet connection. Connect Firebase anytime to enable conflict-safe cloud sync, and route AI across Local Ollama or Online providers.
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                 </p>
               </div>
 
@@ -449,8 +615,13 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                   },
                   {
                     icon: Cloud,
+<<<<<<< HEAD
+                    title: 'BYOK Cloud AI Providers',
+                    desc: 'Connect OpenAI, Gemini, OpenRouter, Anthropic, Groq, DeepSeek, or custom endpoints directly.',
+=======
                     title: 'Conflict-Safe Firebase Sync',
                     desc: 'Queued offline edits synchronize automatically when online — newer cloud data is never silently overwritten.',
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                   },
                   {
                     icon: Blocks,
@@ -460,7 +631,11 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                   {
                     icon: ShieldCheck,
                     title: 'Zero Plaintext Secrets',
+<<<<<<< HEAD
+                    desc: 'BYOK API keys stay in server memory and Electron desktop sessions use OS-backed safeStorage.',
+=======
                     desc: 'API keys stay in server memory and Electron desktop sessions use OS-backed safeStorage.',
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                   },
                 ].map((feature) => {
                   const Icon = feature.icon;
@@ -469,6 +644,15 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                       <div className="w-7 h-7 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-primary)] flex items-center justify-center shrink-0 mt-0.5">
                         <Icon className="w-3.5 h-3.5" />
                       </div>
+<<<<<<< HEAD
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-[var(--ink-primary)]">
+                          {feature.title}
+                        </div>
+                        <div className="text-[11px] text-[var(--ink-secondary)] leading-relaxed">
+                          {feature.desc}
+                        </div>
+=======
                       <div>
                         <div className="text-xs font-semibold text-[var(--ink-primary)]">
                           {feature.title}
@@ -476,6 +660,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                         <p className="text-[11px] text-[var(--ink-secondary)] mt-0.5 leading-relaxed">
                           {feature.desc}
                         </p>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                       </div>
                     </div>
                   );
@@ -483,6 +668,17 @@ export const LoginGate: React.FC<LoginGateProps> = ({
               </div>
             </div>
 
+<<<<<<< HEAD
+            <div className="text-[11px] font-mono text-[var(--ink-muted)] pt-4 border-t border-[var(--border-hairline)]">
+              Hybrid Core 2.1.0 · MIT License
+            </div>
+          </div>
+
+          {/* Right Auth & Model Panel */}
+          <div className="lg:col-span-7 p-8 bg-[var(--surface-elevated)] space-y-6">
+            {/* Mode Switcher */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--border-hairline)]">
+=======
             <div className="pt-4 border-t border-[var(--border-hairline)] text-[11px] text-[var(--ink-muted)] font-mono flex items-center justify-between">
               <span>Hybrid Core 2.1.0</span>
               <span>MIT License</span>
@@ -493,6 +689,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
           <div className="lg:col-span-7 p-8 bg-[var(--surface-elevated)] space-y-6">
             {/* Mode Switcher: Local Profile vs Firebase Cloud */}
             <div className="flex items-center justify-between gap-3">
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               <div className="apple-segmented">
                 <button
                   type="button"
@@ -516,11 +713,19 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                   className="apple-segmented-item h-8 px-3.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1.5"
                 >
                   <Cloud className="w-3.5 h-3.5" />
+<<<<<<< HEAD
+                  Cloud API (BYOK)
+                </button>
+              </div>
+              <span className="text-[11px] font-mono text-[var(--ink-muted)]">
+                {isOnline ? 'Online Ready' : 'Local Ready'}
+=======
                   Supabase Cloud + BYOK
                 </button>
               </div>
               <span className="text-[11px] font-mono text-[var(--ink-muted)]">
                 {supabaseUser ? 'Supabase Connected' : firebaseUser ? 'Cloud Signed In' : 'Local Ready'}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               </span>
             </div>
 
@@ -532,7 +737,11 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                       Local Workspace Profile
                     </h2>
                     <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+<<<<<<< HEAD
+                      Works 100% offline. You can configure your AI API key anytime inside the workspace.
+=======
                       Works 100% offline. You can optionally link Firebase Cloud Sync anytime inside the workspace.
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                     </p>
                   </div>
                   {localProfiles.length > 0 && (
@@ -596,7 +805,11 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                                   )}
                                 </div>
                                 <div className="text-[11px] font-mono text-[var(--ink-muted)] truncate">
+<<<<<<< HEAD
+                                  {prof.email} · {prof.linkedCloudUid ? 'Linked to Supabase' : 'Local-Only'}
+=======
                                   {prof.email} · {prof.linkedFirebaseUid ? 'Linked to Cloud' : 'Local-Only'}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                                 </div>
                               </div>
                             </div>
@@ -724,6 +937,13 @@ export const LoginGate: React.FC<LoginGateProps> = ({
               </div>
             ) : (
               <>
+<<<<<<< HEAD
+                {/* Online Model Provider Endpoint (BYOK) */}
+                <div className="space-y-4">
+                  <div>
+                    <h2 className="text-[15px] font-semibold tracking-tight text-[var(--ink-primary)]">
+                      Online Model Provider Endpoint (BYOK)
+=======
                 {/* Supabase Cloud Authentication */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -869,6 +1089,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                   <div>
                     <h2 className="text-[14px] font-semibold tracking-tight text-[var(--ink-primary)]">
                       2. Online Model Provider Endpoint (Optional)
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                     </h2>
                     <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
                       Configure a BYOK cloud endpoint or launch directly with Local AI (Ollama) / Local AST mode.
@@ -884,8 +1105,14 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                         ? presets
                         : [
                             { id: 'openai' as LlmProviderId, name: 'OpenAI' },
+<<<<<<< HEAD
+                            { id: 'openrouter' as LlmProviderId, name: 'OpenRouter' },
+                            { id: 'gemini' as LlmProviderId, name: 'Google Gemini' },
+                            { id: 'anthropic' as LlmProviderId, name: 'Anthropic' },
+=======
                             { id: 'anthropic' as LlmProviderId, name: 'Anthropic' },
                             { id: 'openrouter' as LlmProviderId, name: 'OpenRouter' },
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                             { id: 'ollama' as LlmProviderId, name: 'Ollama' },
                           ]
                       ).map((item) => (
@@ -955,8 +1182,20 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                       <input
                         type={showKey ? 'text' : 'password'}
                         value={apiKey}
+<<<<<<< HEAD
+                        onChange={(e) => {
+                          const nextKey = e.target.value;
+                          setApiKey(nextKey);
+                          const detected = detectProviderFromApiKey(nextKey);
+                          if (detected && detected !== provider && provider !== 'custom') {
+                            handleSelectProvider(detected);
+                          }
+                        }}
+                        placeholder={currentPreset?.requiresKey === false ? 'Not required for local server' : 'sk-... / sk-or-... / AIza...'}
+=======
                         onChange={(e) => setApiKey(e.target.value)}
                         placeholder={currentPreset?.requiresKey === false ? 'Not required for local server' : 'sk-...'}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                         className="w-full h-9 pl-3 pr-9 text-xs font-mono rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:border-[var(--accent-primary)]"
                       />
                       <button
@@ -998,7 +1237,11 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                 <div className="pt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-hairline)]">
                   <button
                     type="button"
+<<<<<<< HEAD
+                    disabled={testing || submitting}
+=======
                     disabled={testing || submitting || (!supabaseUser && !firebaseUser)}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                     onClick={handleVerifyConnection}
                     className="h-9 px-3.5 text-xs font-medium rounded-lg border border-[var(--border-strong)] bg-[var(--surface-canvas)] text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-40 inline-flex items-center gap-1.5 transition-colors"
                   >
@@ -1009,7 +1252,11 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
+<<<<<<< HEAD
+                      disabled={submitting}
+=======
                       disabled={submitting || (!supabaseUser && !firebaseUser)}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                       onClick={() => handleOpenStudio(true)}
                       className="h-9 px-3.5 text-xs font-medium rounded-lg border border-[var(--border-strong)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-40 transition-colors"
                     >
@@ -1018,7 +1265,11 @@ export const LoginGate: React.FC<LoginGateProps> = ({
 
                     <button
                       type="button"
+<<<<<<< HEAD
+                      disabled={submitting}
+=======
                       disabled={submitting || (!supabaseUser && !firebaseUser)}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                       onClick={() => handleOpenStudio(false)}
                       className="h-9 px-4 text-xs font-semibold rounded-lg bg-[var(--accent-primary)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-40 inline-flex items-center gap-1.5 transition-colors shadow-xs"
                     >
