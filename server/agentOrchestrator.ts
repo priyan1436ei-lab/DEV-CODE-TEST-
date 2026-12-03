@@ -1,7 +1,10 @@
 import crypto from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
+<<<<<<< HEAD
 import os from 'node:os';
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import path from 'node:path';
 import { createTwoFilesPatch } from 'diff';
 import type {
@@ -15,6 +18,7 @@ import type {
   CodeChange,
   CodeCitation,
   DebugAnalysis,
+<<<<<<< HEAD
   ExtensionDiagnostic,
   ExtensionHostSnapshot,
   GitHubRemoteConfig,
@@ -23,6 +27,13 @@ import type {
   PermissionPolicyRule,
   Project,
   ProjectBugAuditReport,
+=======
+  ExtensionHostSnapshot,
+  GitHubRemoteConfig,
+  LocalAiConfig,
+  PermissionPolicyRule,
+  Project,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   PublicUserSession,
   SecurityFinding,
   TaskPriority,
@@ -36,12 +47,20 @@ import {
   type PersistedExtensionRecord,
 } from './extensionHost.ts';
 import { LocalProfileStore } from './localAuth.ts';
+<<<<<<< HEAD
 import { estimateTaskCostUsd, LLM_PROVIDER_PRESETS, maskApiKey, ModelGateway } from './modelGateway.ts';
 import { DEFAULT_PERMISSION_POLICIES, evaluatePolicy } from './policyEngine.ts';
 import { buildRepoFile, computeContentHash, hybridSearchRepository, indexRepository } from './repoBrain.ts';
 import { SAMPLE_PROJECTS } from './sampleRepo.ts';
 import { assertSafeWorkspacePath, scanRepositorySecurity, wrapUntrustedRepoData } from './securityEngine.ts';
 import { analyzeProjectBugs } from '../src/services/bugRecommendationEngine.ts';
+=======
+import { estimateTaskCostUsd, maskApiKey, ModelGateway } from './modelGateway.ts';
+import { DEFAULT_PERMISSION_POLICIES, evaluatePolicy } from './policyEngine.ts';
+import { buildRepoFile, computeContentHash, hybridSearchRepository, indexRepository } from './repoBrain.ts';
+import { SAMPLE_PROJECTS } from './sampleRepo.ts';
+import { scanRepositorySecurity, wrapUntrustedRepoData } from './securityEngine.ts';
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
 function uid(prefix: string): string {
   return `${prefix}_${crypto.randomBytes(5).toString('hex')}`;
@@ -54,7 +73,11 @@ export interface ServerSessionRecord {
   email: string;
   authMode: 'local' | 'hybrid';
   localProfileId?: string;
+<<<<<<< HEAD
   linkedCloudUid?: string;
+=======
+  linkedFirebaseUid?: string;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   aiRoutingMode: AiRoutingMode;
   localAi: LocalAiConfig;
   llm: UserLlmConfig;
@@ -261,7 +284,10 @@ export class DevMindStore {
         }
         if (data.ledger) {
           this.gateway.ledger = { ...this.gateway.ledger, ...data.ledger };
+<<<<<<< HEAD
           this.gateway.recomputeAlerts();
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         }
         if (Array.isArray(data.extensions)) {
           this.extensions.hydratePersistedState(data.extensions);
@@ -290,7 +316,11 @@ export class DevMindStore {
     llm: UserLlmConfig;
     authMode?: 'local' | 'hybrid';
     localProfileId?: string;
+<<<<<<< HEAD
     linkedCloudUid?: string;
+=======
+    linkedFirebaseUid?: string;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     aiRoutingMode?: AiRoutingMode;
     localAi?: Partial<LocalAiConfig>;
   }): { token: string; session: PublicUserSession } {
@@ -306,6 +336,7 @@ export class DevMindStore {
       token,
       displayName: input.displayName.trim() || 'Developer',
       email: input.email.trim() || 'developer@workspace.local',
+<<<<<<< HEAD
       authMode: input.authMode ?? (input.linkedCloudUid ? 'hybrid' : 'local'),
       localProfileId: input.localProfileId,
       linkedCloudUid: input.linkedCloudUid,
@@ -314,12 +345,22 @@ export class DevMindStore {
         (input.llm.configured && input.llm.provider !== 'ollama' && this.defaultAiRoutingMode === 'local'
           ? 'auto'
           : this.defaultAiRoutingMode),
+=======
+      authMode: input.authMode ?? (input.linkedFirebaseUid ? 'hybrid' : 'local'),
+      localProfileId: input.localProfileId,
+      linkedFirebaseUid: input.linkedFirebaseUid,
+      aiRoutingMode: input.aiRoutingMode ?? this.defaultAiRoutingMode,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       localAi: resolvedLocalAi,
       llm: {
         provider: input.llm.provider,
         baseUrl: input.llm.baseUrl.trim(),
         model: input.llm.model.trim(),
+<<<<<<< HEAD
         apiKey: input.llm.apiKey.trim().replace(/^["']+|["']+$/g, ''),
+=======
+        apiKey: input.llm.apiKey.trim(),
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         configured: Boolean(input.llm.configured && input.llm.baseUrl.trim() && input.llm.model.trim()),
       },
       createdAt: new Date().toISOString(),
@@ -345,6 +386,7 @@ export class DevMindStore {
   public updateSessionLlm(token: string, llm: UserLlmConfig): PublicUserSession {
     const rec = this.sessions.get(token);
     if (!rec) throw new Error('Session expired or invalid. Please sign in again.');
+<<<<<<< HEAD
     const preset = LLM_PROVIDER_PRESETS.find((p) => p.id === llm.provider);
     const resolvedBaseUrl = llm.baseUrl.trim() || preset?.defaultBaseUrl || '';
     const resolvedModel = llm.model.trim() || preset?.defaultModel || '';
@@ -373,6 +415,15 @@ export class DevMindStore {
     } else if (rec.aiRoutingMode === 'local') {
       rec.aiRoutingMode = 'auto';
     }
+=======
+    rec.llm = {
+      provider: llm.provider,
+      baseUrl: llm.baseUrl.trim(),
+      model: llm.model.trim(),
+      apiKey: llm.apiKey.trim() || rec.llm.apiKey,
+      configured: Boolean(llm.baseUrl.trim() && llm.model.trim()),
+    };
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     this.logAudit({
       actor: rec.email,
       eventType: 'MODEL_CALL',
@@ -384,6 +435,7 @@ export class DevMindStore {
     return this.toPublicSession(rec);
   }
 
+<<<<<<< HEAD
   public clearSessionLlm(token: string): PublicUserSession {
     const rec = this.sessions.get(token);
     if (!rec) throw new Error('Session expired or invalid. Please sign in again.');
@@ -406,6 +458,8 @@ export class DevMindStore {
     return this.toPublicSession(rec);
   }
 
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   public updateAiRouting(
     token: string,
     input: {
@@ -445,6 +499,7 @@ export class DevMindStore {
     return this.toPublicSession(rec);
   }
 
+<<<<<<< HEAD
   public linkSessionCloud(
     token: string,
     cloudUid: string | null,
@@ -457,6 +512,20 @@ export class DevMindStore {
     if (rec.localProfileId) {
       try {
         this.localProfiles.linkCloudAccount(rec.localProfileId, cloudUid, cloudEmail);
+=======
+  public linkSessionFirebase(
+    token: string,
+    firebaseUid: string | null,
+    firebaseEmail?: string | null
+  ): PublicUserSession {
+    const rec = this.sessions.get(token);
+    if (!rec) throw new Error('Session expired or invalid. Please sign in again.');
+    rec.linkedFirebaseUid = firebaseUid?.trim() || undefined;
+    rec.authMode = rec.linkedFirebaseUid ? 'hybrid' : 'local';
+    if (rec.localProfileId) {
+      try {
+        this.localProfiles.linkFirebaseAccount(rec.localProfileId, firebaseUid, firebaseEmail);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       } catch {
         // Profile may have been removed; keep session consistent
       }
@@ -499,7 +568,11 @@ export class DevMindStore {
       email: rec.email,
       authMode: rec.authMode,
       localProfileId: rec.localProfileId,
+<<<<<<< HEAD
       linkedCloudUid: rec.linkedCloudUid,
+=======
+      linkedFirebaseUid: rec.linkedFirebaseUid,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       aiRoutingMode: rec.aiRoutingMode,
       localAi: { ...rec.localAi },
       llm: {
@@ -578,7 +651,15 @@ export class DevMindStore {
   }
 
   private sanitizeWorkspacePath(rawPath: string): string {
+<<<<<<< HEAD
     return assertSafeWorkspacePath(rawPath);
+=======
+    const clean = rawPath.replace(/\\/g, '/').replace(/^\/+/, '').trim();
+    if (!clean || clean.includes('\0') || clean.split('/').some((seg) => seg === '..' || seg === '.')) {
+      throw new Error(`Invalid workspace file path: "${rawPath}"`);
+    }
+    return clean;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }
 
   public createProject(input: {
@@ -934,6 +1015,7 @@ export class DevMindStore {
     query: string,
     includeAllSourceFiles = false
   ): { contextBlock: string; redactedSecretsCount: number; relevantFiles: string[] } {
+<<<<<<< HEAD
     const MAX_CONTEXT_CHARS = 42_000;
     const MAX_FILE_CHARS = 12_000;
     let redactedTotal = 0;
@@ -943,23 +1025,41 @@ export class DevMindStore {
     const hits = hybridSearchRepository(query, project.chunks, project.architecture.edges, 8);
     for (const h of hits) selectedFiles.add(h.filePath);
 
+=======
+    let redactedTotal = 0;
+    const selectedFiles = new Set<string>();
+
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     if (includeAllSourceFiles) {
       for (const f of project.files) {
         if (!f.path.endsWith('package.json')) {
           selectedFiles.add(f.path);
         }
       }
+<<<<<<< HEAD
     } else if (selectedFiles.size < 3) {
       for (const f of project.files.slice(0, 6)) selectedFiles.add(f.path);
+=======
+    } else {
+      const hits = hybridSearchRepository(query, project.chunks, project.architecture.edges, 8);
+      for (const h of hits) selectedFiles.add(h.filePath);
+      if (selectedFiles.size < 3) {
+        for (const f of project.files.slice(0, 6)) selectedFiles.add(f.path);
+      }
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
 
     const parts: string[] = [
       `PROJECT: ${project.name} (${project.primaryLanguage} / ${project.framework})`,
+<<<<<<< HEAD
       `FILE MANIFEST: ${project.files.map((f) => f.path).join(', ')}`,
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       `ARCHITECTURE EDGES: ${project.architecture.edges.map((e) => `${e.source} -[${e.type}]-> ${e.target}`).join('; ') || 'none'}`,
       `INDEXED FILES:`,
     ];
 
+<<<<<<< HEAD
     let totalChars = parts.join('\n\n').length;
     const includedFiles: string[] = [];
 
@@ -971,10 +1071,17 @@ export class DevMindStore {
         rawContent = `${rawContent.slice(0, MAX_FILE_CHARS)}\n// ... [truncated for token budget]`;
       }
       const numbered = rawContent
+=======
+    for (const filePath of selectedFiles) {
+      const file = project.files.find((f) => f.path === filePath);
+      if (!file) continue;
+      const numbered = file.content
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         .split('\n')
         .map((line, i) => `${i + 1}: ${line}`)
         .join('\n');
       const { wrapped, redactedCount } = wrapUntrustedRepoData(file.path, numbered);
+<<<<<<< HEAD
       if (includedFiles.length > 0 && totalChars + wrapped.length > MAX_CONTEXT_CHARS) {
         continue;
       }
@@ -982,6 +1089,10 @@ export class DevMindStore {
       parts.push(wrapped);
       totalChars += wrapped.length;
       includedFiles.push(file.path);
+=======
+      redactedTotal += redactedCount;
+      parts.push(wrapped);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
 
     if (redactedTotal > 0) {
@@ -998,7 +1109,11 @@ export class DevMindStore {
     return {
       contextBlock: parts.join('\n\n'),
       redactedSecretsCount: redactedTotal,
+<<<<<<< HEAD
       relevantFiles: includedFiles,
+=======
+      relevantFiles: Array.from(selectedFiles),
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     };
   }
 
@@ -1117,6 +1232,7 @@ Answer the developer's question with crisp, evidence-based technical precision. 
     { "filePath": "string", "startLine": 1, "endLine": 10, "symbolName": "string" }
   ]
 }`,
+<<<<<<< HEAD
         fallbackOnNonJson: (rawText) => ({
           answerMarkdown: rawText,
           citations: [],
@@ -1137,6 +1253,14 @@ Answer the developer's question with crisp, evidence-based technical precision. 
           })
         );
       }
+=======
+      });
+
+      const validPaths = new Set(project.files.map((f) => f.path));
+      const citations: CodeCitation[] = (Array.isArray(res.data.citations) ? res.data.citations : [])
+        .filter((c) => c && validPaths.has(c.filePath))
+        .slice(0, 6);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
       const assistantMsg: ChatMessage = {
         id: uid('msg'),
@@ -1424,6 +1548,7 @@ You are acting as a Debugging Specialist. Analyze the provided stack trace or er
     }
   }
 
+<<<<<<< HEAD
   public async getLaptopHardwareProfile(ctx: HybridAiExecutionContext): Promise<LaptopHardwareProfile> {
     const totalMemGb = Number((os.totalmem() / 1024 ** 3).toFixed(1));
     const freeMemGb = Number((os.freemem() / 1024 ** 3).toFixed(1));
@@ -1733,6 +1858,8 @@ You are running as a laptop-friendly Software Bug Auditor & Fix Advisor. List ev
     }
   }
 
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   public async startAutonomousTask(
     input: {
       projectId: string;
@@ -1843,9 +1970,13 @@ You are running as a laptop-friendly Software Bug Auditor & Fix Advisor. List ev
         edits: Array<{
           filePath: string;
           rationale: string;
+<<<<<<< HEAD
           newContent?: string;
           content?: string;
           code?: string;
+=======
+          newContent: string;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         }>;
         remainingRisks: string[];
       }
@@ -1906,6 +2037,7 @@ You are running as a laptop-friendly Software Bug Auditor & Fix Advisor. List ev
 
       const proposedChanges: CodeChange[] = [];
       for (const edit of edits) {
+<<<<<<< HEAD
         const rawEdit = edit as {
           filePath?: string;
           path?: string;
@@ -1930,10 +2062,15 @@ You are running as a laptop-friendly Software Bug Auditor & Fix Advisor. List ev
         const normalizedPath = targetEditPath.replace(/\\/g, '/').replace(/^(\.\/|\/)+/, '').trim();
         if (!normalizedPath) continue;
         const policyPathCheck = evaluatePolicy('read_files', this.policies, [normalizedPath]);
+=======
+        if (!edit?.filePath || typeof edit.newContent !== 'string') continue;
+        const policyPathCheck = evaluatePolicy('read_files', this.policies, [edit.filePath]);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         if (policyPathCheck.blocked) {
           this.gateway.recordUnauthorizedBlock();
           continue;
         }
+<<<<<<< HEAD
         const existing = project.files.find((f) => f.path === normalizedPath);
         const originalContent = existing?.content ?? '';
         const diffText = createTwoFilesPatch(
@@ -1941,6 +2078,15 @@ You are running as a laptop-friendly Software Bug Auditor & Fix Advisor. List ev
           `b/${normalizedPath}`,
           originalContent,
           replacementContent,
+=======
+        const existing = project.files.find((f) => f.path === edit.filePath);
+        const originalContent = existing?.content ?? '';
+        const diffText = createTwoFilesPatch(
+          `a/${edit.filePath}`,
+          `b/${edit.filePath}`,
+          originalContent,
+          edit.newContent,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           'original',
           'proposed'
         );
@@ -1948,10 +2094,17 @@ You are running as a laptop-friendly Software Bug Auditor & Fix Advisor. List ev
         proposedChanges.push({
           id: uid('chg'),
           taskId: task.id,
+<<<<<<< HEAD
           filePath: normalizedPath,
           changeType: existing ? 'modify' : 'create',
           originalContent,
           proposedContent: replacementContent,
+=======
+          filePath: edit.filePath,
+          changeType: existing ? 'modify' : 'create',
+          originalContent,
+          proposedContent: edit.newContent,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           diffText,
           rationale: edit.rationale || 'Proposed patch',
           patchHash: computeContentHash(diffText),
@@ -1966,13 +2119,18 @@ You are running as a laptop-friendly Software Bug Auditor & Fix Advisor. List ev
         'Generate multi-file source patches',
         'completed',
         `Targeting ${proposedChanges.length} file(s)`,
+<<<<<<< HEAD
         proposedChanges.length > 0
           ? `Prepared unified patches for: ${proposedChanges.map((c) => c.filePath).join(', ')}.`
           : 'Completed analysis without modifying workspace files.',
+=======
+        `Prepared unified patches for: ${proposedChanges.map((c) => c.filePath).join(', ') || 'none'}.`,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         Math.round((Date.now() - tPlan) * 0.6)
       );
 
       if (proposedChanges.length === 0) {
+<<<<<<< HEAD
         if (planSteps.length > 0 || rootCauses.length > 0) {
           task.status = 'completed';
           task.completedAt = new Date().toISOString();
@@ -1992,6 +2150,10 @@ You are running as a laptop-friendly Software Bug Auditor & Fix Advisor. List ev
         }
         task.status = 'failed';
         task.errorMessage = 'Model did not produce any applicable workspace file patches or plan steps.';
+=======
+        task.status = 'failed';
+        task.errorMessage = 'Model did not produce any applicable workspace file patches.';
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         this.emitSync('task_updated', project.id);
         return task;
       }
@@ -2067,12 +2229,17 @@ You are running as a laptop-friendly Software Bug Auditor & Fix Advisor. List ev
 
       return this.applyChangesAndReview(task, project);
     } catch (err) {
+<<<<<<< HEAD
       const rawMessage = err instanceof Error ? err.message : 'Task execution error';
       task.status = 'failed';
       task.errorMessage =
         rawMessage === 'NO_AI_RUNTIME_AVAILABLE'
           ? 'No AI provider API key or local Ollama model is active. Click "Enter API Key" above or configure Ollama in Settings.'
           : rawMessage;
+=======
+      task.status = 'failed';
+      task.errorMessage = err instanceof Error ? err.message : 'Task execution error';
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       addStep('review', 'Task halted due to execution error', 'failed', task.title, task.errorMessage);
       this.emitSync('task_updated', project.id);
       return task;

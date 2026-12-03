@@ -17,9 +17,12 @@ import {
   RotateCcw,
   Save,
   ShieldAlert,
+<<<<<<< HEAD
   ShieldCheck,
   Sparkles,
   TestTube2,
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   Trash2,
   Wand2,
 } from 'lucide-react';
@@ -30,7 +33,10 @@ import type {
   RepoFile,
   SecurityFinding,
 } from '../types/devmind';
+<<<<<<< HEAD
 import { computeDiffStats } from '../utils/diffStats';
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
 export interface ActiveExtensionCommand extends ExtensionCommandContribution {
   extensionId: string;
@@ -49,8 +55,11 @@ interface CodeEditorViewProps {
   onCreateFile: (path: string, content: string) => Promise<void>;
   onDeleteFile: (path: string) => Promise<void>;
   onRunExtensionCommand: (commandId: string, filePath?: string) => Promise<void>;
+<<<<<<< HEAD
   onAiExplain?: (prompt: string) => Promise<void> | void;
   onAiTask?: (title: string, prompt: string) => Promise<void> | void;
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   onCursorChange?: (pos: { line: number; col: number }) => void;
   onClearDiff: () => void;
 }
@@ -67,8 +76,11 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
   onCreateFile,
   onDeleteFile,
   onRunExtensionCommand,
+<<<<<<< HEAD
   onAiExplain,
   onAiTask,
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   onCursorChange,
   onClearDiff,
 }) => {
@@ -89,12 +101,21 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
   const gutterRef = useRef<HTMLDivElement | null>(null);
   const activeFilePathRef = useRef<string | null>(file?.path ?? null);
   const lastServerContentRef = useRef<string>(file?.content ?? '');
+<<<<<<< HEAD
   const [lastSyncedContent, setLastSyncedContent] = useState<string>(file?.content ?? '');
 
   // Track dirty state against the last known server version (never treating a fresh remote patch as dirty)
   const isDirty = file ? draft !== lastSyncedContent : false;
 
   // Switch file or accept remote updates only when the user has no local unsaved edits
+=======
+  const isDirtyRef = useRef<boolean>(false);
+
+  const isDirty = file ? draft !== file.content : false;
+  isDirtyRef.current = isDirty;
+
+  // Switch file or accept remote updates only when not clobbering active unsaved typing
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   useEffect(() => {
     const incomingPath = file?.path ?? null;
     const incomingContent = file?.content ?? '';
@@ -102,7 +123,10 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
     if (incomingPath !== activeFilePathRef.current) {
       activeFilePathRef.current = incomingPath;
       lastServerContentRef.current = incomingContent;
+<<<<<<< HEAD
       setLastSyncedContent(incomingContent);
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       setDraft(incomingContent);
       setConfirmDelete(false);
       setSyncNotice(null);
@@ -110,6 +134,7 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
     }
 
     if (incomingContent !== lastServerContentRef.current) {
+<<<<<<< HEAD
       const hasLocalEdits = draft !== lastServerContentRef.current;
       lastServerContentRef.current = incomingContent;
       if (!hasLocalEdits) {
@@ -127,6 +152,24 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
       setViewMode('code');
     }
   }, [pendingDiff]);
+=======
+      const wasDirty = isDirtyRef.current;
+      lastServerContentRef.current = incomingContent;
+      if (!wasDirty) {
+        setDraft(incomingContent);
+      }
+    }
+  }, [file?.path, file?.content]);
+
+  // Switch automatically to diff tab when a diff is selected
+  useEffect(() => {
+    if (pendingDiff && file && pendingDiff.filePath === file.path) {
+      setViewMode('diff');
+    } else if (!pendingDiff) {
+      setViewMode('code');
+    }
+  }, [pendingDiff, file]);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
   // Jump cursor to highlighted line
   useEffect(() => {
@@ -156,7 +199,10 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
       try {
         await onSaveFile(file.path, draft);
         lastServerContentRef.current = draft;
+<<<<<<< HEAD
         setLastSyncedContent(draft);
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         setSyncNotice(typeof navigator !== 'undefined' && !navigator.onLine ? 'Saved (pending-sync)' : 'Synced');
       } catch (err) {
         setSyncNotice(err instanceof Error ? err.message : 'Sync failed');
@@ -173,7 +219,10 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
     try {
       await onSaveFile(file.path, draft);
       lastServerContentRef.current = draft;
+<<<<<<< HEAD
       setLastSyncedContent(draft);
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       setSyncNotice(typeof navigator !== 'undefined' && !navigator.onLine ? 'Saved (pending-sync)' : 'Saved');
     } catch (err) {
       setSyncNotice(err instanceof Error ? err.message : 'Save failed');
@@ -266,6 +315,7 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
     [activeCommands]
   );
 
+<<<<<<< HEAD
   const getEditorTargetContext = (): string => {
     const currentPath = file?.path || 'active file';
     const ta = textareaRef.current;
@@ -304,6 +354,8 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
     );
   };
 
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const lineNumbers = useMemo(() => {
     const total = Math.max(1, draft.split('\n').length);
     return Array.from({ length: total }, (_, idx) => idx + 1);
@@ -338,10 +390,17 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
   return (
     <div className="h-full flex flex-col bg-[var(--surface-canvas)] overflow-hidden">
       {/* Editor Header Bar */}
+<<<<<<< HEAD
       <div className="h-10 px-2.5 border-b border-[var(--border-hairline)] bg-[var(--surface-elevated)] flex items-center justify-between gap-2 shrink-0 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-xs font-mono font-medium text-[var(--ink-primary)] truncate">
             {viewMode === 'diff' && pendingDiff ? pendingDiff.filePath : file.path}
+=======
+      <div className="h-10 px-3 border-b border-[var(--border-hairline)] bg-[var(--surface-elevated)] flex items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-xs font-mono font-medium text-[var(--ink-primary)] truncate">
+            {file.path}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           </span>
           {isDirty && (
             <span className="text-[11px] font-medium text-[var(--status-warning)] shrink-0">
@@ -359,13 +418,22 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
           {!isDirty && !isPendingSync && syncNotice && (
             <span className="text-[11px] text-[var(--ink-muted)] shrink-0">· {syncNotice}</span>
           )}
+<<<<<<< HEAD
           <span className="text-[11px] font-mono text-[var(--ink-muted)] hidden xl:inline shrink-0">
+=======
+          <span className="text-[11px] font-mono text-[var(--ink-muted)] hidden sm:inline">
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             · {file.language} · {lineNumbers.length} lines
           </span>
         </div>
 
+<<<<<<< HEAD
         <div className="flex items-center gap-1 shrink-0">
           {pendingDiff && (
+=======
+        <div className="flex items-center gap-1.5 shrink-0">
+          {pendingDiff && pendingDiff.filePath === file.path && (
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             <div className="flex items-center border border-[var(--border-hairline)] rounded-[3px] overflow-hidden mr-1">
               <button
                 type="button"
@@ -393,7 +461,11 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
             </div>
           )}
 
+<<<<<<< HEAD
           <label className="hidden 2xl:inline-flex items-center gap-1.5 text-[11px] text-[var(--ink-secondary)] mr-1 cursor-pointer select-none">
+=======
+          <label className="hidden md:inline-flex items-center gap-1.5 text-[11px] text-[var(--ink-secondary)] mr-1 cursor-pointer select-none">
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             <input
               type="checkbox"
               checked={autoSync}
@@ -408,7 +480,11 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
             onClick={handleManualSave}
             disabled={!isDirty || saving}
             title="Save file (Ctrl+S)"
+<<<<<<< HEAD
             className="h-7 px-2 text-xs font-medium rounded-[3px] bg-[var(--accent-primary)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-40 inline-flex items-center gap-1 transition-colors"
+=======
+            className="h-7 px-2.5 text-xs font-medium rounded-[3px] bg-[var(--accent-primary)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-40 inline-flex items-center gap-1.5 transition-colors"
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           >
             {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
             Save
@@ -433,7 +509,11 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
             className="h-7 px-2 text-xs rounded-[3px] border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--accent-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--surface-hover)] inline-flex items-center gap-1"
           >
             <Wand2 className="w-3.5 h-3.5" />
+<<<<<<< HEAD
             <span className="hidden xl:inline text-[11px]">Format</span>
+=======
+            <span className="hidden lg:inline text-[11px]">Format</span>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           </button>
 
           <button
@@ -489,7 +569,11 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
 
       {/* VS Code Breadcrumb Navigation */}
       <div className="h-6 px-3 bg-[var(--surface-subtle)] border-b border-[var(--border-hairline)] flex items-center gap-1 text-[11px] font-sans text-[var(--ink-secondary)] overflow-x-auto shrink-0 select-none">
+<<<<<<< HEAD
         {(viewMode === 'diff' && pendingDiff ? pendingDiff.filePath : file.path).split('/').map((segment, index, arr) => {
+=======
+        {file.path.split('/').map((segment, index, arr) => {
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           const isLast = index === arr.length - 1;
           return (
             <React.Fragment key={index}>
@@ -511,6 +595,7 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
         })}
       </div>
 
+<<<<<<< HEAD
       {/* Contextual AI Quick Actions + Contributed Extension Actions Strip */}
       {(fileCommands.length > 0 || onAiExplain || onAiTask) && viewMode === 'code' && (
         <div className="h-8 px-3 border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)] flex items-center gap-2 overflow-x-auto shrink-0">
@@ -576,6 +661,32 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
               ))}
             </>
           )}
+=======
+      {/* Contributed Extension Actions Strip (Dynamic from Active Extensions) */}
+      {fileCommands.length > 0 && viewMode === 'code' && (
+        <div className="h-8 px-3 border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)] flex items-center gap-2 overflow-x-auto shrink-0">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ink-muted)] shrink-0">
+            <Blocks className="w-3 h-3 text-[var(--accent-primary)]" />
+            Extension Actions:
+          </span>
+          {fileCommands.map((cmd) => (
+            <button
+              key={cmd.id}
+              type="button"
+              disabled={runningCmdId !== null}
+              onClick={() => handleRunCommand(cmd.id)}
+              title={`${cmd.extensionName}: ${cmd.description}`}
+              className="h-5 px-2 text-[11px] rounded-[3px] border border-[var(--border-hairline)] bg-[var(--surface-canvas)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:opacity-40 inline-flex items-center gap-1 shrink-0 transition-colors"
+            >
+              {runningCmdId === cmd.id ? (
+                <Loader2 className="w-2.5 h-2.5 animate-spin" />
+              ) : (
+                <Play className="w-2.5 h-2.5 text-[var(--accent-primary)]" />
+              )}
+              {cmd.title}
+            </button>
+          ))}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         </div>
       )}
 
@@ -652,6 +763,7 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
         <div className="flex-1 overflow-auto bg-[var(--surface-canvas)] p-4 font-mono text-xs">
           <div className="mb-3 flex items-center justify-between border-b border-[var(--border-hairline)] pb-2">
             <div>
+<<<<<<< HEAD
               <div className="flex items-center gap-2 text-xs font-sans font-semibold text-[var(--ink-primary)]">
                 <span>Proposed Patch Diff — {pendingDiff.filePath}</span>
                 {(() => {
@@ -663,6 +775,10 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
                     </span>
                   );
                 })()}
+=======
+              <div className="text-xs font-sans font-semibold text-[var(--ink-primary)]">
+                Proposed Patch Diff — {pendingDiff.filePath}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               </div>
               <p className="text-[11px] font-sans text-[var(--ink-secondary)] mt-0.5">
                 {pendingDiff.rationale}

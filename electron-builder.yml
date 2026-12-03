@@ -15,6 +15,10 @@ files:
   - dist/**/*
   - dist-server/**/*
   - electron/**/*
+<<<<<<< HEAD
+=======
+  - firebase-applet-config.json
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   - package.json
   - "!data/**"
   - "!.env*"
@@ -24,6 +28,11 @@ files:
   - "!node_modules/**"
   - "!**/*.map"
   - "!security_spec.md"
+<<<<<<< HEAD
+=======
+  - "!firestore.rules.test.ts"
+  - "!DRAFT_firestore.rules"
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 win:
   icon: electron/assets/icon.ico
   signAndEditExecutable: true

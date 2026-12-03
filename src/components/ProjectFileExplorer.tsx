@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+=======
+import React, { useMemo, useState } from 'react';
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import {
   AlertTriangle,
   ChevronDown,
@@ -28,12 +32,19 @@ interface ProjectFileExplorerProps {
   pulsingFiles?: Set<string>;
   securityFindings?: SecurityFinding[];
   extensionDiagnostics?: ExtensionDiagnostic[];
+<<<<<<< HEAD
   onSelectFile: (path: string, line?: number) => void;
+=======
+  onSelectFile: (path: string) => void;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   onCreateFile: (path: string, content?: string) => Promise<void>;
   onDeleteFile: (path: string) => Promise<void>;
   onReindex: () => void;
   onOpenImport: () => void;
+<<<<<<< HEAD
   textSearchSignal?: number;
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 
 interface TreeNode {
@@ -82,6 +93,7 @@ export const ProjectFileExplorer: React.FC<ProjectFileExplorerProps> = ({
   onDeleteFile,
   onReindex,
   onOpenImport,
+<<<<<<< HEAD
   textSearchSignal = 0,
 }) => {
   const [searchFilter, setSearchFilter] = useState('');
@@ -128,6 +140,10 @@ export const ProjectFileExplorer: React.FC<ProjectFileExplorerProps> = ({
     }
     return groups;
   }, [project, searchFilter, searchMode, caseSensitive]);
+=======
+}) => {
+  const [searchFilter, setSearchFilter] = useState('');
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const [collapsedFolders, setCollapsedFolders] = useState<Set<string>>(new Set());
   const [creatingType, setCreatingType] = useState<'file' | 'folder' | null>(null);
   const [newItemPath, setNewItemPath] = useState('');
@@ -402,6 +418,7 @@ export const ProjectFileExplorer: React.FC<ProjectFileExplorerProps> = ({
         </div>
       </div>
 
+<<<<<<< HEAD
       {/* Filter & Global Text Search */}
       <div className="p-2 border-b border-[var(--border-hairline)] space-y-1.5 shrink-0">
         <div className="flex items-center justify-between gap-1">
@@ -465,6 +482,19 @@ export const ProjectFileExplorer: React.FC<ProjectFileExplorerProps> = ({
               <X className="w-3 h-3" />
             </button>
           )}
+=======
+      {/* Filter search */}
+      <div className="p-2 border-b border-[var(--border-hairline)] shrink-0">
+        <div className="relative">
+          <Search className="w-3 h-3 text-[var(--ink-muted)] absolute left-2 top-2" />
+          <input
+            type="text"
+            value={searchFilter}
+            onChange={(e) => setSearchFilter(e.target.value)}
+            placeholder="Filter files..."
+            className="w-full h-7 pl-6 pr-2 text-xs rounded bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--accent-primary)] font-mono"
+          />
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         </div>
       </div>
 
@@ -472,6 +502,7 @@ export const ProjectFileExplorer: React.FC<ProjectFileExplorerProps> = ({
       {creatingType && (
         <form
           onSubmit={handleCreateSubmit}
+<<<<<<< HEAD
           className="p-2 bg-[var(--surface-elevated)] border-b border-[var(--border-hairline)] flex flex-col gap-1.5 shrink-0"
         >
           <div className="flex items-center gap-1.5 min-w-0">
@@ -548,6 +579,44 @@ export const ProjectFileExplorer: React.FC<ProjectFileExplorerProps> = ({
             </div>
           )
         ) : project?.files.length === 0 ? (
+=======
+          className="p-2 bg-[var(--surface-elevated)] border-b border-[var(--border-hairline)] flex items-center gap-1.5 shrink-0"
+        >
+          {creatingType === 'folder' ? (
+            <FolderPlus className="w-4 h-4 text-[#FBC02D] shrink-0" />
+          ) : (
+            <FilePlus className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
+          )}
+          <input
+            type="text"
+            value={newItemPath}
+            onChange={(e) => setNewItemPath(e.target.value)}
+            autoFocus
+            disabled={busyAction}
+            placeholder={creatingType === 'folder' ? 'Folder path (e.g. src/utils)' : 'File path (e.g. src/auth/token.ts)'}
+            className="flex-1 h-6 px-1.5 text-xs font-mono rounded bg-[var(--surface-canvas)] border border-[var(--border-strong)] text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
+          />
+          <button
+            type="submit"
+            disabled={busyAction || !newItemPath.trim()}
+            className="h-6 px-2 text-[10px] font-semibold rounded bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-40"
+          >
+            OK
+          </button>
+          <button
+            type="button"
+            onClick={() => setCreatingType(null)}
+            className="h-6 px-1.5 text-[10px] rounded text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+          >
+            Cancel
+          </button>
+        </form>
+      )}
+
+      {/* File Tree List */}
+      <div className="flex-1 overflow-y-auto p-1.5 space-y-0.5">
+        {project?.files.length === 0 ? (
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           <div className="p-4 text-center text-xs text-[var(--ink-muted)]">
             <p>No files in project.</p>
             <button

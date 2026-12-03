@@ -11,7 +11,11 @@ interface OfflineIndicatorProps {
   authExpired?: boolean;
   onSyncNow?: () => void;
   onOpenConflicts?: () => void;
+<<<<<<< HEAD
   onReconnectCloud?: () => void;
+=======
+  onReconnectFirebase?: () => void;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 
 export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({
@@ -22,7 +26,11 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({
   authExpired = false,
   onSyncNow,
   onOpenConflicts,
+<<<<<<< HEAD
   onReconnectCloud,
+=======
+  onReconnectFirebase,
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }) => {
   const { isOnline, pendingSyncCount } = useOnlineStatus();
   const effectiveStatus: SyncStateStatus =
@@ -75,7 +83,11 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({
           : isConflict
           ? `${conflictCount} cloud sync conflict${conflictCount === 1 ? '' : 's'} awaiting resolution`
           : authExpired
+<<<<<<< HEAD
           ? 'Supabase cloud session expired — reconnect to resume sync'
+=======
+          ? 'Firebase session expired — reconnect to resume cloud sync'
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           : isError && lastError
           ? `Sync Error: ${lastError}`
           : `${pendingSyncCount} offline change${pendingSyncCount === 1 ? '' : 's'} pending sync`}
@@ -91,10 +103,17 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({
         </button>
       )}
 
+<<<<<<< HEAD
       {authExpired && isOnline && onReconnectCloud && (
         <button
           type="button"
           onClick={onReconnectCloud}
+=======
+      {authExpired && isOnline && onReconnectFirebase && (
+        <button
+          type="button"
+          onClick={onReconnectFirebase}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           className="h-6 px-2.5 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] inline-flex items-center gap-1 text-[11px] font-medium transition-colors"
         >
           <KeyRound className="w-3 h-3" />

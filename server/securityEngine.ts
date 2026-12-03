@@ -1,5 +1,8 @@
 import crypto from 'node:crypto';
+<<<<<<< HEAD
 import path from 'node:path';
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import type { RepoFile, SecurityFinding, Severity } from '../src/types/devmind.ts';
 
 interface SecretPattern {
@@ -218,6 +221,7 @@ export function scanRepositorySecurity(projectId: string, files: RepoFile[]): Se
   };
   return findings.sort((a, b) => order[a.severity] - order[b.severity]);
 }
+<<<<<<< HEAD
 
 const RESERVED_WIN_NAMES = new Set([
   'con', 'prn', 'aux', 'nul',
@@ -396,3 +400,5 @@ export function isAllowedTerminalDirectory(candidateDir: string, extraRoots: str
     return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
   });
 }
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca

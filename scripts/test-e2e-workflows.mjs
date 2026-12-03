@@ -248,6 +248,7 @@ async function runSuite() {
       });
       assert.equal(del.status, 200);
       assert.ok(!del.json.project.files.some((f) => f.path === 'src/utils.ts'));
+<<<<<<< HEAD
 
       // Large multi-file workspace (>16 MB JSON payload, e.g. 143 text files) imports cleanly
       const largeContent = 'export const errMsg = "SAMPLE_ERROR_LINE";\n'.repeat(3000); // ~126 KB per file -> ~18 MB for 143 files
@@ -266,6 +267,8 @@ async function runSuite() {
       assert.equal(largeCreated.status, 201, `Expected 201 for 18MB import, got ${largeCreated.status}: ${largeCreated.json?.error}`);
       const delProj = await apiRequest(baseUrl, 'DELETE', `/api/v1/projects/${largeCreated.json.project.id}`, { token });
       assert.equal(delProj.status, 200);
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     });
 
     await test('Security Center detects CWE issues in repository files', async () => {
@@ -385,6 +388,7 @@ async function runSuite() {
       assert.ok(debug.json?.analysis?.rootCause);
     });
 
+<<<<<<< HEAD
     await test('Laptop LLM Profile, Model Activation & Full Bug Audit return step-by-step fix guidance', async () => {
       const profileRes = await apiRequest(baseUrl, 'GET', '/api/v1/ai/laptop-profile', { token });
       assert.equal(profileRes.status, 200);
@@ -418,6 +422,8 @@ async function runSuite() {
       assert.ok(firstBug.fixPrompt);
     });
 
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     await test('Policy Engine enforces immutable access_secrets guard, Budget & Audit endpoints work', async () => {
       const forbidden = await apiRequest(baseUrl, 'PUT', '/api/v1/policies/access_secrets', {
         token,
@@ -455,6 +461,7 @@ async function runSuite() {
       assert.equal(cdRes.status, 200);
       assert.equal(cdRes.json.exitCode, 0);
       assert.ok(cdRes.json.stdout.includes('Current directory'));
+<<<<<<< HEAD
 
       // Test persistent VS Code-style system shell profiles, live SSE stream, input, guard & cleanup
       const profRes = await apiRequest(baseUrl, 'GET', '/api/v1/terminal/profiles', { token });
@@ -503,6 +510,8 @@ async function runSuite() {
 
       const killRes = await apiRequest(baseUrl, 'DELETE', `/api/v1/terminal/sessions/${termId}`, { token });
       assert.equal(killRes.status, 200);
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     });
 
     await test('Open VSX Live Marketplace search endpoint responds', async () => {
@@ -513,6 +522,7 @@ async function runSuite() {
       assert.ok(Array.isArray(vsxRes.json.extensions));
     });
 
+<<<<<<< HEAD
     await test('LLM config update activates API key & recovers from token-affordability 402 limit', async () => {
       let seenMaxTokens = [];
       const mockLlmServer = http.createServer((req, res) => {
@@ -796,6 +806,8 @@ async function runSuite() {
       await apiRequest(baseUrl, 'DELETE', `/api/v1/local-profiles/${lockedId}`, { token });
     });
 
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     await test('State persists cleanly to writable %APPDATA%-equivalent directory & Logout revokes session', async () => {
       const stateFile = path.join(tmpDataDir, 'devmind-state.json');
       assert.ok(fs.existsSync(stateFile), 'devmind-state.json not written to DEVMIND_DATA_DIR');

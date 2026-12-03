@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+=======
+import React, { useMemo, useRef, useState } from 'react';
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import {
   AlertCircle,
   Bot,
@@ -28,12 +32,16 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react';
+<<<<<<< HEAD
 import {
   DEFAULT_PROVIDER_ENDPOINTS,
   detectProviderFromApiKey,
   devmindApi,
   type ProviderPreset,
 } from '../services/api';
+=======
+import { devmindApi, type ProviderPreset } from '../services/api';
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import type {
   AgentTask,
   AiProvenance,
@@ -45,8 +53,11 @@ import type {
   PublicUserSession,
   TaskPriority,
 } from '../types/devmind';
+<<<<<<< HEAD
 import { ChatMarkdown } from './ChatMarkdown';
 import { computeDiffStats } from '../utils/diffStats';
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
 interface AiWorkspacePanelProps {
   session: PublicUserSession;
@@ -54,8 +65,11 @@ interface AiWorkspacePanelProps {
   tasks: AgentTask[];
   chatMessages: ChatMessage[];
   streamingReply?: { content: string; provenance: AiProvenance; modelUsed: string } | null;
+<<<<<<< HEAD
   tasksTabSignal?: number;
   chatTabSignal?: number;
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   onChangeAiRoutingMode?: (mode: AiRoutingMode) => Promise<void>;
   onUpdateSession?: (session: PublicUserSession) => void;
   onCreateTask: (
@@ -63,7 +77,11 @@ interface AiWorkspacePanelProps {
     description: string,
     executionMode: 'approval' | 'direct',
     priority: TaskPriority
+<<<<<<< HEAD
   ) => Promise<AgentTask | void>;
+=======
+  ) => Promise<void>;
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   onDecideApproval: (approvalId: string, decision: 'approve' | 'reject') => Promise<void>;
   onRollbackTask: (taskId: string) => Promise<void>;
   onCancelTask: (taskId: string) => Promise<void>;
@@ -91,11 +109,16 @@ function getAiStatus(session: PublicUserSession) {
   if (llm.configured && llm.model) {
     return { label: `${llm.model}`, tone: 'text-[var(--status-success)]', ready: true };
   }
+<<<<<<< HEAD
   if (session.aiRoutingMode === 'online') {
     return { label: 'API Key Needed', tone: 'text-[var(--status-warning)]', ready: false };
   }
   if (session.aiRoutingMode === 'local' || session.localAi?.enabled) {
     return { label: 'Local AST', tone: 'text-[var(--status-success)]', ready: true };
+=======
+  if (session.aiRoutingMode === 'local' || session.localAi?.enabled) {
+    return { label: 'Local Rules / AST', tone: 'text-[var(--status-success)]', ready: true };
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }
   return { label: 'API Key Required', tone: 'text-[var(--status-warning)]', ready: false };
 }
@@ -106,8 +129,11 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
   tasks,
   chatMessages,
   streamingReply = null,
+<<<<<<< HEAD
   tasksTabSignal = 0,
   chatTabSignal = 0,
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   onChangeAiRoutingMode,
   onUpdateSession,
   onCreateTask,
@@ -128,17 +154,24 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [routingChanging, setRoutingChanging] = useState(false);
+<<<<<<< HEAD
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [configOpen, setConfigOpen] = useState(false);
   const [providerSelect, setProviderSelect] = useState<LlmProviderId>(session.llm?.provider || 'openai');
   const [modelInput, setModelInput] = useState(session.llm?.model || 'gpt-4o-mini');
   const [baseUrlInput, setBaseUrlInput] = useState(session.llm?.baseUrl || 'https://api.openai.com/v1');
+=======
+  const [configOpen, setConfigOpen] = useState(false);
+  const [providerSelect, setProviderSelect] = useState<LlmProviderId>(session.llm?.provider || 'openai');
+  const [modelInput, setModelInput] = useState(session.llm?.model || 'gpt-4o-mini');
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [showApiKey, setShowApiKey] = useState(false);
   const [savingConfig, setSavingConfig] = useState(false);
   const [configSuccess, setConfigSuccess] = useState<string | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
+<<<<<<< HEAD
   useEffect(() => {
     if (session.llm?.provider) setProviderSelect(session.llm.provider);
     if (session.llm?.model) setModelInput(session.llm.model);
@@ -157,6 +190,8 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
     }
   }, [chatTabSignal]);
 
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const safeTasks = Array.isArray(tasks) ? tasks : [];
   const safeChat = Array.isArray(chatMessages) ? chatMessages : [];
   const aiStatus = getAiStatus(session as Parameters<typeof getAiStatus>[0]);
@@ -171,12 +206,17 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
   const handleSaveApiKey = async (e: React.FormEvent) => {
     e.preventDefault();
     const key = apiKeyInput.trim();
+<<<<<<< HEAD
     if (!key && providerSelect !== 'ollama' && !session.llm?.hasApiKey) {
+=======
+    if (!key && providerSelect !== 'ollama') {
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       setError('Please enter a valid API key.');
       return;
     }
     setSavingConfig(true);
     setError(null);
+<<<<<<< HEAD
     setConfigSuccess(null);
     try {
       const defaults = DEFAULT_PROVIDER_ENDPOINTS[providerSelect] ?? DEFAULT_PROVIDER_ENDPOINTS.openai;
@@ -210,6 +250,30 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
         setConfigOpen(false);
         setConfigSuccess(null);
       }, 1000);
+=======
+    try {
+      const defaultBases: Record<LlmProviderId, string> = {
+        openai: 'https://api.openai.com/v1',
+        openrouter: 'https://openrouter.ai/api/v1',
+        anthropic: 'https://api.anthropic.com/v1',
+        groq: 'https://api.groq.com/openai/v1',
+        deepseek: 'https://api.deepseek.com/v1',
+        ollama: 'http://localhost:11434/v1',
+        custom: 'https://api.openai.com/v1',
+      };
+      const res = await devmindApi.updateLlmConfig({
+        provider: providerSelect,
+        baseUrl: defaultBases[providerSelect] || 'https://api.openai.com/v1',
+        model: modelInput.trim() || 'gpt-4o-mini',
+        apiKey: key,
+      });
+      if (onUpdateSession) onUpdateSession(res.session);
+      setConfigSuccess(`Connected to ${modelInput.trim() || 'AI Model'}!`);
+      setTimeout(() => {
+        setConfigOpen(false);
+        setConfigSuccess(null);
+      }, 1200);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to connect API key.');
     } finally {
@@ -217,6 +281,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
     }
   };
 
+<<<<<<< HEAD
   const handleClearApiKey = async () => {
     setSavingConfig(true);
     setError(null);
@@ -239,6 +304,8 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
     }
   };
 
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const filteredTasks = useMemo(() => {
     if (priorityFilter === 'all') return safeTasks;
     return safeTasks.filter((t) => (t.priority || 'medium') === priorityFilter);
@@ -246,6 +313,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
 
   const handleRoutingChange = async (mode: AiRoutingMode) => {
     if (!onChangeAiRoutingMode) return;
+<<<<<<< HEAD
     setError(null);
     setRoutingChanging(true);
     try {
@@ -258,6 +326,10 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
     } finally {
       setRoutingChanging(false);
     }
+=======
+    setRoutingChanging(true);
+    try { await onChangeAiRoutingMode(mode); } catch { /* ignore */ } finally { setRoutingChanging(false); }
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   };
 
   const handleTaskSubmit = async (e: React.FormEvent) => {
@@ -268,12 +340,17 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
     setSubmitting(true);
     try {
       const title = trimmed.length > 70 ? `${trimmed.slice(0, 67)}...` : trimmed;
+<<<<<<< HEAD
       const created = await onCreateTask(title, trimmed, executionMode, priority);
       if (created && created.status === 'failed' && created.errorMessage) {
         setError(created.errorMessage);
       } else {
         setTaskPrompt('');
       }
+=======
+      await onCreateTask(title, trimmed, executionMode, priority);
+      setTaskPrompt('');
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to execute engineering task.');
     } finally {
@@ -314,6 +391,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
       {/* Glassmorphic AI Header */}
       <div className="shrink-0 px-3 pt-3 pb-2 border-b border-[var(--border-hairline)] apple-vibrancy space-y-2">
         {/* Title row */}
+<<<<<<< HEAD
         <div className="flex items-center justify-between gap-2 min-w-0">
           <div className="flex items-center gap-1.5 min-w-0">
             <div className="w-6 h-6 rounded-lg liquid-hero flex items-center justify-center shrink-0">
@@ -340,6 +418,29 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
             >
               {aiStatus.ready ? <Zap className="w-2.5 h-2.5 shrink-0" /> : <WifiOff className="w-2.5 h-2.5 shrink-0" />}
               <span className="truncate">{aiStatus.ready ? aiStatus.label : 'Setup needed'}</span>
+=======
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-lg liquid-hero flex items-center justify-center shrink-0">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+            </div>
+            <span className="text-xs font-semibold text-[var(--ink-primary)] text-heading">AI Copilot</span>
+          </div>
+          {/* Actions & AI status chip */}
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setConfigOpen((v) => !v)}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--accent-primary)] transition-all"
+              title="Configure Model & API Key"
+            >
+              <Key className="w-2.5 h-2.5 text-[var(--accent-primary)]" />
+              <span>{session.llm?.configured ? 'API Connected' : 'Enter API Key'}</span>
+            </button>
+            <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium liquid-chip ${aiStatus.tone}`}>
+              {aiStatus.ready ? <Zap className="w-2.5 h-2.5" /> : <WifiOff className="w-2.5 h-2.5" />}
+              <span>{aiStatus.ready ? aiStatus.label : 'Setup needed'}</span>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             </div>
           </div>
         </div>
@@ -369,15 +470,25 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                   onChange={(e) => {
                     const p = e.target.value as LlmProviderId;
                     setProviderSelect(p);
+<<<<<<< HEAD
                     const def = DEFAULT_PROVIDER_ENDPOINTS[p];
                     if (def) {
                       setModelInput(def.model);
                       setBaseUrlInput(def.baseUrl);
                     }
+=======
+                    if (p === 'openai') setModelInput('gpt-4o-mini');
+                    if (p === 'anthropic') setModelInput('claude-sonnet-4-20250514');
+                    if (p === 'groq') setModelInput('llama-3.3-70b-versatile');
+                    if (p === 'deepseek') setModelInput('deepseek-chat');
+                    if (p === 'openrouter') setModelInput('openai/gpt-4o-mini');
+                    if (p === 'ollama') setModelInput('qwen2.5-coder:7b');
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                   }}
                   className="w-full h-7 px-2 text-xs rounded bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
                 >
                   <option value="openai">OpenAI</option>
+<<<<<<< HEAD
                   <option value="openrouter">OpenRouter</option>
                   <option value="gemini">Google Gemini</option>
                   <option value="groq">Groq (Ultra-Fast)</option>
@@ -385,6 +496,13 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                   <option value="anthropic">Anthropic Claude</option>
                   <option value="ollama">Ollama (Local)</option>
                   <option value="custom">Custom OpenAI-Compatible</option>
+=======
+                  <option value="groq">Groq (Ultra-Fast)</option>
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="anthropic">Anthropic Claude</option>
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="ollama">Ollama (Local)</option>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                 </select>
               </div>
 
@@ -402,14 +520,19 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
 
             <div>
               <label className="text-[10px] font-medium text-[var(--ink-muted)] block mb-1">
+<<<<<<< HEAD
                 {providerSelect === 'ollama'
                   ? 'Host (Optional)'
                   : `${providerSelect.toUpperCase()} API Key${session.llm?.hasApiKey ? ` (Saved: ${session.llm.maskedKey})` : ''}`}
+=======
+                {providerSelect === 'ollama' ? 'Host (Optional)' : `${providerSelect.toUpperCase()} API Key`}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               </label>
               <div className="relative">
                 <input
                   type={showApiKey ? 'text' : 'password'}
                   value={apiKeyInput}
+<<<<<<< HEAD
                   onChange={(e) => {
                     const nextKey = e.target.value;
                     setApiKeyInput(nextKey);
@@ -430,6 +553,10 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                       ? 'Leave blank to keep saved key, or paste new key'
                       : 'sk-... / sk-or-... / AIza...'
                   }
+=======
+                  onChange={(e) => setApiKeyInput(e.target.value)}
+                  placeholder={providerSelect === 'ollama' ? 'http://localhost:11434' : 'sk-...'}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                   className="w-full h-7 pl-2 pr-7 text-xs font-mono rounded bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
                 />
                 <button
@@ -442,6 +569,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
               </div>
             </div>
 
+<<<<<<< HEAD
             {providerSelect === 'custom' && (
               <div>
                 <label className="text-[10px] font-medium text-[var(--ink-muted)] block mb-1">Base URL</label>
@@ -455,6 +583,8 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
               </div>
             )}
 
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             {configSuccess && (
               <div className="text-[11px] text-[var(--status-success)] flex items-center gap-1 font-medium">
                 <Check className="w-3 h-3" />
@@ -462,6 +592,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
               </div>
             )}
 
+<<<<<<< HEAD
             <div className="flex items-center justify-between gap-2 pt-1">
               <div>
                 {(session.llm?.configured || session.llm?.hasApiKey) && (
@@ -492,6 +623,24 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                   Verify &amp; Save
                 </button>
               </div>
+=======
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setConfigOpen(false)}
+                className="h-6 px-2.5 text-[11px] rounded text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingConfig}
+                className="h-6 px-3 text-[11px] font-semibold rounded bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-40 inline-flex items-center gap-1"
+              >
+                {savingConfig && <Loader2 className="w-3 h-3 animate-spin" />}
+                Connect & Save
+              </button>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             </div>
           </form>
         )}
@@ -567,6 +716,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
       </div>
 
       {error && (
+<<<<<<< HEAD
         <div className="mx-3 mt-2.5 px-3 py-2 rounded-xl border border-[var(--status-danger)]/40 bg-[var(--status-danger)]/10 text-xs text-[var(--status-danger)] space-y-2 shrink-0">
           <div className="flex items-start justify-between gap-2">
             <span className="break-words leading-relaxed">{error}</span>
@@ -597,6 +747,13 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
               )}
             </div>
           )}
+=======
+        <div className="mx-3 mt-2.5 px-3 py-2 rounded-xl border border-[var(--status-danger)]/40 bg-[var(--status-danger)]/10 text-xs text-[var(--status-danger)] flex items-center justify-between gap-2 shrink-0">
+          <span className="truncate">{error}</span>
+          <button type="button" onClick={() => setError(null)} className="text-[11px] underline shrink-0">
+            Close
+          </button>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         </div>
       )}
 
@@ -650,6 +807,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                       <div className="mt-1 flex items-center gap-2 text-[11px] font-mono text-[var(--ink-muted)]">
                         <span>{task.status.replace('_', ' ')}</span>
                         <span>·</span>
+<<<<<<< HEAD
                         <span
                           title={
                             task.executionMode === 'direct' && task.status === 'awaiting_approval'
@@ -663,6 +821,9 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                             ? 'Direct (Policy Gate)'
                             : 'Direct Apply'}
                         </span>
+=======
+                        <span>{task.executionMode === 'approval' ? 'Approval Gate' : 'Direct Apply'}</span>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                         <span>·</span>
                         <span className="tabular-nums">${task.actualCostUsd.toFixed(4)}</span>
                       </div>
@@ -694,6 +855,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                     {/* Proposed / Applied File Patches */}
                     {task.changes.length > 0 && (
                       <div className="px-3 py-2 space-y-1 border-b border-[var(--border-hairline)]">
+<<<<<<< HEAD
                         {task.changes.map((chg) => {
                           const stats = computeDiffStats(chg.diffText || '');
                           return (
@@ -719,6 +881,24 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                             </button>
                           );
                         })}
+=======
+                        {task.changes.map((chg) => (
+                          <button
+                            key={chg.id}
+                            type="button"
+                            onClick={() => onOpenDiff(chg)}
+                            className="w-full px-2 py-1 rounded-[3px] bg-[var(--surface-canvas)] hover:bg-[var(--surface-hover)] border border-[var(--border-hairline)] flex items-center justify-between gap-2 text-[11px] transition-colors"
+                          >
+                            <span className="inline-flex items-center gap-1.5 font-mono text-[var(--ink-primary)] truncate">
+                              <FileDiff className="w-3 h-3 text-[var(--accent-primary)] shrink-0" />
+                              {chg.filePath}
+                            </span>
+                            <span className="text-[10px] font-mono text-[var(--ink-muted)] shrink-0">
+                              {chg.status}
+                            </span>
+                          </button>
+                        ))}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                       </div>
                     )}
 
@@ -753,6 +933,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                       </div>
                     )}
 
+<<<<<<< HEAD
                     {/* Final Report / Error Details / Rollback Actions */}
                     {task.status === 'failed' && task.errorMessage && (
                       <div className="px-3 py-2 border-b border-[var(--border-hairline)] bg-[var(--status-danger)]/10 text-[11px] text-[var(--status-danger)] break-words leading-relaxed">
@@ -776,6 +957,12 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                     <div className="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
                       <span className="text-[var(--ink-secondary)] truncate">
                         {task.finalReport?.summary || (task.status === 'failed' ? 'Failed' : 'Ready')}
+=======
+                    {/* Final Report / Rollback Actions */}
+                    <div className="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-[var(--ink-secondary)] truncate">
+                        {task.finalReport?.summary || task.errorMessage || 'Ready'}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                       </span>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {task.rollbackSnapshot && !task.rollbackSnapshot.restored && (
@@ -923,6 +1110,7 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                             </span>
                           )}
                           {msg.tokensUsed ? <span className="tabular-nums">{msg.tokensUsed} tok</span> : null}
+<<<<<<< HEAD
                           {msg.role === 'assistant' && (
                             <button
                               type="button"
@@ -952,6 +1140,11 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                       ) : (
                         <div className="whitespace-pre-wrap">{msg.content}</div>
                       )}
+=======
+                        </span>
+                      </div>
+                      <div className="whitespace-pre-wrap">{msg.content}</div>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                       {msg.citations && msg.citations.length > 0 && (
                         <div className="mt-2 pt-2 border-t border-[var(--border-hairline)] flex flex-wrap gap-1.5">
                           {msg.citations.map((cit, i) => (
@@ -977,7 +1170,11 @@ export const AiWorkspacePanel: React.FC<AiWorkspacePanelProps> = ({
                         {PROVENANCE_LABEL[streamingReply.provenance].text} · Streaming
                       </span>
                     </div>
+<<<<<<< HEAD
                     <ChatMarkdown content={streamingReply.content || '...'} />
+=======
+                    <div className="whitespace-pre-wrap">{streamingReply.content || '...'}</div>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                   </div>
                 )}
               </>

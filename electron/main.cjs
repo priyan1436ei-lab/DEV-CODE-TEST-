@@ -264,20 +264,33 @@ function isAllowedAuthPopupUrl(rawUrl) {
   if (!rawUrl || rawUrl === 'about:blank') return true;
   try {
     const parsed = new URL(rawUrl);
+<<<<<<< HEAD
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     const host = parsed.hostname.toLowerCase();
     return (
       host === '127.0.0.1' ||
       host === 'localhost' ||
       host === 'accounts.google.com' ||
+<<<<<<< HEAD
       host === 'github.com' ||
       host.endsWith('.supabase.co')
+=======
+      host === 'apis.google.com' ||
+      host === 'github.com' ||
+      host.endsWith('.firebaseapp.com') ||
+      host.endsWith('.web.app') ||
+      host.endsWith('.googleusercontent.com') ||
+      host.endsWith('.gstatic.com')
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     );
   } catch {
     return false;
   }
 }
 
+<<<<<<< HEAD
 function assertTrustedIpcSender(event) {
   const frameUrl = event?.senderFrame?.url || '';
   try {
@@ -296,6 +309,8 @@ function assertTrustedIpcSender(event) {
   throw new Error('Blocked IPC call from untrusted renderer origin.');
 }
 
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 function base64UrlEncode(buffer) {
   return buffer
     .toString('base64')
@@ -584,6 +599,7 @@ ipcMain.handle('system:info', () => ({
 }));
 
 // OS-Backed Encrypted Credential Vault (safeStorage — zero plaintext secrets)
+<<<<<<< HEAD
 ipcMain.handle('vault:is-available', (event) => {
   assertTrustedIpcSender(event);
   return isVaultAvailable();
@@ -591,6 +607,11 @@ ipcMain.handle('vault:is-available', (event) => {
 
 ipcMain.handle('vault:get', (event, key) => {
   assertTrustedIpcSender(event);
+=======
+ipcMain.handle('vault:is-available', () => isVaultAvailable());
+
+ipcMain.handle('vault:get', (_event, key) => {
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   assertValidVaultKey(key);
   if (!isVaultAvailable()) return null;
   const vault = readEncryptedVault();
@@ -603,8 +624,12 @@ ipcMain.handle('vault:get', (event, key) => {
   }
 });
 
+<<<<<<< HEAD
 ipcMain.handle('vault:set', (event, key, value) => {
   assertTrustedIpcSender(event);
+=======
+ipcMain.handle('vault:set', (_event, key, value) => {
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   assertValidVaultKey(key);
   if (typeof value !== 'string') {
     throw new Error('Vault value must be a string.');
@@ -618,8 +643,12 @@ ipcMain.handle('vault:set', (event, key, value) => {
   return true;
 });
 
+<<<<<<< HEAD
 ipcMain.handle('vault:delete', (event, key) => {
   assertTrustedIpcSender(event);
+=======
+ipcMain.handle('vault:delete', (_event, key) => {
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   assertValidVaultKey(key);
   const vault = readEncryptedVault();
   if (key in vault) {
@@ -630,6 +659,7 @@ ipcMain.handle('vault:delete', (event, key) => {
 });
 
 // Network Connectivity, Desktop OAuth PKCE & Diagnostics
+<<<<<<< HEAD
 ipcMain.handle('network:is-online', (event) => {
   assertTrustedIpcSender(event);
   return checkElectronOnline();
@@ -665,6 +695,33 @@ ipcMain.handle('diagnostics:get-info', (event) => {
     recentLogs: [],
   };
 });
+=======
+ipcMain.handle('network:is-online', () => checkElectronOnline());
+
+ipcMain.handle('auth:google-pkce', async (_event, options) => {
+  return runGoogleSystemBrowserPkceFlow(options || {});
+});
+
+ipcMain.handle('auth:get-desktop-oauth-status', () => ({
+  pkceConfigured: Boolean(String(process.env.GOOGLE_DESKTOP_OAUTH_CLIENT_ID || '').trim()),
+  windowOrigin: backendPort ? `http://localhost:${backendPort}` : 'http://localhost',
+  callbackStrategy: String(process.env.GOOGLE_DESKTOP_OAUTH_CLIENT_ID || '').trim()
+    ? 'system-browser-pkce'
+    : 'localhost-firebase-popup',
+}));
+
+ipcMain.handle('diagnostics:get-info', () => ({
+  userDataPath: app.getPath('userData'),
+  userDataDir: app.getPath('userData'),
+  dataDir: backendDataDir || path.join(app.getPath('userData'), 'data'),
+  startupLogPath: getStartupLogFile(),
+  backendPort: backendPort || 0,
+  vaultAvailable: isVaultAvailable(),
+  safeStorageAvailable: isVaultAvailable(),
+  isPackaged: app.isPackaged,
+  recentLogs: [],
+}));
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
 app.on('second-instance', () => {
   if (mainWindow) {

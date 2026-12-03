@@ -90,7 +90,10 @@ export class HybridAiRouter {
     systemInstruction: string;
     prompt: string;
     jsonContractDescription: string;
+<<<<<<< HEAD
     fallbackOnNonJson?: (rawText: string) => T;
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }): Promise<RoutedJsonResult<T>> {
     const fullSystem = `${params.systemInstruction}\n\nSTRICT OUTPUT FORMAT:\nReturn ONLY a valid JSON object matching this exact schema (no prose before or after JSON):\n${params.jsonContractDescription}`;
     const res = await this.ollama.chat({
@@ -103,6 +106,7 @@ export class HybridAiRouter {
       formatJson: true,
     });
 
+<<<<<<< HEAD
     let parsed: T;
     try {
       parsed = extractJsonObject<T>(res.text);
@@ -113,6 +117,9 @@ export class HybridAiRouter {
         throw parseErr;
       }
     }
+=======
+    const parsed = extractJsonObject<T>(res.text);
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     this.gateway.ledger.tokensUsed += res.promptTokens + res.completionTokens;
     this.gateway.ledger.totalModelCalls += 1;
     this.gateway.ledger.recentRecords.unshift({
@@ -150,7 +157,10 @@ export class HybridAiRouter {
     prompt: string;
     jsonContractDescription: string;
     complexity?: TaskComplexity;
+<<<<<<< HEAD
     fallbackOnNonJson?: (rawText: string) => T;
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }): Promise<RoutedJsonResult<T>> {
     const { ctx } = params;
 
@@ -171,7 +181,10 @@ export class HybridAiRouter {
         prompt: params.prompt,
         jsonContractDescription: params.jsonContractDescription,
         complexity: params.complexity,
+<<<<<<< HEAD
         fallbackOnNonJson: params.fallbackOnNonJson,
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       });
       return {
         ...res,
@@ -189,7 +202,10 @@ export class HybridAiRouter {
           prompt: params.prompt,
           jsonContractDescription: params.jsonContractDescription,
           complexity: params.complexity,
+<<<<<<< HEAD
           fallbackOnNonJson: params.fallbackOnNonJson,
+=======
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         });
         return {
           ...res,

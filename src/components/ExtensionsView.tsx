@@ -358,7 +358,11 @@ export const ExtensionsView: React.FC<ExtensionsViewProps> = ({
             </>
           ) : (
             <div className="flex items-center justify-between text-[11px] text-[var(--ink-muted)] pb-1 border-b border-[var(--border-hairline)]">
+<<<<<<< HEAD
               <span>Open VSX Registry</span>
+=======
+              <span>Open VSX Registry Registry</span>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               {openVsxLoading && <Loader2 className="w-3 h-3 animate-spin text-[var(--accent-primary)]" />}
             </div>
           )}
@@ -477,14 +481,23 @@ export const ExtensionsView: React.FC<ExtensionsViewProps> = ({
                         <button
                           type="button"
                           disabled={!ext.compatible || isBusy}
+<<<<<<< HEAD
                           onClick={() => {
                             setSelectedId(ext.manifest.id);
+=======
+                          onClick={() =>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                             runAction(
                               ext.manifest.id,
                               () => onInstall(ext.manifest.id),
                               `Installed ${ext.manifest.displayName}`
+<<<<<<< HEAD
                             );
                           }}
+=======
+                            )
+                          }
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                           className="h-6 px-2.5 text-[11px] font-medium rounded-[3px] bg-[var(--accent-primary)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
                           {isBusy ? '...' : 'Install'}
@@ -493,14 +506,23 @@ export const ExtensionsView: React.FC<ExtensionsViewProps> = ({
                         <button
                           type="button"
                           disabled={isBusy}
+<<<<<<< HEAD
                           onClick={() => {
                             setSelectedId(ext.manifest.id);
+=======
+                          onClick={() =>
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                             runAction(
                               ext.manifest.id,
                               () => onToggle(ext.manifest.id, !ext.enabled),
                               `${ext.enabled ? 'Disabled' : 'Enabled'} ${ext.manifest.displayName}`
+<<<<<<< HEAD
                             );
                           }}
+=======
+                            )
+                          }
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                           title={ext.enabled ? 'Disable extension' : 'Enable extension'}
                           className="h-6 px-2 text-[11px] font-medium rounded-[3px] border border-[var(--border-strong)] bg-[var(--surface-canvas)] text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-40 transition-colors"
                         >
@@ -847,7 +869,11 @@ export const ExtensionsView: React.FC<ExtensionsViewProps> = ({
               {detailTab === 'overview' && (
                 <>
                   {/* Lifecycle & Engine Metadata Strip */}
+<<<<<<< HEAD
                   <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+=======
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                     <div className="p-3 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]">
                       <div className="text-[11px] text-[var(--ink-muted)]">Engine Target</div>
                       <div className="mt-1 text-xs font-mono text-[var(--ink-primary)]">
@@ -868,6 +894,7 @@ export const ExtensionsView: React.FC<ExtensionsViewProps> = ({
                         {extensionDiagnostics.length} findings
                       </div>
                     </div>
+<<<<<<< HEAD
                     <div className="p-3 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] min-w-0">
                       <div className="text-[11px] text-[var(--ink-muted)]">Repository</div>
                       <div
@@ -878,6 +905,13 @@ export const ExtensionsView: React.FC<ExtensionsViewProps> = ({
                         <span className="truncate">
                           {selectedExtension.manifest.repositoryUrl.replace('https://', '')}
                         </span>
+=======
+                    <div className="p-3 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]">
+                      <div className="text-[11px] text-[var(--ink-muted)]">Repository</div>
+                      <div className="mt-1 text-xs font-mono text-[var(--ink-secondary)] truncate inline-flex items-center gap-1">
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                        {selectedExtension.manifest.repositoryUrl.replace('https://', '')}
+>>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                       </div>
                     </div>
                   </div>
