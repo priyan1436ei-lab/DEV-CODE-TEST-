@@ -1,17 +1,9 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
-<<<<<<< HEAD
-=======
-import { FIREBASE_PROJECT_ID, FIRESTORE_DATABASE_ID } from '../firebase';
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
 interface ErrorBoundaryState {
   hasError: boolean;
   message: string;
-<<<<<<< HEAD
-=======
-  isQuotaError: boolean;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 
 export class ErrorBoundary extends React.Component<
@@ -23,35 +15,14 @@ export class ErrorBoundary extends React.Component<
     this.state = {
       hasError: false,
       message: '',
-<<<<<<< HEAD
-=======
-      isQuotaError: false,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     };
   }
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     const raw = error?.message || 'Unexpected application error.';
-<<<<<<< HEAD
     return {
       hasError: true,
       message: raw,
-=======
-    const isQuotaError = raw.includes('Quota exceeded');
-    let friendly = raw;
-    try {
-      const parsed = JSON.parse(raw) as { error?: string; operationType?: string; path?: string };
-      if (parsed && parsed.error) {
-        friendly = `Firestore ${parsed.operationType || 'operation'} failed on ${parsed.path || 'database'}: ${parsed.error}`;
-      }
-    } catch {
-      // Plain error message
-    }
-    return {
-      hasError: true,
-      message: friendly,
-      isQuotaError,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     };
   }
 
@@ -64,11 +35,6 @@ export class ErrorBoundary extends React.Component<
       return this.props.children;
     }
 
-<<<<<<< HEAD
-=======
-    const upgradeUrl = `https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/firestore/databases/${FIRESTORE_DATABASE_ID}/data?openUpgradeDialog=true`;
-
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     return (
       <div className="min-h-screen w-full bg-[var(--surface-chrome)] text-[var(--ink-primary)] flex items-center justify-center p-6">
         <div className="w-full max-w-lg border border-[var(--border-strong)] rounded-[6px] bg-[var(--surface-elevated)] p-6 space-y-4 shadow-lg">
@@ -76,11 +42,7 @@ export class ErrorBoundary extends React.Component<
             <AlertTriangle className="w-5 h-5 text-[var(--status-danger)] shrink-0 mt-0.5" />
             <div>
               <h1 className="text-sm font-semibold text-[var(--ink-primary)]">
-<<<<<<< HEAD
                 Workspace Recovery Needed
-=======
-                {this.state.isQuotaError ? 'Firestore Daily Quota Exceeded' : 'Workspace Recovery Needed'}
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               </h1>
               <p className="text-xs text-[var(--ink-secondary)] mt-1 leading-relaxed break-words">
                 {this.state.message}
@@ -88,25 +50,6 @@ export class ErrorBoundary extends React.Component<
             </div>
           </div>
 
-<<<<<<< HEAD
-=======
-          {this.state.isQuotaError && (
-            <div className="p-3 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--surface-canvas)] text-xs text-[var(--ink-secondary)] space-y-1.5">
-              <p>
-                Free-tier daily Firestore read/write quotas reset the next day. Details are available under the Spark plan (Enterprise edition) at firebase.google.com/pricing#cloud-firestore.
-              </p>
-              <a
-                href={upgradeUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-block text-[var(--accent-primary)] hover:underline font-mono text-[11px]"
-              >
-                Open Firestore Database Upgrade Settings
-              </a>
-            </div>
-          )}
-
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
             <button
               type="button"

@@ -11,7 +11,6 @@
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Request, Response, NextFunction } from 'express';
-<<<<<<< HEAD
 import { validateOutboundServiceUrl } from './securityEngine.ts';
 
 // ── Env vars & runtime configuration ──────────────────────────────────────────
@@ -59,35 +58,12 @@ function getAdminClient(): SupabaseClient {
       throw new Error('[DevMind] SUPABASE_URL is missing. Configure it in .env or Settings.');
     }
     const key = runtimeServiceKey || runtimeAnonKey;
-=======
-
-// ── Env vars (set in .env, NOT exposed to Vite/frontend) ─────────────────────
-const SUPABASE_URL = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? '';
-const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
-const SUPABASE_ANON_KEY =
-  process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY ?? '';
-
-// Admin client — full DB access, bypasses RLS (server-side only)
-let _adminClient: SupabaseClient | null = null;
-
-function getAdminClient(): SupabaseClient {
-  if (!_adminClient) {
-    if (!SUPABASE_URL) {
-      throw new Error('[DevMind] SUPABASE_URL env var is missing. Set it in .env');
-    }
-    // Falls back to anon key if service role not configured (read-only mode)
-    const key = SUPABASE_SERVICE_KEY || SUPABASE_ANON_KEY;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     if (!key) {
       throw new Error(
         '[DevMind] Neither SUPABASE_SERVICE_ROLE_KEY nor SUPABASE_ANON_KEY is set.'
       );
     }
-<<<<<<< HEAD
     _adminClient = createClient(runtimeSupabaseUrl, key, {
-=======
-    _adminClient = createClient(SUPABASE_URL, key, {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       auth: {
         autoRefreshToken: false,
         persistSession: false,
@@ -99,11 +75,7 @@ function getAdminClient(): SupabaseClient {
 }
 
 export function isSupabaseConfigured(): boolean {
-<<<<<<< HEAD
   return Boolean(runtimeSupabaseUrl && (runtimeServiceKey || runtimeAnonKey));
-=======
-  return Boolean(SUPABASE_URL && (SUPABASE_SERVICE_KEY || SUPABASE_ANON_KEY));
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 
 // ── Token verification ────────────────────────────────────────────────────────
@@ -117,11 +89,7 @@ export interface VerifiedSupabaseUser {
 
 /**
  * Verify a Supabase access token (JWT).
-<<<<<<< HEAD
  * Works across web and Electron desktop sessions with zero domain restrictions.
-=======
- * Works for Electron EXE sessions — no authorized-domain checks.
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
  */
 export async function verifySupabaseToken(
   accessToken: string

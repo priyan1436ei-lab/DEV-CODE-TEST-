@@ -1,8 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-<<<<<<< HEAD
-=======
-import { onAuthStateChanged, type User } from 'firebase/auth';
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import {
   AlertCircle,
   AlertTriangle,
@@ -55,10 +51,6 @@ import { ProjectFileExplorer } from './components/ProjectFileExplorer';
 import { RepoBrainView } from './components/RepoBrainView';
 import { SecurityCenterView } from './components/SecurityCenterView';
 import { SettingsPolicyView } from './components/SettingsPolicyView';
-<<<<<<< HEAD
-=======
-import { auth, isFirestoreOfflineError, signInWithGoogle, signOutFirebase } from './firebase';
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import {
   devmindApi,
@@ -67,25 +59,6 @@ import {
   type ProviderPreset,
 } from './services/api';
 import {
-<<<<<<< HEAD
-=======
-  ensureUserProfile,
-  subscribeUserExtensions,
-  subscribeUserProfile,
-  subscribeUserProjects,
-  subscribeUserTaskRecords,
-  syncExtensionPrefToFirestore,
-  syncProjectSummaryToFirestore,
-  syncTaskRecordToFirestore,
-  updateTaskPriorityInFirestore,
-  updateUserProfilePrefs,
-  type FirestoreExtensionPref,
-  type FirestoreProjectSummary,
-  type FirestoreTaskRecord,
-  type FirestoreUserProfile,
-} from './services/firestoreSync';
-import {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   getPendingSyncFileKeys,
   offlineSaveFile,
   scanOfflineSecurityFindings,
@@ -96,33 +69,23 @@ import {
   subscribeSyncEngine,
   type SyncEngineSnapshot,
 } from './services/syncEngine';
-<<<<<<< HEAD
 import {
   getSupabaseUser,
   onSupabaseAuthStateChange,
   supabaseSignOut,
   type SupabaseUser,
 } from './services/supabaseAuth';
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import type {
   AgentTask,
   AiProvenance,
   AiRoutingMode,
   AuditLogEntry,
   ChatMessage,
-<<<<<<< HEAD
   CloudConnectionStatus,
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   CodeChange,
   CodeCitation,
   DebugAnalysis,
   ExtensionHostSnapshot,
-<<<<<<< HEAD
-=======
-  FirebaseConnectionStatus,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   PermissionLevel,
   PermissionPolicyRule,
   Project,
@@ -161,20 +124,8 @@ export function App() {
     }
   });
 
-<<<<<<< HEAD
   // Supabase Cloud Auth State
   const [supabaseUser, setSupabaseUser] = useState<SupabaseUser | null>(null);
-=======
-  // Firebase Auth & Firestore Cloud State
-  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
-  const [firebaseAuthReady, setFirebaseAuthReady] = useState(false);
-  const [cloudProfile, setCloudProfile] = useState<FirestoreUserProfile | null>(null);
-  const [loadingCloudProfile, setLoadingCloudProfile] = useState(false);
-  const [cloudExtensions, setCloudExtensions] = useState<FirestoreExtensionPref[]>([]);
-  const [cloudTasks, setCloudTasks] = useState<FirestoreTaskRecord[]>([]);
-  const [cloudProjects, setCloudProjects] = useState<FirestoreProjectSummary[]>([]);
-  const [firestoreError, setFirestoreError] = useState<Error | null>(null);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
   const [session, setSession] = useState<PublicUserSession | null>(null);
   const [booting, setBooting] = useState(true);
@@ -199,12 +150,9 @@ export function App() {
   const [screen, setScreen] = useState<ScreenId>('explorer');
   const [explorerOpen, setExplorerOpen] = useState(true);
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
-<<<<<<< HEAD
   const [tasksTabSignal, setTasksTabSignal] = useState(0);
   const [chatTabSignal, setChatTabSignal] = useState(0);
   const [textSearchSignal, setTextSearchSignal] = useState(0);
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const [bottomPanelCollapsed, setBottomPanelCollapsed] = useState(false);
   const [bottomTab, setBottomTab] = useState<'problems' | 'extensions' | 'audit' | 'terminal'>('problems');
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
@@ -237,11 +185,6 @@ export function App() {
 
   const activeProjectIdRef = useRef(activeProjectId);
   activeProjectIdRef.current = activeProjectId;
-<<<<<<< HEAD
-=======
-  const firebaseUidRef = useRef<string | null>(null);
-  firebaseUidRef.current = firebaseUser?.uid ?? null;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const sessionRef = useRef<PublicUserSession | null>(null);
   sessionRef.current = session;
   const projectsRef = useRef<Project[]>(projects);
@@ -254,29 +197,10 @@ export function App() {
   });
   const wasOnlineRef = useRef<boolean>(isOnline);
 
-<<<<<<< HEAD
-=======
-  // Propagate critical Firestore permission/quota errors to ErrorBoundary
-  if (firestoreError) {
-    throw firestoreError;
-  }
-
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const showToast = useCallback((text: string, tone: 'info' | 'error' = 'info') => {
     setToast({ text, tone });
   }, []);
 
-<<<<<<< HEAD
-=======
-  const handleCloudError = useCallback((err: unknown) => {
-    if (isFirestoreOfflineError(err)) {
-      console.warn('Firestore temporarily unreachable; continuing in local mode until reconnected.');
-      return;
-    }
-    setFirestoreError(err instanceof Error ? err : new Error(String(err)));
-  }, []);
-
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(null), 4000);
@@ -294,11 +218,7 @@ export function App() {
       setSyncingOffline(true);
       try {
         const snap = await runHybridSync({
-<<<<<<< HEAD
           supabaseUser,
-=======
-          firebaseUser,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           projects: projectsRef.current,
           tasks: tasksRef.current,
           force,
@@ -329,11 +249,7 @@ export function App() {
         setSyncingOffline(false);
       }
     },
-<<<<<<< HEAD
     [supabaseUser, isOnline, showToast, syncingOffline]
-=======
-    [firebaseUser, isOnline, showToast, syncingOffline]
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   );
 
   // Automatic sync recovery when connectivity transitions from offline -> online
@@ -346,7 +262,6 @@ export function App() {
     wasOnlineRef.current = isOnline;
   }, [isOnline, handleSyncOfflineQueue, showToast]);
 
-<<<<<<< HEAD
   // Listen to Supabase Auth state changes
   useEffect(() => {
     let cancelled = false;
@@ -361,96 +276,10 @@ export function App() {
     });
     return () => {
       cancelled = true;
-=======
-  // Listen to Firebase Auth state changes (never block offline startup or destroy local sessions)
-  useEffect(() => {
-    const offlineFallbackTimer = window.setTimeout(() => {
-      setFirebaseAuthReady(true);
-    }, 1800);
-
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      window.clearTimeout(offlineFallbackTimer);
-      setFirebaseUser(user);
-      setFirebaseAuthReady(true);
-      if (!user) {
-        setCloudProfile(null);
-        setCloudExtensions([]);
-        setCloudTasks([]);
-        setCloudProjects([]);
-        // Only clear session if it was a Firebase session that just logged out; preserve Supabase & Local sessions!
-        if (sessionRef.current && firebaseUidRef.current) {
-          setStoredSessionToken(null);
-          setSession(null);
-        }
-      }
-    });
-    return () => {
-      window.clearTimeout(offlineFallbackTimer);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       unsubscribe();
     };
   }, []);
 
-<<<<<<< HEAD
-=======
-  // Attach Firestore real-time listeners ONLY when Firebase auth is ready and user is authenticated
-  useEffect(() => {
-    if (!firebaseAuthReady || !firebaseUser) return;
-
-    let cancelled = false;
-    let unsubProfile: (() => void) | undefined;
-    let unsubExtensions: (() => void) | undefined;
-    let unsubTasks: (() => void) | undefined;
-    let unsubProjects: (() => void) | undefined;
-
-    setLoadingCloudProfile(true);
-    ensureUserProfile(firebaseUser, { theme: theme === 'light' ? 'light' : 'dark' })
-      .then((profile) => {
-        if (cancelled) return;
-        setCloudProfile(profile);
-        setLoadingCloudProfile(false);
-        setTheme(profile.theme);
-
-        unsubProfile = subscribeUserProfile(
-          firebaseUser.uid,
-          (nextProfile) => {
-            setCloudProfile(nextProfile);
-          },
-          handleCloudError
-        );
-        unsubExtensions = subscribeUserExtensions(
-          firebaseUser.uid,
-          (items) => setCloudExtensions(items),
-          handleCloudError
-        );
-        unsubTasks = subscribeUserTaskRecords(
-          firebaseUser.uid,
-          (items) => setCloudTasks(items),
-          handleCloudError
-        );
-        unsubProjects = subscribeUserProjects(
-          firebaseUser.uid,
-          (items) => setCloudProjects(items),
-          handleCloudError
-        );
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setLoadingCloudProfile(false);
-          handleCloudError(err);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-      unsubProfile?.();
-      unsubExtensions?.();
-      unsubTasks?.();
-      unsubProjects?.();
-    };
-  }, [firebaseAuthReady, firebaseUser, handleCloudError]);
-
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   // Apply Dark/Light and theme variants on root element
   useEffect(() => {
     const root = document.documentElement;
@@ -468,14 +297,7 @@ export function App() {
 
   const handleThemeChange = useCallback((nextTheme: StudioTheme) => {
     setTheme(nextTheme);
-<<<<<<< HEAD
   }, []);
-=======
-    if (firebaseUidRef.current) {
-      updateUserProfilePrefs(firebaseUidRef.current, { theme: nextTheme === 'light' ? 'light' : 'dark' }).catch(handleCloudError);
-    }
-  }, [handleCloudError]);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
   // Track Electron window maximize state
   useEffect(() => {
@@ -515,13 +337,10 @@ export function App() {
         setCommandPaletteOpen(false);
         setOpenMenu(null);
         setShortcutsHelpOpen((v) => !v);
-<<<<<<< HEAD
       } else if (hasMod && e.shiftKey && key === 'f') {
         e.preventDefault();
         setExplorerOpen(true);
         setTextSearchSignal((n) => n + 1);
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       } else if (hasMod && key === 'b') {
         e.preventDefault();
         setExplorerOpen((v) => !v);
@@ -614,7 +433,6 @@ export function App() {
     };
 
     void restoreSession();
-<<<<<<< HEAD
     const onSessionExpired = () => {
       if (cancelled) return;
       setStoredSessionToken(null);
@@ -627,12 +445,6 @@ export function App() {
       window.removeEventListener('devmind:session-expired', onSessionExpired);
     };
   }, [showToast]);
-=======
-    return () => {
-      cancelled = true;
-    };
-  }, []);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
   const refreshProjectData = useCallback(async (projectId: string) => {
     if (!projectId) return;
@@ -664,11 +476,7 @@ export function App() {
     setUsage(usageRes.usage);
     setAuditLogs(dedupeById(auditRes.auditLogs));
 
-<<<<<<< HEAD
     const preferredProjId = activeProjectIdRef.current || '';
-=======
-    const preferredProjId = activeProjectIdRef.current || cloudProfile?.activeProjectId || '';
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     const targetProject =
       uniqueProjects.find((p) => p.id === preferredProjId) || uniqueProjects[0] || null;
     if (targetProject) {
@@ -677,16 +485,8 @@ export function App() {
         setActiveFilePath(targetProject.files[0]?.path ?? null);
       }
       await refreshProjectData(targetProject.id);
-<<<<<<< HEAD
     }
   }, [refreshProjectData]);
-=======
-      if (firebaseUidRef.current) {
-        syncProjectSummaryToFirestore(firebaseUidRef.current, targetProject).catch(() => {});
-      }
-    }
-  }, [refreshProjectData, cloudProfile?.activeProjectId]);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
   useEffect(() => {
     if (!session) return;
@@ -827,15 +627,6 @@ export function App() {
     const found = projects.find((p) => p.id === projectId);
     setActiveFilePath(found?.files[0]?.path ?? null);
     await refreshProjectData(projectId);
-<<<<<<< HEAD
-=======
-    if (firebaseUidRef.current) {
-      updateUserProfilePrefs(firebaseUidRef.current, { activeProjectId: projectId }).catch(() => {});
-      if (found) {
-        syncProjectSummaryToFirestore(firebaseUidRef.current, found).catch(() => {});
-      }
-    }
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   };
 
   const handleOpenFileLine = (filePath: string, line = 1) => {
@@ -895,12 +686,6 @@ export function App() {
       ]);
       setSecurityFindings(dedupeById(secRes.findings));
       setExtensionHost(extRes.host);
-<<<<<<< HEAD
-=======
-      if (firebaseUidRef.current) {
-        syncProjectSummaryToFirestore(firebaseUidRef.current, res.project).catch(() => {});
-      }
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     },
     [activeProject, showToast]
   );
@@ -928,12 +713,6 @@ export function App() {
     setProjects((prev) => dedupeById(prev.map((p) => (p.id === res.project.id ? res.project : p))));
     const extRes = await devmindApi.getExtensionsHost(activeProject.id);
     setExtensionHost(extRes.host);
-<<<<<<< HEAD
-=======
-    if (firebaseUidRef.current) {
-      syncProjectSummaryToFirestore(firebaseUidRef.current, res.project).catch(() => {});
-    }
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     showToast(`Re-indexed ${res.project.architecture.totalSymbols} symbols.`);
   };
 
@@ -948,7 +727,6 @@ export function App() {
     setActiveProjectId(res.project.id);
     setActiveFilePath(res.project.files[0]?.path ?? null);
     await refreshProjectData(res.project.id);
-<<<<<<< HEAD
     setScreen('explorer');
     showToast(`Imported repository "${res.project.name}".`);
   };
@@ -957,62 +735,24 @@ export function App() {
   const handleInstallExtension = async (extensionId: string) => {
     const res = await devmindApi.installExtension(extensionId, activeProject?.id);
     setExtensionHost(res.host);
-=======
-    if (firebaseUidRef.current) {
-      syncProjectSummaryToFirestore(firebaseUidRef.current, res.project).catch(handleCloudError);
-      updateUserProfilePrefs(firebaseUidRef.current, { activeProjectId: res.project.id }).catch(() => {});
-    }
-    setScreen('explorer');
-    showToast(`Imported repository "${res.project.name}" and synced to Firestore.`);
-  };
-
-  // Extension Host Handlers (synced to Firestore per user)
-  const persistExtSnapshot = (host: ExtensionHostSnapshot, ids: string[]) => {
-    const uid = firebaseUidRef.current;
-    if (!uid) return;
-    for (const id of ids) {
-      const rec = host.extensions.find((e) => e.manifest.id === id);
-      if (rec) {
-        syncExtensionPrefToFirestore(uid, rec).catch(handleCloudError);
-      }
-    }
-  };
-
-  const handleInstallExtension = async (extensionId: string) => {
-    const res = await devmindApi.installExtension(extensionId, activeProject?.id);
-    setExtensionHost(res.host);
-    persistExtSnapshot(res.host, res.installedIds.length ? res.installedIds : [extensionId]);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     showToast(`Installed ${res.installedIds.join(', ')}`);
   };
 
   const handleUninstallExtension = async (extensionId: string, cascade = false) => {
     const res = await devmindApi.uninstallExtension(extensionId, cascade, activeProject?.id);
     setExtensionHost(res.host);
-<<<<<<< HEAD
-=======
-    persistExtSnapshot(res.host, res.uninstalledIds.length ? res.uninstalledIds : [extensionId]);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     showToast(`Uninstalled ${res.uninstalledIds.join(', ')}`);
   };
 
   const handleToggleExtension = async (extensionId: string, enabled: boolean) => {
     const res = await devmindApi.toggleExtension(extensionId, enabled, activeProject?.id);
     setExtensionHost(res.host);
-<<<<<<< HEAD
-=======
-    persistExtSnapshot(res.host, [extensionId]);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     showToast(`${enabled ? 'Enabled' : 'Disabled'} ${extensionId}`);
   };
 
   const handleActivateExtension = async (extensionId: string) => {
     const res = await devmindApi.activateExtension(extensionId, activeProject?.id);
     setExtensionHost(res.host);
-<<<<<<< HEAD
-=======
-    persistExtSnapshot(res.host, [extensionId]);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     showToast(`Activated ${extensionId}`);
   };
 
@@ -1032,23 +772,14 @@ export function App() {
     showToast(res.message);
   };
 
-<<<<<<< HEAD
   // Tasks, Approvals, Debugging, Chat, Policy
-=======
-  // Tasks, Approvals, Debugging, Chat, Policy (with Firestore persistence)
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const handleCreateTask = async (
     title: string,
     description: string,
     executionMode: 'approval' | 'direct',
     priority: TaskPriority
-<<<<<<< HEAD
   ): Promise<AgentTask | undefined> => {
     if (!activeProject) return undefined;
-=======
-  ) => {
-    if (!activeProject) return;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     const res = await devmindApi.createAgentTask({
       projectId: activeProject.id,
       title,
@@ -1058,12 +789,6 @@ export function App() {
     });
     setTasks((prev) => dedupeById([res.task, ...prev]));
     setProjects((prev) => dedupeById(prev.map((p) => (p.id === res.project.id ? res.project : p))));
-<<<<<<< HEAD
-=======
-    if (firebaseUidRef.current) {
-      syncTaskRecordToFirestore(firebaseUidRef.current, res.task, activeProject.name).catch(handleCloudError);
-    }
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     const [usageRes, secRes, extRes] = await Promise.all([
       devmindApi.getUsage(),
       devmindApi.getSecurityFindings(activeProject.id),
@@ -1072,10 +797,7 @@ export function App() {
     setUsage(usageRes.usage);
     setSecurityFindings(dedupeById(secRes.findings));
     setExtensionHost(extRes.host);
-<<<<<<< HEAD
     return res.task;
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   };
 
   const handleDecideApproval = async (approvalId: string, decision: 'approve' | 'reject') => {
@@ -1083,22 +805,13 @@ export function App() {
     setTasks((prev) => dedupeById(prev.map((t) => (t.id === res.task.id ? res.task : t))));
     setProjects((prev) => dedupeById(prev.map((p) => (p.id === res.project.id ? res.project : p))));
     setSecurityFindings(dedupeById(res.securityFindings));
-<<<<<<< HEAD
-=======
-    if (firebaseUidRef.current) {
-      syncTaskRecordToFirestore(firebaseUidRef.current, res.task, res.project.name).catch(() => {});
-    }
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     if (activeProject) {
       const extRes = await devmindApi.getExtensionsHost(activeProject.id);
       setExtensionHost(extRes.host);
     }
-<<<<<<< HEAD
     if (pendingDiff && res.task.changes.some((c) => c.id === pendingDiff.id)) {
       setPendingDiff(null);
     }
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     showToast(decision === 'approve' ? 'Patches applied to workspace.' : 'Patch proposal rejected.');
   };
 
@@ -1111,35 +824,20 @@ export function App() {
       const extRes = await devmindApi.getExtensionsHost(activeProject.id);
       setExtensionHost(extRes.host);
     }
-<<<<<<< HEAD
     if (pendingDiff && res.task.changes.some((c) => c.id === pendingDiff.id)) {
       setPendingDiff(null);
     }
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     showToast('Restored workspace files from rollback snapshot.');
   };
 
   const handleCancelTask = async (taskId: string) => {
     const res = await devmindApi.cancelTask(taskId);
     setTasks((prev) => dedupeById(prev.map((t) => (t.id === res.task.id ? res.task : t))));
-<<<<<<< HEAD
-=======
-    if (firebaseUidRef.current && activeProject) {
-      syncTaskRecordToFirestore(firebaseUidRef.current, res.task, activeProject.name).catch(() => {});
-    }
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   };
 
   const handleUpdateTaskPriority = async (taskId: string, priority: TaskPriority) => {
     const res = await devmindApi.updateTaskPriority(taskId, priority);
     setTasks((prev) => dedupeById(prev.map((t) => (t.id === res.task.id ? res.task : t))));
-<<<<<<< HEAD
-=======
-    if (firebaseUidRef.current) {
-      updateTaskPriorityInFirestore(firebaseUidRef.current, taskId, priority).catch(handleCloudError);
-    }
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   };
 
   const handleSendChat = async (message: string) => {
@@ -1154,14 +852,10 @@ export function App() {
         }));
       });
       setChatMessages(dedupeById(res.messages));
-<<<<<<< HEAD
     } catch (streamErr) {
       if ((streamErr as { noFallback?: boolean } | null)?.noFallback) {
         throw streamErr;
       }
-=======
-    } catch {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       // Fallback to non-streaming endpoint if SSE stream is interrupted
       const res = await devmindApi.sendChatMessage(activeProject.id, message);
       setChatMessages(dedupeById(res.messages));
@@ -1200,18 +894,13 @@ export function App() {
 
   const handleRemediateSecurity = async (finding: SecurityFinding) => {
     if (!activeProject) return;
-<<<<<<< HEAD
     const created = await handleCreateTask(
-=======
-    await handleCreateTask(
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       `Remediate ${finding.cwe} in ${finding.filePath}`,
       `Fix security finding "${finding.title}" (${finding.cwe}) at ${finding.filePath}:${finding.line}. ${finding.remediation}`,
       'approval',
       finding.severity === 'critical' || finding.severity === 'high' ? 'high' : 'medium'
     );
     setRightPanelOpen(true);
-<<<<<<< HEAD
     setTasksTabSignal((n) => n + 1);
     if (created?.status === 'failed') {
       showToast(created.errorMessage || `Remediation failed for ${finding.cwe}.`, 'error');
@@ -1230,51 +919,6 @@ export function App() {
     if (session?.localProfileId) {
       try {
         const unlinked = await devmindApi.linkProfileToCloud(
-=======
-    showToast(`Created remediation task for ${finding.cwe}.`);
-  };
-
-  const handleConnectFirebase = async () => {
-    if (!isOnline) {
-      showToast('Internet connection is required to sign in to Firebase Cloud.', 'error');
-      return;
-    }
-    try {
-      const user = await signInWithGoogle();
-      setFirebaseUser(user);
-      if (session?.localProfileId) {
-        const linked = await devmindApi.linkProfileToFirebase(
-          session.localProfileId,
-          user.uid,
-          user.email ?? null
-        );
-        setSession(linked.session);
-      }
-      showToast(`Connected Firebase Cloud account (${user.email ?? user.uid}).`);
-      void handleSyncOfflineQueue(true);
-    } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : 'Firebase Google sign-in failed or was cancelled.',
-        'error'
-      );
-    }
-  };
-
-  const handleDisconnectFirebase = async () => {
-    try {
-      await signOutFirebase();
-    } catch {
-      // Ignore Firebase sign-out errors
-    }
-    setFirebaseUser(null);
-    setCloudProfile(null);
-    setCloudExtensions([]);
-    setCloudTasks([]);
-    setCloudProjects([]);
-    if (session?.localProfileId) {
-      try {
-        const unlinked = await devmindApi.linkProfileToFirebase(
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           session.localProfileId,
           null,
           null
@@ -1284,11 +928,7 @@ export function App() {
         // Non-fatal
       }
     }
-<<<<<<< HEAD
     showToast('Signed out of Supabase Cloud. Continuing with Local Profile.');
-=======
-    showToast('Disconnected Firebase Cloud account. Continuing with Local Profile.');
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   };
 
   const handleSwitchProfile = async () => {
@@ -1298,14 +938,11 @@ export function App() {
       // Ignore logout errors
     }
     try {
-<<<<<<< HEAD
       await supabaseSignOut();
     } catch {
       // Ignore Supabase sign-out errors
     }
     try {
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       if (window.devmindDesktop?.vaultDelete) {
         await window.devmindDesktop.vaultDelete('active_local_profile_id');
       }
@@ -1320,11 +957,7 @@ export function App() {
     conflict: SyncConflictRecord,
     resolution: 'keep-local' | 'keep-cloud'
   ) => {
-<<<<<<< HEAD
     const snap = await resolveSyncConflict(conflict, resolution, supabaseUser);
-=======
-    const snap = await resolveSyncConflict(conflict, resolution, firebaseUser);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     if (activeProjectIdRef.current) {
       try {
         const taskRes = await devmindApi.listTasks(activeProjectIdRef.current);
@@ -1335,11 +968,7 @@ export function App() {
     }
     showToast(
       resolution === 'keep-local'
-<<<<<<< HEAD
         ? `Kept local changes for "${conflict.title}".`
-=======
-        ? `Kept local changes for "${conflict.title}" and pushed to cloud.`
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         : `Accepted newer cloud version for "${conflict.title}".`
     );
     if (snap.conflicts.length === 0) {
@@ -1361,15 +990,9 @@ export function App() {
       // Ignore vault deletion errors
     }
     try {
-<<<<<<< HEAD
       await supabaseSignOut();
     } catch {
       // Ignore Supabase sign-out errors
-=======
-      await signOutFirebase();
-    } catch {
-      // Ignore Firebase sign-out errors
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
     setStoredSessionToken(null);
     setSession(null);
@@ -1401,15 +1024,7 @@ export function App() {
   if (!session) {
     return (
       <LoginGate
-<<<<<<< HEAD
         onAuthenticated={(token, nextSession, localProfile) => {
-=======
-        firebaseUser={firebaseUser}
-        firebaseAuthReady={firebaseAuthReady}
-        cloudProfile={cloudProfile}
-        loadingProfile={loadingCloudProfile}
-        onAuthenticated={(token, nextSession, profile, localProfile) => {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           setStoredSessionToken(token);
           setSession(nextSession);
           if (localProfile && !localProfile.hasPasscode && window.devmindDesktop?.vaultSet) {
@@ -1417,20 +1032,6 @@ export function App() {
               .vaultSet('active_local_profile_id', localProfile.id)
               .catch(() => {});
           }
-<<<<<<< HEAD
-=======
-          if (profile) {
-            setCloudProfile(profile);
-            setTheme(profile.theme);
-          }
-          if (firebaseUser) {
-            updateUserProfilePrefs(firebaseUser.uid, {
-              preferredProvider: nextSession.llm.provider,
-              preferredModel: nextSession.llm.model,
-              preferredBaseUrl: nextSession.llm.baseUrl,
-            }).catch(() => {});
-          }
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         }}
       />
     );
@@ -1450,7 +1051,6 @@ export function App() {
     ).length +
     (extensionHost?.diagnostics.filter((d) => d.severity === 'warning').length ?? 0);
 
-<<<<<<< HEAD
   const cloudStatus: CloudConnectionStatus = !isOnline
     ? 'offline'
     : syncSnapshot.authExpired
@@ -1461,18 +1061,6 @@ export function App() {
   const accountLabel = supabaseUser?.email || session.email || session.displayName;
   const accountDisplayName =
     (supabaseUser?.user_metadata?.full_name as string) || session.displayName || 'Developer';
-=======
-  const cloudSyncCount = cloudExtensions.length + cloudTasks.length + cloudProjects.length;
-  const firebaseStatus: FirebaseConnectionStatus = !isOnline
-    ? 'offline'
-    : syncSnapshot.authExpired
-    ? 'reauth-required'
-    : firebaseUser
-    ? 'connected'
-    : 'local-only';
-  const accountLabel = firebaseUser?.email || session.email || session.displayName;
-  const accountDisplayName = firebaseUser?.displayName || session.displayName || 'Developer';
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
   const workspaceNavItems: Array<{
     id: ScreenId;
@@ -1579,21 +1167,13 @@ export function App() {
               className="w-5 h-5 rounded-[6px] object-contain shrink-0 shadow-xs"
               draggable={false}
             />
-<<<<<<< HEAD
             <span className="text-[13px] font-semibold tracking-tight text-[var(--ink-primary)] hidden sm:inline whitespace-nowrap shrink-0">
-=======
-            <span className="text-[13px] font-semibold tracking-tight text-[var(--ink-primary)] hidden sm:inline">
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               DevMind Studio
             </span>
           </div>
 
           {/* VS Code Complete Menu Bar */}
-<<<<<<< HEAD
           <div className="hidden xl:flex items-center gap-0.5 pl-1 border-l border-[var(--border-hairline)] shrink-0">
-=======
-          <div className="hidden lg:flex items-center gap-0.5 pl-1 border-l border-[var(--border-hairline)]">
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             {(
               [
                 { id: 'file', label: 'File' },
@@ -2025,11 +1605,7 @@ export function App() {
         <button
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
-<<<<<<< HEAD
           className="win-no-drag hidden md:flex items-center justify-between gap-3 h-8 flex-1 max-w-[340px] min-w-[140px] px-3 rounded-lg bg-[var(--surface-hover)] hover:bg-[var(--surface-elevated)] border border-[var(--border-hairline)] text-xs text-[var(--ink-secondary)] transition-all"
-=======
-          className="win-no-drag hidden md:flex items-center justify-between gap-3 h-8 w-[290px] lg:w-[370px] px-3 rounded-lg bg-[var(--surface-hover)] hover:bg-[var(--surface-elevated)] border border-[var(--border-hairline)] text-xs text-[var(--ink-secondary)] transition-all"
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         >
           <span className="inline-flex items-center gap-2 truncate">
             <Search className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
@@ -2043,20 +1619,12 @@ export function App() {
         </button>
 
         {/* Right: Repository Switcher + Panel Toggles + Theme + Account */}
-<<<<<<< HEAD
         <div className="flex items-center gap-1.5 win-no-drag shrink-0">
-=======
-        <div className="flex items-center gap-1.5 win-no-drag">
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           <select
             aria-label="Active repository"
             value={activeProject?.id || ''}
             onChange={(e) => handleSelectProject(e.target.value)}
-<<<<<<< HEAD
             className="h-7 max-w-[165px] xl:max-w-[200px] px-2 text-xs font-medium rounded-lg bg-[var(--surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:border-[var(--accent-primary)] whitespace-nowrap truncate"
-=======
-            className="h-7 max-w-[150px] px-2.5 text-xs font-medium rounded-lg bg-[var(--surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] focus:border-[var(--accent-primary)]"
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           >
             {dedupeById(projects).map((proj) => (
               <option key={proj.id} value={proj.id}>
@@ -2124,7 +1692,6 @@ export function App() {
             onClick={() => setScreen('settings')}
             className="hidden sm:flex items-center gap-1.5 pl-1 pr-1.5 h-7 rounded-lg hover:bg-[var(--surface-hover)] transition-colors"
             title={
-<<<<<<< HEAD
               supabaseUser
                 ? `Profile: ${session.displayName} · Supabase Cloud: ${supabaseUser.email}`
                 : `Local Profile: ${session.displayName} (Offline-First Local Mode)`
@@ -2133,25 +1700,6 @@ export function App() {
             <span className="w-6 h-6 rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)] flex items-center justify-center text-[11px] font-semibold">
               {accountDisplayName.charAt(0).toUpperCase()}
             </span>
-=======
-              firebaseUser
-                ? `Local Profile: ${session.displayName} · Firebase Cloud: ${firebaseUser.email}`
-                : `Local Profile: ${session.displayName} (Offline-First Local Mode)`
-            }
-          >
-            {firebaseUser?.photoURL ? (
-              <img
-                src={firebaseUser.photoURL}
-                alt={accountDisplayName}
-                referrerPolicy="no-referrer"
-                className="w-6 h-6 rounded-full border border-[var(--border-hairline)]"
-              />
-            ) : (
-              <span className="w-6 h-6 rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)] flex items-center justify-center text-[11px] font-semibold">
-                {accountDisplayName.charAt(0).toUpperCase()}
-              </span>
-            )}
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           </button>
 
           <button
@@ -2169,11 +1717,7 @@ export function App() {
       <div className="flex-1 flex min-h-0 overflow-hidden select-text">
         {/* Unified macOS Source List Sidebar (244px, collapsible) */}
         {explorerOpen && (
-<<<<<<< HEAD
           <aside className="w-[210px] lg:w-[244px] shrink-0 bg-[var(--surface-sidebar)] border-r border-[var(--border-hairline)] flex flex-col overflow-hidden select-none">
-=======
-          <aside className="w-[244px] shrink-0 bg-[var(--surface-sidebar)] border-r border-[var(--border-hairline)] flex flex-col overflow-hidden select-none">
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             {/* Grouped Navigation */}
             <nav aria-label="Primary workspace navigation" className="p-2.5 space-y-3.5 shrink-0">
               <div className="space-y-0.5">
@@ -2250,15 +1794,9 @@ export function App() {
                 pulsingFiles={pulsingFiles}
                 securityFindings={securityFindings}
                 extensionDiagnostics={extensionHost?.diagnostics ?? []}
-<<<<<<< HEAD
                 onSelectFile={(path, line) => {
                   setActiveFilePath(path);
                   setHighlightLine(line ?? null);
-=======
-                onSelectFile={(path) => {
-                  setActiveFilePath(path);
-                  setHighlightLine(null);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                   setPendingDiff(null);
                   setScreen('explorer');
                 }}
@@ -2266,10 +1804,7 @@ export function App() {
                 onDeleteFile={handleDeleteFile}
                 onReindex={handleReindex}
                 onOpenImport={() => setImportModalOpen(true)}
-<<<<<<< HEAD
                 textSearchSignal={textSearchSignal}
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               />
 
               {/* Compact Outline Symbols */}
@@ -2342,7 +1877,6 @@ export function App() {
                 onCreateFile={handleCreateFile}
                 onDeleteFile={handleDeleteFile}
                 onRunExtensionCommand={handleExecuteExtensionCommand}
-<<<<<<< HEAD
                 onAiExplain={async (prompt) => {
                   setRightPanelOpen(true);
                   setChatTabSignal((n) => n + 1);
@@ -2366,8 +1900,6 @@ export function App() {
                     showToast(err instanceof Error ? err.message : 'Failed to start Coding Agent task.', 'error');
                   }
                 }}
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                 onCursorChange={setCursorPos}
                 onClearDiff={() => setPendingDiff(null)}
               />
@@ -2406,11 +1938,8 @@ export function App() {
                     tasks={tasks}
                     chatMessages={chatMessages}
                     streamingReply={streamingReply}
-<<<<<<< HEAD
                     tasksTabSignal={tasksTabSignal}
                     chatTabSignal={chatTabSignal}
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                     onChangeAiRoutingMode={handleChangeAiRoutingMode}
                     onUpdateSession={setSession}
                     onCreateTask={handleCreateTask}
@@ -2483,7 +2012,6 @@ export function App() {
                 securityFindings={securityFindings}
                 onAnalyzeError={handleAnalyzeError}
                 onFixWithAgent={async (prompt) => {
-<<<<<<< HEAD
                   const created = await handleCreateTask('Fix Diagnosed Root Cause', prompt, 'approval', 'high');
                   setRightPanelOpen(true);
                   setTasksTabSignal((n) => n + 1);
@@ -2507,14 +2035,6 @@ export function App() {
                   }
                   showToast(`Terminal opened — run: ${command}`);
                 }}
-=======
-                  await handleCreateTask('Fix Diagnosed Root Cause', prompt, 'approval', 'high');
-                  setRightPanelOpen(true);
-                  showToast('Dispatched root-cause patch task.');
-                }}
-                onOpenFile={(path, line) => handleOpenFileLine(path, line)}
-                onOpenCitation={handleOpenCitation}
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               />
             )}
 
@@ -2544,40 +2064,20 @@ export function App() {
                 usage={usage}
                 theme={theme}
                 isOnline={isOnline}
-<<<<<<< HEAD
                 cloudStatus={cloudStatus}
                 cloudEmail={supabaseUser?.email ?? null}
-=======
-                firebaseStatus={firebaseStatus}
-                firebaseEmail={firebaseUser?.email ?? null}
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                 syncStatus={syncSnapshot.status}
                 pendingSyncCount={syncSnapshot.pendingCount}
                 conflictCount={syncSnapshot.conflicts.length}
                 lastSyncedAt={syncSnapshot.lastSyncedAt}
                 onSyncNow={() => void handleSyncOfflineQueue(true)}
                 onOpenConflicts={() => setConflictModalOpen(true)}
-<<<<<<< HEAD
                 onConnectCloud={() => void handleSwitchProfile()}
                 onDisconnectCloud={() => void handleDisconnectCloud()}
-=======
-                onConnectFirebase={() => void handleConnectFirebase()}
-                onDisconnectFirebase={() => void handleDisconnectFirebase()}
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                 onSwitchProfile={() => void handleSwitchProfile()}
                 onThemeChange={handleThemeChange}
                 onSessionUpdated={(nextSession) => {
                   setSession(nextSession);
-<<<<<<< HEAD
-=======
-                  if (firebaseUidRef.current) {
-                    updateUserProfilePrefs(firebaseUidRef.current, {
-                      preferredProvider: nextSession.llm.provider,
-                      preferredModel: nextSession.llm.model,
-                      preferredBaseUrl: nextSession.llm.baseUrl,
-                    }).catch(() => {});
-                  }
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                 }}
                 onUpdatePolicy={async (actionType, level: PermissionLevel) => {
                   const res = await devmindApi.updatePolicy(actionType, level);
@@ -2586,15 +2086,6 @@ export function App() {
                 onUpdateBudget={async (budgetUsd, tokenLimit) => {
                   const res = await devmindApi.updateBudget(budgetUsd, tokenLimit);
                   setUsage(res.usage);
-<<<<<<< HEAD
-=======
-                  if (firebaseUidRef.current) {
-                    updateUserProfilePrefs(firebaseUidRef.current, {
-                      monthlyBudgetUsd: budgetUsd,
-                      monthlyTokenLimit: tokenLimit,
-                    }).catch(handleCloudError);
-                  }
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                 }}
               />
             )}
@@ -2617,22 +2108,15 @@ export function App() {
 
         {/* Right macOS Inspector Panel */}
         {rightPanelOpen && (
-<<<<<<< HEAD
           <div className="fixed inset-y-12 right-0 z-40 w-[310px] shadow-2xl md:static md:z-auto md:w-[300px] lg:w-[340px] xl:w-[368px] md:shadow-none shrink-0 bg-[var(--surface-canvas)]">
-=======
-          <div className="w-[340px] xl:w-[368px] shrink-0 hidden lg:block">
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             <AiWorkspacePanel
               session={session}
               activeProjectName={activeProject?.name || 'Workspace'}
               tasks={tasks}
               chatMessages={chatMessages}
               streamingReply={streamingReply}
-<<<<<<< HEAD
               tasksTabSignal={tasksTabSignal}
               chatTabSignal={chatTabSignal}
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               onChangeAiRoutingMode={handleChangeAiRoutingMode}
               onUpdateSession={setSession}
               onCreateTask={handleCreateTask}
@@ -2747,7 +2231,6 @@ export function App() {
 
           <button
             type="button"
-<<<<<<< HEAD
             onClick={() => setScreen('settings')}
             className="hidden lg:inline-flex items-center gap-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors"
             title={
@@ -2759,43 +2242,16 @@ export function App() {
             {cloudStatus === 'connected' ? (
               <Cloud className="w-3 h-3 text-[var(--accent-primary)]" />
             ) : cloudStatus === 'local-only' ? (
-=======
-            onClick={() => {
-              if (firebaseStatus === 'reauth-required') {
-                void handleConnectFirebase();
-              } else {
-                setScreen('settings');
-              }
-            }}
-            className="hidden lg:inline-flex items-center gap-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors"
-            title={
-              firebaseUser
-                ? `Firebase Cloud connected (${firebaseUser.email}): ${cloudProjects.length} projects, ${cloudTasks.length} tasks, ${cloudExtensions.length} extensions`
-                : 'Local-Only workspace (click to connect optional Firebase Cloud sync in Settings)'
-            }
-          >
-            {firebaseStatus === 'connected' ? (
-              <Cloud className="w-3 h-3 text-[var(--accent-primary)]" />
-            ) : firebaseStatus === 'local-only' ? (
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               <HardDrive className="w-3 h-3 text-[var(--ink-muted)]" />
             ) : (
               <CloudOff className="w-3 h-3 text-[var(--status-warning)]" />
             )}
             <span className="tabular-nums">
-<<<<<<< HEAD
               {cloudStatus === 'connected'
                 ? 'Supabase'
                 : cloudStatus === 'reauth-required'
                 ? 'Cloud: Re-auth'
                 : cloudStatus === 'offline'
-=======
-              {firebaseStatus === 'connected'
-                ? `Cloud (${cloudSyncCount})`
-                : firebaseStatus === 'reauth-required'
-                ? 'Cloud: Re-auth'
-                : firebaseStatus === 'offline'
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                 ? 'Cloud: Offline'
                 : 'Local-Only'}
             </span>
@@ -2858,11 +2314,7 @@ export function App() {
       {/* Apple Frosted Toast Notification */}
       {toast && (
         <div
-<<<<<<< HEAD
           className={`fixed top-14 right-5 z-50 px-4 py-2.5 rounded-xl border apple-popover text-xs font-medium flex items-center gap-2.5 max-w-md ${
-=======
-          className={`fixed bottom-10 right-5 z-50 px-4 py-2.5 rounded-xl border apple-popover text-xs font-medium flex items-center gap-2.5 max-w-md ${
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             toast.tone === 'error'
               ? 'border-[var(--status-danger)]/50 text-[var(--status-danger)]'
               : 'border-[var(--border-strong)] text-[var(--ink-primary)]'
@@ -2919,11 +2371,7 @@ export function App() {
         authExpired={syncSnapshot.authExpired}
         onSyncNow={() => void handleSyncOfflineQueue(true)}
         onOpenConflicts={() => setConflictModalOpen(true)}
-<<<<<<< HEAD
         onReconnectCloud={() => void handleSwitchProfile()}
-=======
-        onReconnectFirebase={() => void handleConnectFirebase()}
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       />
     </div>
   );

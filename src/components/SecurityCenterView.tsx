@@ -1,10 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   CheckCircle2,
-<<<<<<< HEAD
   Download,
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   FileCode2,
   Loader2,
   ShieldAlert,
@@ -70,7 +67,6 @@ export const SecurityCenterView: React.FC<SecurityCenterViewProps> = ({
     }
   };
 
-<<<<<<< HEAD
   const handleExportReport = () => {
     const lines = [
       '# DevMind Studio — Security Audit Report',
@@ -95,8 +91,6 @@ export const SecurityCenterView: React.FC<SecurityCenterViewProps> = ({
     URL.revokeObjectURL(url);
   };
 
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   return (
     <div className="h-full overflow-y-auto bg-[var(--surface-canvas)] p-6 space-y-6">
       {/* Header */}
@@ -110,7 +104,6 @@ export const SecurityCenterView: React.FC<SecurityCenterViewProps> = ({
           </p>
         </div>
 
-<<<<<<< HEAD
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -123,9 +116,6 @@ export const SecurityCenterView: React.FC<SecurityCenterViewProps> = ({
           </button>
 
           <div className="flex items-center gap-1 border border-[var(--border-hairline)] rounded-[4px] p-0.5 bg-[var(--surface-elevated)]">
-=======
-        <div className="flex items-center gap-1 border border-[var(--border-hairline)] rounded-[4px] p-0.5 bg-[var(--surface-elevated)]">
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           {(
             [
               { id: 'open', label: `Open (${openCount})` },
@@ -146,10 +136,7 @@ export const SecurityCenterView: React.FC<SecurityCenterViewProps> = ({
               {tab.label}
             </button>
           ))}
-<<<<<<< HEAD
           </div>
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         </div>
       </div>
 

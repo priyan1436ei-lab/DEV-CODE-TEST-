@@ -20,11 +20,7 @@ import {
 import { devmindApi, type ProviderPreset } from '../services/api';
 import type {
   AiRoutingMode,
-<<<<<<< HEAD
   CloudConnectionStatus,
-=======
-  FirebaseConnectionStatus,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   LlmProviderId,
   OllamaRuntimeStatus,
   PermissionLevel,
@@ -41,26 +37,16 @@ interface SettingsPolicyViewProps {
   usage: UsageLedger | null;
   theme: 'dark' | 'light' | 'one-dark' | 'tokyo-night' | 'github-dark' | 'cyberpunk';
   isOnline?: boolean;
-<<<<<<< HEAD
   cloudStatus?: CloudConnectionStatus;
   cloudEmail?: string | null;
-=======
-  firebaseStatus?: FirebaseConnectionStatus;
-  firebaseEmail?: string | null;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   syncStatus?: SyncStateStatus;
   pendingSyncCount?: number;
   conflictCount?: number;
   lastSyncedAt?: string | null;
   onSyncNow?: () => void;
   onOpenConflicts?: () => void;
-<<<<<<< HEAD
   onConnectCloud?: () => void;
   onDisconnectCloud?: () => void;
-=======
-  onConnectFirebase?: () => void;
-  onDisconnectFirebase?: () => void;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   onSwitchProfile?: () => void;
   onThemeChange: (theme: 'dark' | 'light' | 'one-dark' | 'tokyo-night' | 'github-dark' | 'cyberpunk') => void;
   onSessionUpdated: (session: PublicUserSession) => void;
@@ -92,26 +78,16 @@ export const SettingsPolicyView: React.FC<SettingsPolicyViewProps> = ({
   usage,
   theme,
   isOnline = true,
-<<<<<<< HEAD
   cloudStatus = 'local-only',
   cloudEmail = null,
-=======
-  firebaseStatus = 'local-only',
-  firebaseEmail = null,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   syncStatus = 'Synced',
   pendingSyncCount = 0,
   conflictCount = 0,
   lastSyncedAt = null,
   onSyncNow,
   onOpenConflicts,
-<<<<<<< HEAD
   onConnectCloud,
   onDisconnectCloud,
-=======
-  onConnectFirebase,
-  onDisconnectFirebase,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   onSwitchProfile,
   onThemeChange,
   onSessionUpdated,
@@ -280,19 +256,11 @@ export const SettingsPolicyView: React.FC<SettingsPolicyViewProps> = ({
             Settings, Hybrid AI & Desktop Runtime
           </h1>
           <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-<<<<<<< HEAD
             Manage Local Profiles, Supabase Cloud Auth, Local Ollama & Online AI routing, permission guardrails, and standalone desktop runtime.
           </p>
         </div>
 
         {/* Phase 1 & 3: Local Profile, Supabase Account & Sync Status */}
-=======
-            Manage Local Profiles, Firebase Cloud Sync, Local Ollama & Online AI routing, permission guardrails, and standalone desktop runtime.
-          </p>
-        </div>
-
-        {/* Phase 1 & 3: Local Profile, Firebase Account & Sync Status */}
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 apple-card space-y-3">
             <div className="flex items-center justify-between">
@@ -310,7 +278,6 @@ export const SettingsPolicyView: React.FC<SettingsPolicyViewProps> = ({
                 <span className="font-medium text-[var(--ink-primary)]">{session.displayName}</span>
               </div>
               <div className="flex items-center justify-between">
-<<<<<<< HEAD
                 <span className="text-[var(--ink-muted)]">Supabase Cloud</span>
                 <span className="font-mono text-[11px] text-[var(--ink-primary)]">
                   {cloudStatus === 'connected'
@@ -318,15 +285,6 @@ export const SettingsPolicyView: React.FC<SettingsPolicyViewProps> = ({
                     : cloudStatus === 'reauth-required'
                     ? 'Re-auth Required'
                     : cloudStatus === 'offline'
-=======
-                <span className="text-[var(--ink-muted)]">Firebase Cloud</span>
-                <span className="font-mono text-[11px] text-[var(--ink-primary)]">
-                  {firebaseStatus === 'connected'
-                    ? firebaseEmail || 'Connected'
-                    : firebaseStatus === 'reauth-required'
-                    ? 'Re-auth Required'
-                    : firebaseStatus === 'offline'
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                     ? 'Offline'
                     : 'Not Connected'}
                 </span>
@@ -342,7 +300,6 @@ export const SettingsPolicyView: React.FC<SettingsPolicyViewProps> = ({
                   Switch Profile
                 </button>
               )}
-<<<<<<< HEAD
               {cloudStatus === 'connected' ? (
                 onDisconnectCloud && (
                   <button
@@ -363,28 +320,6 @@ export const SettingsPolicyView: React.FC<SettingsPolicyViewProps> = ({
                   >
                     <Cloud className="w-3 h-3" />
                     Connect Supabase
-=======
-              {firebaseStatus === 'connected' ? (
-                onDisconnectFirebase && (
-                  <button
-                    type="button"
-                    onClick={onDisconnectFirebase}
-                    className="h-7 px-3 text-xs font-medium rounded-lg border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--status-danger)]"
-                  >
-                    Disconnect Cloud
-                  </button>
-                )
-              ) : (
-                onConnectFirebase && (
-                  <button
-                    type="button"
-                    disabled={!isOnline}
-                    onClick={onConnectFirebase}
-                    className="h-7 px-3 text-xs font-medium rounded-lg bg-[var(--accent-primary)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-40 inline-flex items-center gap-1.5"
-                  >
-                    <Cloud className="w-3 h-3" />
-                    {firebaseStatus === 'reauth-required' ? 'Reconnect Google' : 'Connect Firebase Sync'}
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                   </button>
                 )
               )}
@@ -747,7 +682,6 @@ export const SettingsPolicyView: React.FC<SettingsPolicyViewProps> = ({
 
                 <select
                   value={rule.level}
-<<<<<<< HEAD
                   disabled={rule.actionType === 'access_secrets'}
                   title={
                     rule.actionType === 'access_secrets'
@@ -758,10 +692,6 @@ export const SettingsPolicyView: React.FC<SettingsPolicyViewProps> = ({
                   className={`h-8 px-2.5 text-xs rounded-[4px] bg-[var(--surface-canvas)] border border-[var(--border-strong)] text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)] ${
                     rule.actionType === 'access_secrets' ? 'opacity-60 cursor-not-allowed' : ''
                   }`}
-=======
-                  onChange={(e) => onUpdatePolicy(rule.actionType, e.target.value as PermissionLevel)}
-                  className="h-8 px-2.5 text-xs rounded-[4px] bg-[var(--surface-canvas)] border border-[var(--border-strong)] text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
                 >
                   <option value="allowed">Allowed</option>
                   <option value="approval_required">Approval Required</option>

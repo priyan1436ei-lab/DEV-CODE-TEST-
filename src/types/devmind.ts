@@ -1,10 +1,7 @@
 export type LlmProviderId =
   | 'openai'
   | 'openrouter'
-<<<<<<< HEAD
   | 'gemini'
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   | 'anthropic'
   | 'groq'
   | 'deepseek'
@@ -43,24 +40,15 @@ export interface LocalProfile {
   displayName: string;
   email: string;
   hasPasscode: boolean;
-<<<<<<< HEAD
   linkedCloudUid?: string;
   linkedCloudEmail?: string;
-=======
-  linkedFirebaseUid?: string;
-  linkedFirebaseEmail?: string;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   createdAt: string;
   lastActiveAt: string;
 }
 
 export type SyncStateStatus = 'Synced' | 'Offline' | 'Pending' | 'Syncing' | 'Conflict' | 'Error';
 
-<<<<<<< HEAD
 export type CloudConnectionStatus = 'connected' | 'local-only' | 'offline' | 'reauth-required';
-=======
-export type FirebaseConnectionStatus = 'connected' | 'local-only' | 'offline' | 'reauth-required';
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
 export interface SyncConflictRecord {
   id: string;
@@ -130,11 +118,7 @@ export interface PublicUserSession {
   email: string;
   authMode?: 'local' | 'hybrid';
   localProfileId?: string;
-<<<<<<< HEAD
   linkedCloudUid?: string;
-=======
-  linkedFirebaseUid?: string;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   aiRoutingMode?: AiRoutingMode;
   localAi?: LocalAiConfig;
   llm: {
@@ -596,7 +580,6 @@ export interface ExtensionHostSnapshot {
   diagnostics: ExtensionDiagnostic[];
   runtimeLogs: ExtensionRuntimeLog[];
 }
-<<<<<<< HEAD
 
 export interface LaptopModelRecommendation {
   id: string;
@@ -649,5 +632,3 @@ export interface ProjectBugAuditReport {
   tokensUsed: number;
   createdAt: string;
 }
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca

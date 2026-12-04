@@ -7,7 +7,6 @@ import { exec } from 'node:child_process';
 import { store, type RealtimeSyncEvent } from './server/agentOrchestrator.ts';
 import { githubService } from './server/githubIntegration.ts';
 import { LLM_PROVIDER_PRESETS } from './server/modelGateway.ts';
-<<<<<<< HEAD
 import { evaluatePolicy } from './server/policyEngine.ts';
 import { hybridSearchRepository } from './server/repoBrain.ts';
 import {
@@ -22,9 +21,6 @@ import {
   TerminalManager,
   type ShellProfileId,
 } from './server/terminalManager.ts';
-=======
-import { hybridSearchRepository } from './server/repoBrain.ts';
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import type { AiRoutingMode, LlmProviderId, TaskPriority } from './src/types/devmind.ts';
 import type { HybridAiExecutionContext } from './server/aiRouter.ts';
 import {
@@ -34,10 +30,7 @@ import {
   upsertDeviceSession,
   logAuditToSupabase,
   isSupabaseConfigured,
-<<<<<<< HEAD
   configureSupabaseRuntime,
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 } from './server/supabaseAdmin.ts';
 
 function extractBearerToken(req: express.Request): string | null {
@@ -47,7 +40,6 @@ function extractBearerToken(req: express.Request): string | null {
   return match ? match[1].trim() : null;
 }
 
-<<<<<<< HEAD
 function createSlidingWindowRateLimiter(maxHits: number, windowMs: number): express.RequestHandler {
   const buckets = new Map<string, number[]>();
   return (req, res, next) => {
@@ -68,21 +60,6 @@ function createSlidingWindowRateLimiter(maxHits: number, windowMs: number): expr
     }
     next();
   };
-=======
-function assertSafeRepoFilePath(rawPath: string): string {
-  const normalized = rawPath.replace(/\\/g, '/').trim();
-  if (!normalized || normalized.length > 260) {
-    throw new Error('File path must be between 1 and 260 characters.');
-  }
-  if (normalized.includes('\0') || normalized.startsWith('/') || /^[a-zA-Z]:/.test(normalized)) {
-    throw new Error('Invalid file path: absolute paths and null bytes are not permitted.');
-  }
-  const segments = normalized.split('/');
-  if (segments.some((seg) => seg === '' || seg === '.' || seg === '..')) {
-    throw new Error('Invalid file path: relative traversal segments are not permitted.');
-  }
-  return normalized;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 
 function getSessionAiContext(req: express.Request): HybridAiExecutionContext {
@@ -114,7 +91,6 @@ export async function startServer(
 
   const app = express();
   const PORT = Number(options?.port ?? process.env.PORT ?? 3000);
-<<<<<<< HEAD
   const HOST = options?.host || process.env.HOST || '127.0.0.1';
   const activeSseResponses = new Set<express.Response>();
   const terminalManager = new TerminalManager();
@@ -155,20 +131,6 @@ export async function startServer(
     }
     next();
   });
-=======
-  const HOST = options?.host || process.env.HOST || '0.0.0.0';
-  const activeSseResponses = new Set<express.Response>();
-
-  app.disable('x-powered-by');
-  app.use((_req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    next();
-  });
-
-  app.use(express.json({ limit: '100mb' }));
-  app.use(express.urlencoded({ limit: '100mb', extended: true }));
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   app.use(
     (
       err: unknown,
@@ -182,12 +144,8 @@ export async function startServer(
       const errObj = err as { type?: string; status?: number; statusCode?: number } | null;
       if (errObj && (errObj.type === 'entity.too.large' || errObj.status === 413 || errObj.statusCode === 413)) {
         return res.status(413).json({
-<<<<<<< HEAD
           error:
             'Workspace payload exceeds 50 MB server limit. Please exclude virtual environments (.venv / venv), build outputs, or click "Auto-Trim Largest Files".',
-=======
-          error: 'Workspace payload is too large. Please exclude virtual environment (.venv / venv), build output, or large binaries.',
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         });
       }
       next(err);
@@ -211,7 +169,6 @@ export async function startServer(
     res.json({ presets: LLM_PROVIDER_PRESETS });
   });
 
-<<<<<<< HEAD
   const authRateLimiter = createSlidingWindowRateLimiter(30, 60_000);
   const terminalRateLimiter = createSlidingWindowRateLimiter(45, 60_000);
   app.use('/api/v1/auth/login', authRateLimiter);
@@ -242,10 +199,6 @@ export async function startServer(
   });
 
   app.post('/api/v1/auth/supabase/verify', authRateLimiter, async (req, res) => {
-=======
-  // ── Supabase Auth endpoints (Electron EXE — no domain restrictions) ──────
-  app.post('/api/v1/auth/supabase/verify', async (req, res) => {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     try {
       const accessToken = String(req.body?.accessToken ?? '').trim();
       if (!accessToken) {
@@ -404,15 +357,11 @@ export async function startServer(
     try {
       const token = extractBearerToken(req);
       if (!token) return res.status(401).json({ error: 'Not authenticated' });
-<<<<<<< HEAD
       const { provider, baseUrl, model, apiKey, clearKey } = req.body ?? {};
       if (clearKey) {
         const session = store.clearSessionLlm(token);
         return res.json({ session });
       }
-=======
-      const { provider, baseUrl, model, apiKey } = req.body ?? {};
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const session = store.updateSessionLlm(token, {
         provider: (provider || 'openai') as LlmProviderId,
         baseUrl: String(baseUrl || ''),
@@ -426,34 +375,21 @@ export async function startServer(
     }
   });
 
-<<<<<<< HEAD
   // Local Offline-First Profile Management (works with zero internet)
-=======
-  // Local Offline-First Profile Management (works with zero internet/Firebase)
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   app.get('/api/v1/local-profiles', (_req, res) => {
     res.json({ profiles: store.localProfiles.listProfiles() });
   });
 
   app.post('/api/v1/local-profiles', (req, res) => {
     try {
-<<<<<<< HEAD
       const { displayName, email, passcode, linkedCloudUid, linkedCloudEmail, autoUnlock } =
-=======
-      const { displayName, email, passcode, linkedFirebaseUid, linkedFirebaseEmail, autoUnlock } =
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         req.body ?? {};
       const profile = store.localProfiles.createProfile({
         displayName: String(displayName || ''),
         email: typeof email === 'string' ? email : undefined,
         passcode: typeof passcode === 'string' ? passcode : undefined,
-<<<<<<< HEAD
         linkedCloudUid: typeof linkedCloudUid === 'string' ? linkedCloudUid : undefined,
         linkedCloudEmail: typeof linkedCloudEmail === 'string' ? linkedCloudEmail : undefined,
-=======
-        linkedFirebaseUid: typeof linkedFirebaseUid === 'string' ? linkedFirebaseUid : undefined,
-        linkedFirebaseEmail: typeof linkedFirebaseEmail === 'string' ? linkedFirebaseEmail : undefined,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       });
 
       if (autoUnlock === false) {
@@ -464,15 +400,9 @@ export async function startServer(
       const created = store.createSession({
         displayName: profile.displayName,
         email: profile.email,
-<<<<<<< HEAD
         authMode: profile.linkedCloudUid ? 'hybrid' : 'local',
         localProfileId: profile.id,
         linkedCloudUid: profile.linkedCloudUid,
-=======
-        authMode: profile.linkedFirebaseUid ? 'hybrid' : 'local',
-        localProfileId: profile.id,
-        linkedFirebaseUid: profile.linkedFirebaseUid,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         llm: {
           provider: preset.id,
           baseUrl: preset.defaultBaseUrl,
@@ -495,15 +425,9 @@ export async function startServer(
       const created = store.createSession({
         displayName: profile.displayName,
         email: profile.email,
-<<<<<<< HEAD
         authMode: profile.linkedCloudUid ? 'hybrid' : 'local',
         localProfileId: profile.id,
         linkedCloudUid: profile.linkedCloudUid,
-=======
-        authMode: profile.linkedFirebaseUid ? 'hybrid' : 'local',
-        localProfileId: profile.id,
-        linkedFirebaseUid: profile.linkedFirebaseUid,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         llm: {
           provider: preset.id,
           baseUrl: preset.defaultBaseUrl,
@@ -526,35 +450,14 @@ export async function startServer(
     res.json({ ok: true });
   });
 
-<<<<<<< HEAD
-=======
-  // Require valid authenticated session for all workspace API routes below
-  const requireSession: express.RequestHandler = (req, res, next) => {
-    const token = extractBearerToken(req);
-    const storeSession = store.getSessionByToken(token);
-    const supabaseUser = (req as express.Request & { supabaseUser?: unknown }).supabaseUser;
-    if (!storeSession && !supabaseUser) {
-      return res.status(401).json({ error: 'Session required. Please sign in to access the workspace.' });
-    }
-    next();
-  };
-
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   app.patch('/api/v1/local-profiles/:id/link-cloud', requireSession, (req, res) => {
     try {
       const token = extractBearerToken(req);
       if (!token) return res.status(401).json({ error: 'Not authenticated' });
-<<<<<<< HEAD
       const cloudUid = typeof req.body?.cloudUid === 'string' ? req.body.cloudUid : null;
       const cloudEmail = typeof req.body?.cloudEmail === 'string' ? req.body.cloudEmail : null;
       const profile = store.localProfiles.linkCloudAccount(req.params.id, cloudUid, cloudEmail);
       const session = store.linkSessionCloud(token, cloudUid, cloudEmail);
-=======
-      const firebaseUid = typeof req.body?.firebaseUid === 'string' ? req.body.firebaseUid : null;
-      const firebaseEmail = typeof req.body?.firebaseEmail === 'string' ? req.body.firebaseEmail : null;
-      const profile = store.localProfiles.linkFirebaseAccount(req.params.id, firebaseUid, firebaseEmail);
-      const session = store.linkSessionFirebase(token, firebaseUid, firebaseEmail);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       res.json({ profile, session });
     } catch (err) {
       res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to link cloud account' });
@@ -611,7 +514,6 @@ export async function startServer(
     }
   });
 
-<<<<<<< HEAD
   // Laptop Hardware-Adaptive Local LLM Profiler & One-Click Model Activation
   app.get('/api/v1/ai/laptop-profile', requireSession, async (req, res) => {
     try {
@@ -686,8 +588,6 @@ export async function startServer(
     });
   });
 
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   app.use('/api/v1/projects', requireSession);
   app.use('/api/v1/extensions', requireSession);
   app.use('/api/v1/agent', requireSession);
@@ -709,11 +609,7 @@ export async function startServer(
         return res.status(400).json({ error: 'Project name and at least one file are required.' });
       }
       const sanitizedFiles = files.map((f: { path?: unknown; content?: unknown }) => ({
-<<<<<<< HEAD
         path: assertSafeWorkspacePath(String(f?.path ?? '')),
-=======
-        path: assertSafeRepoFilePath(String(f?.path ?? '')),
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         content: typeof f?.content === 'string' ? f.content : '',
       }));
       const project = store.createProject({
@@ -743,11 +639,7 @@ export async function startServer(
       if (typeof filePath !== 'string' || typeof content !== 'string') {
         return res.status(400).json({ error: 'File path and content strings are required.' });
       }
-<<<<<<< HEAD
       const safePath = assertSafeWorkspacePath(filePath);
-=======
-      const safePath = assertSafeRepoFilePath(filePath);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const project = store.upsertFile(req.params.id, safePath, content);
       res.json({ project });
     } catch (err) {
@@ -761,11 +653,7 @@ export async function startServer(
       if (!filePath) {
         return res.status(400).json({ error: 'File path is required.' });
       }
-<<<<<<< HEAD
       const safePath = assertSafeWorkspacePath(filePath);
-=======
-      const safePath = assertSafeRepoFilePath(filePath);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const project = store.deleteFile(req.params.id, safePath);
       res.json({ project });
     } catch (err) {
@@ -1042,7 +930,6 @@ export async function startServer(
     }
   });
 
-<<<<<<< HEAD
   app.post('/api/v1/projects/:id/bug-audit', async (req, res) => {
     try {
       const aiCtx = getSessionAiContext(req);
@@ -1055,8 +942,6 @@ export async function startServer(
     }
   });
 
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   // Engineering Tasks & Approvals
   app.get('/api/v1/agent/tasks', (req, res) => {
     const projectId = req.query.projectId ? String(req.query.projectId) : undefined;
@@ -1184,7 +1069,6 @@ export async function startServer(
     res.json({ auditLogs: store.auditLogs });
   });
 
-<<<<<<< HEAD
   // Persistent Interactive VS Code-Style System Terminal Sessions
   app.get('/api/v1/terminal/profiles', requireSession, (_req, res) => {
     res.json({ profiles: getAvailableShellProfiles() });
@@ -1296,17 +1180,11 @@ export async function startServer(
         return res.status(403).json({ error: shellPolicy.reason });
       }
 
-=======
-  // Integrated Terminal Runner for Workspace & Project Execution
-  app.post('/api/v1/terminal/exec', async (req, res) => {
-    try {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const { command, cwd, projectId } = req.body ?? {};
       if (!command || typeof command !== 'string') {
         return res.status(400).json({ error: 'Command string is required.' });
       }
 
-<<<<<<< HEAD
       const dangerReason = isDangerousTerminalCommand(command);
       if (dangerReason) {
         store.gateway.recordUnauthorizedBlock();
@@ -1332,20 +1210,11 @@ export async function startServer(
           return res.status(403).json({ error: 'Requested working directory is outside allowed workspace bounds.' });
         }
         workingDir = resolvedCwd;
-=======
-      let workingDir = process.cwd();
-      if (cwd && typeof cwd === 'string' && fs.existsSync(cwd)) {
-        workingDir = path.resolve(cwd);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       } else if (projectId && typeof projectId === 'string') {
         try {
           const proj = store.getProject(projectId);
           if (proj.localPath && fs.existsSync(proj.localPath)) {
-<<<<<<< HEAD
             workingDir = path.resolve(proj.localPath);
-=======
-            workingDir = proj.localPath;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           }
         } catch {
           // Fall back to process.cwd()
@@ -1371,12 +1240,9 @@ export async function startServer(
       if (trimmed.startsWith('cd ') || trimmed.startsWith('cd\t')) {
         const target = trimmed.slice(3).trim().replace(/^['"]|['"]$/g, '');
         const targetResolved = path.resolve(workingDir, target);
-<<<<<<< HEAD
         if (!isAllowedTerminalDirectory(targetResolved, projectRoots)) {
           return res.status(403).json({ error: 'Directory navigation outside allowed workspace bounds is blocked.' });
         }
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         if (fs.existsSync(targetResolved) && fs.statSync(targetResolved).isDirectory()) {
           workingDir = targetResolved;
           return res.json({
@@ -1402,7 +1268,6 @@ export async function startServer(
       }
 
       const isWin = process.platform === 'win32';
-<<<<<<< HEAD
       exec(
         command,
         {
@@ -1413,9 +1278,6 @@ export async function startServer(
           ...(isWin ? {} : { shell: '/bin/sh' }),
         },
         (error, stdout, stderr) => {
-=======
-      exec(command, { cwd: workingDir, timeout: 45_000, maxBuffer: 1024 * 1024 * 8, ...(isWin ? {} : { shell: '/bin/sh' }) }, (error, stdout, stderr) => {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         const durationMs = Date.now() - startMs;
         store.logAudit({
           actor: 'developer',
@@ -1451,11 +1313,7 @@ export async function startServer(
         <html><body style="font-family:system-ui;padding:24px;background:#1c1c1e;color:#f5f5f7">
           <script>
             if (window.opener) {
-<<<<<<< HEAD
               window.opener.postMessage({ type: 'GITHUB_OAUTH_ERROR', error: ${JSON.stringify(msg)} }, window.location.origin);
-=======
-              window.opener.postMessage({ type: 'GITHUB_OAUTH_ERROR', error: ${JSON.stringify(msg)} }, '*');
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               window.close();
             }
           </script>
@@ -1470,11 +1328,7 @@ export async function startServer(
         <html><body style="font-family:system-ui;padding:24px;background:#1c1c1e;color:#f5f5f7">
           <script>
             if (window.opener) {
-<<<<<<< HEAD
               window.opener.postMessage({ type: 'GITHUB_OAUTH_SUCCESS', username: ${JSON.stringify(status.username || '')} }, window.location.origin);
-=======
-              window.opener.postMessage({ type: 'GITHUB_OAUTH_SUCCESS', username: ${JSON.stringify(status.username || '')} }, '*');
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               window.close();
             } else {
               window.location.href = '/';
@@ -1489,11 +1343,7 @@ export async function startServer(
         <html><body style="font-family:system-ui;padding:24px;background:#1c1c1e;color:#f5f5f7">
           <script>
             if (window.opener) {
-<<<<<<< HEAD
               window.opener.postMessage({ type: 'GITHUB_OAUTH_ERROR', error: ${JSON.stringify(errText)} }, window.location.origin);
-=======
-              window.opener.postMessage({ type: 'GITHUB_OAUTH_ERROR', error: ${JSON.stringify(errText)} }, '*');
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               window.close();
             }
           </script>
@@ -1723,10 +1573,7 @@ export async function startServer(
       resolve({ server, port: boundPort });
     });
     server.on('close', () => {
-<<<<<<< HEAD
       terminalManager.disposeAll();
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       store.flushToDisk();
       for (const sseRes of activeSseResponses) {
         try {

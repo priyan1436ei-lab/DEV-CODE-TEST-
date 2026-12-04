@@ -1,15 +1,10 @@
-<<<<<<< HEAD
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-=======
-import React, { useMemo, useState } from 'react';
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import {
   AlertCircle,
   AlertTriangle,
   BookOpen,
   Bug,
   CheckCircle2,
-<<<<<<< HEAD
   Cpu,
   Download,
   ExternalLink,
@@ -27,18 +22,6 @@ import {
   Wrench,
 } from 'lucide-react';
 import { devmindApi } from '../services/api';
-=======
-  ExternalLink,
-  FileCode2,
-  Info,
-  Loader2,
-  Search,
-  ShieldAlert,
-  Sparkles,
-  Wand2,
-  Wrench,
-} from 'lucide-react';
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import {
   BUG_KNOWLEDGE_DATASET,
   BugKnowledgeEntry,
@@ -49,14 +32,10 @@ import type {
   CodeCitation,
   DebugAnalysis,
   ExtensionDiagnostic,
-<<<<<<< HEAD
   LaptopHardwareProfile,
   Project,
   ProjectBugAuditReport,
   PublicUserSession,
-=======
-  Project,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   SecurityFinding,
 } from '../types/devmind';
 
@@ -69,11 +48,8 @@ interface DebuggingCenterViewProps {
   onFixWithAgent: (prompt: string) => Promise<void>;
   onOpenCitation: (citation: CodeCitation) => void;
   onOpenFile?: (path: string, line?: number) => void;
-<<<<<<< HEAD
   onSessionUpdated?: (session: PublicUserSession) => void;
   onRunPullInTerminal?: (command: string) => void;
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 
 const SAMPLE_STACK_TRACE = `TypeError: Cannot read properties of null (reading 'role')
@@ -89,23 +65,17 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
   onAnalyzeError,
   onFixWithAgent,
   onOpenCitation,
-<<<<<<< HEAD
   onOpenFile,
   onSessionUpdated,
   onRunPullInTerminal,
 }) => {
   const [activeTab, setActiveTab] = useState<'laptop' | 'recommendations' | 'analyzer' | 'dataset'>('laptop');
-=======
-}) => {
-  const [activeTab, setActiveTab] = useState<'recommendations' | 'analyzer' | 'dataset'>('recommendations');
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const [errorLog, setErrorLog] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
   const [dispatchingId, setDispatchingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [datasetSearch, setDatasetSearch] = useState('');
   const [selectedBugEntry, setSelectedBugEntry] = useState<BugKnowledgeEntry>(BUG_KNOWLEDGE_DATASET[0]);
-<<<<<<< HEAD
   const [laptopProfile, setLaptopProfile] = useState<LaptopHardwareProfile | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [activatingModelId, setActivatingModelId] = useState<string | null>(null);
@@ -193,8 +163,6 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
     a.click();
     URL.revokeObjectURL(url);
   };
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
   const openFindings = securityFindings.filter((f) => f.status === 'open');
 
@@ -260,16 +228,11 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
   const handleFixRecommendation = async (rec: CodeBugRecommendation) => {
     const prompt = `Fix ${rec.title} (${rec.ruleId}) in ${rec.filePath} line ${rec.line}.\n\nFlawed line:\n\`\`\`\n${rec.snippet}\n\`\`\`\n\nExplanation:\n${rec.explanation}\n\nResolution guide:\n${rec.resolutionGuide}\n\nPlease apply the recommended safe pattern cleanly.`;
     setDispatchingId(rec.id);
-<<<<<<< HEAD
     setErrorMessage(null);
     try {
       await onFixWithAgent(prompt);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to dispatch recommendation fix to AI agent.');
-=======
-    try {
-      await onFixWithAgent(prompt);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     } finally {
       setDispatchingId(null);
     }
@@ -294,7 +257,6 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
         </div>
 
         {/* Tab Controls */}
-<<<<<<< HEAD
         <div className="flex flex-wrap items-center p-0.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-xs font-medium">
           <button
             type="button"
@@ -308,9 +270,6 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
             <Laptop className="w-3.5 h-3.5" />
             <span>Laptop AI Auditor</span>
           </button>
-=======
-        <div className="flex items-center p-0.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-xs font-medium">
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           <button
             type="button"
             onClick={() => setActiveTab('recommendations')}
@@ -350,7 +309,6 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
         </div>
       </div>
 
-<<<<<<< HEAD
       {errorMessage && (
         <div className="p-3 rounded-lg border border-[var(--status-danger)]/40 bg-[var(--status-danger)]/10 text-xs text-[var(--status-danger)] flex items-center justify-between gap-2">
           <span>{errorMessage}</span>
@@ -735,8 +693,6 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
         </div>
       )}
 
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       {/* Tab 1: Live Code Recommendations */}
       {activeTab === 'recommendations' && (
         <div className="space-y-4">
@@ -894,7 +850,6 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
             />
 
             {errorMessage && (
-<<<<<<< HEAD
               <div
                 role="alert"
                 className="flex items-start justify-between gap-3 px-3.5 py-2.5 rounded-lg border border-[var(--status-danger)]/40 bg-[var(--status-danger)]/10 text-xs text-[var(--status-danger)]"
@@ -908,9 +863,6 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
                   Dismiss
                 </button>
               </div>
-=======
-              <div className="text-xs text-[var(--status-danger)]">{errorMessage}</div>
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             )}
 
             <div className="flex items-center justify-end">
@@ -1011,15 +963,9 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
 
       {/* Tab 3: Bug Knowledge Dataset */}
       {activeTab === 'dataset' && (
-<<<<<<< HEAD
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 min-h-[500px]">
           {/* Left: List of Dataset Entries */}
           <div className="md:col-span-4 border border-[var(--border-hairline)] rounded-xl bg-[var(--surface-elevated)] flex flex-col overflow-hidden">
-=======
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[500px]">
-          {/* Left: List of Dataset Entries */}
-          <div className="lg:col-span-4 border border-[var(--border-hairline)] rounded-xl bg-[var(--surface-elevated)] flex flex-col overflow-hidden">
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             <div className="p-3 border-b border-[var(--border-hairline)]">
               <input
                 type="text"
@@ -1071,11 +1017,7 @@ export const DebuggingCenterView: React.FC<DebuggingCenterViewProps> = ({
           </div>
 
           {/* Right: Detailed Guide & Code Comparison */}
-<<<<<<< HEAD
           <div className="md:col-span-8 border border-[var(--border-hairline)] rounded-xl bg-[var(--surface-elevated)] p-5 space-y-4 overflow-y-auto">
-=======
-          <div className="lg:col-span-8 border border-[var(--border-hairline)] rounded-xl bg-[var(--surface-elevated)] p-5 space-y-4 overflow-y-auto">
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             <div className="flex items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-3">
               <div>
                 <div className="flex items-center gap-2">

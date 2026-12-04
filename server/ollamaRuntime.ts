@@ -1,8 +1,5 @@
 import type { OllamaModelInfo, OllamaRuntimeStatus } from '../src/types/devmind.ts';
-<<<<<<< HEAD
 import { validateOutboundServiceUrl } from './securityEngine.ts';
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
 export const DEFAULT_OLLAMA_HOST = 'http://127.0.0.1:11434';
 export const DEFAULT_OLLAMA_MODEL = 'qwen2.5-coder:7b';
@@ -10,34 +7,11 @@ export const DEFAULT_OLLAMA_MODEL = 'qwen2.5-coder:7b';
 export function normalizeOllamaHost(rawHost?: string): string {
   const trimmed = (rawHost || DEFAULT_OLLAMA_HOST).trim().replace(/\/+$/, '');
   const withoutV1 = trimmed.replace(/\/v1$/i, '');
-<<<<<<< HEAD
   validateOutboundServiceUrl(withoutV1, {
     allowLoopback: true,
     requireHttps: false,
     label: 'Ollama host URL',
   });
-=======
-  let parsed: URL;
-  try {
-    parsed = new URL(withoutV1);
-  } catch {
-    throw new Error('Invalid Ollama host URL. Example: http://127.0.0.1:11434');
-  }
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw new Error('Ollama host URL must use http:// or https://.');
-  }
-  const host = parsed.hostname.toLowerCase();
-  // Always block cloud metadata endpoints
-  if (
-    host === '169.254.169.254' ||
-    host === '169.254.170.2' ||
-    host === 'metadata.google.internal' ||
-    host === 'metadata.goog' ||
-    host.startsWith('169.254.')
-  ) {
-    throw new Error('Blocked unsafe metadata endpoint URL.');
-  }
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   return withoutV1;
 }
 

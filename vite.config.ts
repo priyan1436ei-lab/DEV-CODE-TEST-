@@ -60,12 +60,8 @@ export default defineConfig(() => {
               urlPattern: ({ url, request }) =>
                 request.method === 'GET' &&
                 url.pathname.startsWith('/api/v1/') &&
-<<<<<<< HEAD
                 !url.pathname.startsWith('/api/v1/events') &&
                 !url.pathname.endsWith('/stream'),
-=======
-                !url.pathname.startsWith('/api/v1/events'),
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'devmind-api-cache',
@@ -110,11 +106,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-<<<<<<< HEAD
           enabled: false,
-=======
-          enabled: true,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           type: 'module',
         },
       }),
@@ -181,16 +173,11 @@ export default defineConfig(() => {
             if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
               return 'react-core';
             }
-<<<<<<< HEAD
             if (id.includes('node_modules/@supabase/')) {
               return 'supabase-sdk';
             }
             if (id.includes('node_modules/@xterm/')) {
               return 'xterm-ui';
-=======
-            if (id.includes('node_modules/firebase/') || id.includes('node_modules/@firebase/')) {
-              return 'firebase-sdk';
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             }
             if (id.includes('node_modules/lucide-react/')) {
               return 'ui-icons';

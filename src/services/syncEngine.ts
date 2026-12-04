@@ -1,36 +1,16 @@
-<<<<<<< HEAD
-=======
-import type { User } from 'firebase/auth';
-import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
-import { db, isFirestoreOfflineError } from '../firebase';
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 import type {
   AgentTask,
   Project,
   SyncConflictRecord,
   SyncStateStatus,
 } from '../types/devmind';
-<<<<<<< HEAD
 import type { SupabaseUser } from '../services/supabaseAuth';
 import { devmindApi, syncOfflineMutations } from './api';
 import {
-=======
-import { devmindApi, syncOfflineMutations } from './api';
-import {
-  sanitizeDocId,
-  syncProjectSummaryToFirestore,
-  syncTaskRecordToFirestore,
-} from './firestoreSync';
-import {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   getPendingMutationCount,
   getSyncConflicts,
   getSyncMetaValue,
   removeSyncConflict,
-<<<<<<< HEAD
-=======
-  saveSyncConflict,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   setSyncMetaValue,
 } from './offlineStore';
 
@@ -77,30 +57,6 @@ export function computeBackoffMs(retryCount: number): number {
   return Math.min(60_000, 1_000 * Math.pow(2, safeRetries));
 }
 
-<<<<<<< HEAD
-=======
-export function isFirebaseAuthExpiredError(err: unknown): boolean {
-  const code =
-    typeof err === 'object' && err !== null && 'code' in err
-      ? String((err as { code?: unknown }).code || '').toLowerCase()
-      : '';
-  const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
-  return (
-    code.includes('auth/user-token-expired') ||
-    code.includes('auth/id-token-expired') ||
-    code.includes('unauthenticated') ||
-    msg.includes('token-expired') ||
-    msg.includes('unauthenticated') ||
-    msg.includes('missing or insufficient permissions')
-  );
-}
-
-/**
- * Pure conflict detector: never silently overwrites newer cloud data.
- * A conflict occurs when the remote Firestore document has a newer server timestamp
- * than our last synced baseline AND key semantic fields diverge.
- */
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 export function detectCloudConflict(params: {
   entityType: SyncConflictRecord['entityType'];
   entityId: string;
@@ -122,10 +78,6 @@ export function detectCloudConflict(params: {
   if (!diverged) return null;
 
   const baselineMs = params.localBaseCloudUpdatedAtMs ?? 0;
-<<<<<<< HEAD
-=======
-  // Remote cloud record advanced after our last known sync baseline -> explicit conflict!
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   if (baselineMs > 0 && params.cloudUpdatedAtMs > baselineMs) {
     return {
       id: `conf_${params.entityType}_${params.entityId}`,
@@ -217,127 +169,8 @@ export async function refreshSyncEngineState(): Promise<SyncEngineSnapshot> {
   return getSyncEngineSnapshot();
 }
 
-<<<<<<< HEAD
 export async function runHybridSync(options: {
   supabaseUser: SupabaseUser | null;
-=======
-async function syncProjectsWithConflictCheck(uid: string, projects: Project[]): Promise<void> {
-  const safeUid = sanitizeDocId(uid);
-  for (const project of projects) {
-    const safeProjectId = sanitizeDocId(project.id);
-    const metaKey = `cloudTs:project:${safeUid}:${safeProjectId}`;
-    const baselineMs = await getSyncMetaValue<number>(metaKey);
-
-    const ref = doc(db, 'users', safeUid, 'savedProjects', safeProjectId);
-    const snap = await getDoc(ref);
-    if (snap.exists()) {
-      const data = snap.data();
-      const cloudUpdatedAtMs =
-        typeof data.updatedAt?.toMillis === 'function' ? data.updatedAt.toMillis() : null;
-
-      const localSnapshot = {
-        name: project.name,
-        description: project.description,
-        fileCount: project.files.length,
-        symbolCount: project.symbols.length,
-      };
-      const cloudSnapshot = {
-        name: String(data.name || ''),
-        description: String(data.description || ''),
-        fileCount: Number(data.fileCount || 0),
-        symbolCount: Number(data.symbolCount || 0),
-      };
-
-      const conflict = detectCloudConflict({
-        entityType: 'project',
-        entityId: project.id,
-        title: `Project: ${project.name}`,
-        localUpdatedAt: project.updatedAt,
-        localBaseCloudUpdatedAtMs: baselineMs,
-        cloudUpdatedAtMs,
-        localSnapshot,
-        cloudSnapshot,
-        compareFields: ['name', 'description', 'fileCount'],
-      });
-
-      if (conflict) {
-        await saveSyncConflict(conflict);
-        continue;
-      }
-    }
-
-    await syncProjectSummaryToFirestore(safeUid, project);
-    const freshSnap = await getDoc(ref);
-    const freshTs =
-      freshSnap.exists() && typeof freshSnap.data().updatedAt?.toMillis === 'function'
-        ? freshSnap.data().updatedAt.toMillis()
-        : Date.now();
-    await setSyncMetaValue(metaKey, freshTs);
-  }
-}
-
-async function syncTasksWithConflictCheck(
-  uid: string,
-  tasks: AgentTask[],
-  projects: Project[]
-): Promise<void> {
-  const safeUid = sanitizeDocId(uid);
-  const projectMap = new Map(projects.map((p) => [p.id, p.name]));
-
-  for (const task of tasks.slice(0, 25)) {
-    const safeTaskId = sanitizeDocId(task.id);
-    const metaKey = `cloudTs:task:${safeUid}:${safeTaskId}`;
-    const baselineMs = await getSyncMetaValue<number>(metaKey);
-
-    const ref = doc(db, 'users', safeUid, 'taskRecords', safeTaskId);
-    const snap = await getDoc(ref);
-    if (snap.exists()) {
-      const data = snap.data();
-      const cloudUpdatedAtMs =
-        typeof data.updatedAt?.toMillis === 'function' ? data.updatedAt.toMillis() : null;
-
-      const localSnapshot = {
-        title: task.title,
-        priority: task.priority,
-        status: task.status,
-      };
-      const cloudSnapshot = {
-        title: String(data.title || ''),
-        priority: String(data.priority || 'medium'),
-        status: String(data.status || 'pending'),
-      };
-
-      const conflict = detectCloudConflict({
-        entityType: 'task',
-        entityId: task.id,
-        title: `Task: ${task.title}`,
-        localUpdatedAt: task.completedAt || task.createdAt,
-        localBaseCloudUpdatedAtMs: baselineMs,
-        cloudUpdatedAtMs,
-        localSnapshot,
-        cloudSnapshot,
-        compareFields: ['priority', 'status'],
-      });
-
-      if (conflict) {
-        await saveSyncConflict(conflict);
-        continue;
-      }
-    }
-
-    await syncTaskRecordToFirestore(safeUid, task, projectMap.get(task.projectId) || 'Workspace');
-    const freshSnap = await getDoc(ref);
-    const freshTs =
-      freshSnap.exists() && typeof freshSnap.data().updatedAt?.toMillis === 'function'
-        ? freshSnap.data().updatedAt.toMillis()
-        : Date.now();
-    await setSyncMetaValue(metaKey, freshTs);
-  }
-}
-
-export async function runHybridSync(options: {
-  firebaseUser: User | null;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   projects: Project[];
   tasks: AgentTask[];
   force?: boolean;
@@ -362,24 +195,8 @@ export async function runHybridSync(options: {
     emit();
 
     try {
-<<<<<<< HEAD
       await syncOfflineMutations({ force: options.force });
 
-=======
-      // 1. Replay queued local IndexedDB mutations idempotently to backend
-      await syncOfflineMutations({ force: options.force });
-
-      // 2. If authenticated with Firebase Cloud Account, run conflict-checked Firestore sync
-      if (options.firebaseUser) {
-        await syncProjectsWithConflictCheck(options.firebaseUser.uid, options.projects);
-        await syncTasksWithConflictCheck(
-          options.firebaseUser.uid,
-          options.tasks,
-          options.projects
-        );
-      }
-
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const now = new Date().toISOString();
       await setSyncMetaValue('lastSyncedAt', now);
       const [pendingCount, conflicts] = await Promise.all([
@@ -406,23 +223,7 @@ export async function runHybridSync(options: {
       emit();
       return getSyncEngineSnapshot();
     } catch (err) {
-<<<<<<< HEAD
       const msg = err instanceof Error ? err.message : 'Synchronization failed';
-=======
-      if (isFirestoreOfflineError(err)) {
-        state = { ...state, isSyncing: false, status: 'Offline' };
-        emit();
-        return getSyncEngineSnapshot();
-      }
-
-      const authExpired = isFirebaseAuthExpiredError(err);
-      const msg = authExpired
-        ? 'Firebase session expired — reconnect your Google account to resume cloud sync. Local queue is safely preserved.'
-        : err instanceof Error
-        ? err.message
-        : 'Synchronization failed';
-
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const [pendingCount, conflicts] = await Promise.all([
         getPendingMutationCount(),
         getSyncConflicts(),
@@ -434,11 +235,7 @@ export async function runHybridSync(options: {
         pendingCount,
         conflicts,
         lastError: msg,
-<<<<<<< HEAD
         authExpired: false,
-=======
-        authExpired,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         status: 'Error',
       };
       emit();
@@ -454,7 +251,6 @@ export async function runHybridSync(options: {
 export async function resolveSyncConflict(
   conflict: SyncConflictRecord,
   resolution: 'keep-local' | 'keep-cloud',
-<<<<<<< HEAD
   _supabaseUser: SupabaseUser | null
 ): Promise<SyncEngineSnapshot> {
   if (resolution === 'keep-cloud' && conflict.entityType === 'task') {
@@ -464,72 +260,6 @@ export async function resolveSyncConflict(
         await devmindApi.updateTaskPriority(conflict.entityId, cloudPriority);
       } catch {
         // Non-fatal if task no longer exists in local backend
-=======
-  firebaseUser: User | null
-): Promise<SyncEngineSnapshot> {
-  if (firebaseUser) {
-    const safeUid = sanitizeDocId(firebaseUser.uid);
-    const safeEntityId = sanitizeDocId(conflict.entityId);
-
-    if (resolution === 'keep-local') {
-      if (conflict.entityType === 'project') {
-        const ref = doc(db, 'users', safeUid, 'savedProjects', safeEntityId);
-        const snap = await getDoc(ref);
-        if (snap.exists()) {
-          await updateDoc(ref, {
-            name: String(conflict.localSnapshot.name || 'workspace').slice(0, 120),
-            description: String(conflict.localSnapshot.description || '').slice(0, 500),
-            fileCount: Number(conflict.localSnapshot.fileCount || 0),
-            symbolCount: Number(conflict.localSnapshot.symbolCount || 0),
-            updatedAt: serverTimestamp(),
-          });
-        } else {
-          await setDoc(ref, {
-            ownerId: safeUid,
-            name: String(conflict.localSnapshot.name || 'workspace').slice(0, 120),
-            description: String(conflict.localSnapshot.description || '').slice(0, 500),
-            localPath: 'C:\\Workspaces\\repo',
-            framework: 'Node.js',
-            primaryLanguage: 'TypeScript',
-            fileCount: Number(conflict.localSnapshot.fileCount || 0),
-            symbolCount: Number(conflict.localSnapshot.symbolCount || 0),
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
-        }
-        await setSyncMetaValue(`cloudTs:project:${safeUid}:${safeEntityId}`, Date.now());
-      } else if (conflict.entityType === 'task') {
-        const ref = doc(db, 'users', safeUid, 'taskRecords', safeEntityId);
-        const snap = await getDoc(ref);
-        if (snap.exists()) {
-          await updateDoc(ref, {
-            priority: String(conflict.localSnapshot.priority || 'medium'),
-            updatedAt: serverTimestamp(),
-          });
-        }
-        await setSyncMetaValue(`cloudTs:task:${safeUid}:${safeEntityId}`, Date.now());
-      }
-    } else {
-      // Accept cloud values: apply priority locally if task conflict and advance baseline timestamp
-      if (conflict.entityType === 'task') {
-        const cloudPriority = conflict.cloudSnapshot.priority;
-        if (cloudPriority === 'high' || cloudPriority === 'medium' || cloudPriority === 'low') {
-          try {
-            await devmindApi.updateTaskPriority(conflict.entityId, cloudPriority);
-          } catch {
-            // Non-fatal if task no longer exists in local backend
-          }
-        }
-        await setSyncMetaValue(
-          `cloudTs:task:${safeUid}:${safeEntityId}`,
-          new Date(conflict.cloudUpdatedAt).getTime()
-        );
-      } else if (conflict.entityType === 'project') {
-        await setSyncMetaValue(
-          `cloudTs:project:${safeUid}:${safeEntityId}`,
-          new Date(conflict.cloudUpdatedAt).getTime()
-        );
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       }
     }
   }

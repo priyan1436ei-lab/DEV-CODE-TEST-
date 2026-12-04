@@ -45,17 +45,10 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // node_modules/dotenv/lib/main.js
 var require_main = __commonJS({
   "node_modules/dotenv/lib/main.js"(exports2, module2) {
-<<<<<<< HEAD
     var fs5 = require("fs");
     var path8 = require("path");
     var os2 = require("os");
     var crypto10 = require("crypto");
-=======
-    var fs4 = require("fs");
-    var path6 = require("path");
-    var os = require("os");
-    var crypto9 = require("crypto");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     var TIPS = [
       "\u25C8 encrypted .env [www.dotenvx.com]",
       "\u25C8 secrets for agents [www.dotenvx.com]",
@@ -184,11 +177,7 @@ var require_main = __commonJS({
       if (options && options.path && options.path.length > 0) {
         if (Array.isArray(options.path)) {
           for (const filepath of options.path) {
-<<<<<<< HEAD
             if (fs5.existsSync(filepath)) {
-=======
-            if (fs4.existsSync(filepath)) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               possibleVaultPath = filepath.endsWith(".vault") ? filepath : `${filepath}.vault`;
             }
           }
@@ -196,25 +185,15 @@ var require_main = __commonJS({
           possibleVaultPath = options.path.endsWith(".vault") ? options.path : `${options.path}.vault`;
         }
       } else {
-<<<<<<< HEAD
         possibleVaultPath = path8.resolve(process.cwd(), ".env.vault");
       }
       if (fs5.existsSync(possibleVaultPath)) {
-=======
-        possibleVaultPath = path6.resolve(process.cwd(), ".env.vault");
-      }
-      if (fs4.existsSync(possibleVaultPath)) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         return possibleVaultPath;
       }
       return null;
     }
     function _resolveHome(envPath) {
-<<<<<<< HEAD
       return envPath[0] === "~" ? path8.join(os2.homedir(), envPath.slice(1)) : envPath;
-=======
-      return envPath[0] === "~" ? path6.join(os.homedir(), envPath.slice(1)) : envPath;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
     function _configVault(options) {
       const debug = parseBoolean(process.env.DOTENV_CONFIG_DEBUG || options && options.debug);
@@ -231,11 +210,7 @@ var require_main = __commonJS({
       return { parsed };
     }
     function configDotenv(options) {
-<<<<<<< HEAD
       const dotenvPath = path8.resolve(process.cwd(), ".env");
-=======
-      const dotenvPath = path6.resolve(process.cwd(), ".env");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       let encoding = "utf8";
       let processEnv = process.env;
       if (options && options.processEnv != null) {
@@ -263,7 +238,6 @@ var require_main = __commonJS({
       }
       let lastError;
       const parsedAll = {};
-<<<<<<< HEAD
       for (const path9 of optionPaths) {
         try {
           const parsed = DotenvModule.parse(fs5.readFileSync(path9, { encoding }));
@@ -271,15 +245,6 @@ var require_main = __commonJS({
         } catch (e) {
           if (debug) {
             _debug(`failed to load ${path9} ${e.message}`);
-=======
-      for (const path7 of optionPaths) {
-        try {
-          const parsed = DotenvModule.parse(fs4.readFileSync(path7, { encoding }));
-          DotenvModule.populate(parsedAll, parsed, options);
-        } catch (e) {
-          if (debug) {
-            _debug(`failed to load ${path7} ${e.message}`);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           }
           lastError = e;
         }
@@ -292,11 +257,7 @@ var require_main = __commonJS({
         const shortPaths = [];
         for (const filePath of optionPaths) {
           try {
-<<<<<<< HEAD
             const relative = path8.relative(process.cwd(), filePath);
-=======
-            const relative = path6.relative(process.cwd(), filePath);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             shortPaths.push(relative);
           } catch (e) {
             if (debug) {
@@ -331,11 +292,7 @@ var require_main = __commonJS({
       const authTag = ciphertext.subarray(-16);
       ciphertext = ciphertext.subarray(12, -16);
       try {
-<<<<<<< HEAD
         const aesgcm = crypto10.createDecipheriv("aes-256-gcm", key, nonce);
-=======
-        const aesgcm = crypto9.createDecipheriv("aes-256-gcm", key, nonce);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         aesgcm.setAuthTag(authTag);
         return `${aesgcm.update(ciphertext)}${aesgcm.final()}`;
       } catch (error) {
@@ -1710,13 +1667,8 @@ var require_node = __commonJS({
           }
           break;
         case "FILE":
-<<<<<<< HEAD
           var fs5 = require("fs");
           stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
-=======
-          var fs4 = require("fs");
-          stream2 = new fs4.SyncWriteStream(fd2, { autoClose: false });
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -1767,11 +1719,7 @@ var require_src = __commonJS({
 var require_destroy = __commonJS({
   "node_modules/destroy/index.js"(exports2, module2) {
     "use strict";
-<<<<<<< HEAD
     var EventEmitter3 = require("events").EventEmitter;
-=======
-    var EventEmitter2 = require("events").EventEmitter;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     var ReadStream = require("fs").ReadStream;
     var Stream = require("stream");
     var Zlib = require("zlib");
@@ -1833,11 +1781,7 @@ var require_destroy = __commonJS({
       return stream instanceof Stream && typeof stream.destroy === "function";
     }
     function isEventEmitter(val) {
-<<<<<<< HEAD
       return val instanceof EventEmitter3;
-=======
-      return val instanceof EventEmitter2;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
     function isFsReadStream(stream) {
       return stream instanceof ReadStream;
@@ -14526,19 +14470,11 @@ var require_mime_types = __commonJS({
       }
       return exts[0];
     }
-<<<<<<< HEAD
     function lookup(path8) {
       if (!path8 || typeof path8 !== "string") {
         return false;
       }
       var extension2 = extname("x." + path8).toLowerCase().substr(1);
-=======
-    function lookup(path6) {
-      if (!path6 || typeof path6 !== "string") {
-        return false;
-      }
-      var extension2 = extname("x." + path6).toLowerCase().substr(1);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       if (!extension2) {
         return false;
       }
@@ -18737,13 +18673,8 @@ var require_node2 = __commonJS({
           }
           break;
         case "FILE":
-<<<<<<< HEAD
           var fs5 = require("fs");
           stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
-=======
-          var fs4 = require("fs");
-          stream2 = new fs4.SyncWriteStream(fd2, { autoClose: false });
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -19462,13 +19393,8 @@ var require_node3 = __commonJS({
           }
           break;
         case "FILE":
-<<<<<<< HEAD
           var fs5 = require("fs");
           stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
-=======
-          var fs4 = require("fs");
-          stream2 = new fs4.SyncWriteStream(fd2, { autoClose: false });
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -19556,11 +19482,7 @@ var require_path_to_regexp = __commonJS({
   "node_modules/path-to-regexp/index.js"(exports2, module2) {
     module2.exports = pathToRegexp;
     var MATCHING_GROUP_REGEXP = /\\.|\((?:\?<(.*?)>)?(?!\?)/g;
-<<<<<<< HEAD
     function pathToRegexp(path8, keys, options) {
-=======
-    function pathToRegexp(path6, keys, options) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       options = options || {};
       keys = keys || [];
       var strict = options.strict;
@@ -19574,13 +19496,8 @@ var require_path_to_regexp = __commonJS({
       var pos = 0;
       var backtrack = "";
       var m;
-<<<<<<< HEAD
       if (path8 instanceof RegExp) {
         while (m = MATCHING_GROUP_REGEXP.exec(path8.source)) {
-=======
-      if (path6 instanceof RegExp) {
-        while (m = MATCHING_GROUP_REGEXP.exec(path6.source)) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           if (m[0][0] === "\\") continue;
           keys.push({
             name: m[1] || name++,
@@ -19588,7 +19505,6 @@ var require_path_to_regexp = __commonJS({
             offset: m.index
           });
         }
-<<<<<<< HEAD
         return path8;
       }
       if (Array.isArray(path8)) {
@@ -19601,20 +19517,6 @@ var require_path_to_regexp = __commonJS({
         throw new TypeError("path must be a string, array of strings, or regular expression");
       }
       path8 = path8.replace(
-=======
-        return path6;
-      }
-      if (Array.isArray(path6)) {
-        path6 = path6.map(function(value) {
-          return pathToRegexp(value, keys, options).source;
-        });
-        return new RegExp(path6.join("|"), flags);
-      }
-      if (typeof path6 !== "string") {
-        throw new TypeError("path must be a string, array of strings, or regular expression");
-      }
-      path6 = path6.replace(
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         /\\.|(\/)?(\.)?:(\w+)(\(.*?\))?(\*)?(\?)?|[.*]|\/\(/g,
         function(match, slash, format, key, capture, star, optional, offset) {
           if (match[0] === "\\") {
@@ -19631,11 +19533,7 @@ var require_path_to_regexp = __commonJS({
           if (slash || format) {
             backtrack = "";
           } else {
-<<<<<<< HEAD
             backtrack += path8.slice(pos, offset);
-=======
-            backtrack += path6.slice(pos, offset);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           }
           pos = offset + match.length;
           if (match === "*") {
@@ -19665,11 +19563,7 @@ var require_path_to_regexp = __commonJS({
           return result;
         }
       );
-<<<<<<< HEAD
       while (m = MATCHING_GROUP_REGEXP.exec(path8)) {
-=======
-      while (m = MATCHING_GROUP_REGEXP.exec(path6)) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         if (m[0][0] === "\\") continue;
         if (keysOffset + i === keys.length || keys[keysOffset + i].offset > m.index) {
           keys.splice(keysOffset + i, 0, {
@@ -19681,7 +19575,6 @@ var require_path_to_regexp = __commonJS({
         }
         i++;
       }
-<<<<<<< HEAD
       path8 += strict ? "" : path8[path8.length - 1] === "/" ? "?" : "/?";
       if (end) {
         path8 += "$";
@@ -19689,15 +19582,6 @@ var require_path_to_regexp = __commonJS({
         path8 += lookahead ? "(?=/|$)" : "(?:/|$)";
       }
       return new RegExp("^" + path8, flags);
-=======
-      path6 += strict ? "" : path6[path6.length - 1] === "/" ? "?" : "/?";
-      if (end) {
-        path6 += "$";
-      } else if (path6[path6.length - 1] !== "/") {
-        path6 += lookahead ? "(?=/|$)" : "(?:/|$)";
-      }
-      return new RegExp("^" + path6, flags);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
   }
 });
@@ -19710,33 +19594,19 @@ var require_layer = __commonJS({
     var debug = require_src3()("express:router:layer");
     var hasOwnProperty = Object.prototype.hasOwnProperty;
     module2.exports = Layer;
-<<<<<<< HEAD
     function Layer(path8, options, fn) {
       if (!(this instanceof Layer)) {
         return new Layer(path8, options, fn);
       }
       debug("new %o", path8);
-=======
-    function Layer(path6, options, fn) {
-      if (!(this instanceof Layer)) {
-        return new Layer(path6, options, fn);
-      }
-      debug("new %o", path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       var opts = options || {};
       this.handle = fn;
       this.name = fn.name || "<anonymous>";
       this.params = void 0;
       this.path = void 0;
-<<<<<<< HEAD
       this.regexp = pathRegexp(path8, this.keys = [], opts);
       this.regexp.fast_star = path8 === "*";
       this.regexp.fast_slash = path8 === "/" && opts.end === false;
-=======
-      this.regexp = pathRegexp(path6, this.keys = [], opts);
-      this.regexp.fast_star = path6 === "*";
-      this.regexp.fast_slash = path6 === "/" && opts.end === false;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
     Layer.prototype.handle_error = function handle_error(error, req, res, next) {
       var fn = this.handle;
@@ -19760,34 +19630,20 @@ var require_layer = __commonJS({
         next(err);
       }
     };
-<<<<<<< HEAD
     Layer.prototype.match = function match(path8) {
       var match2;
       if (path8 != null) {
-=======
-    Layer.prototype.match = function match(path6) {
-      var match2;
-      if (path6 != null) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         if (this.regexp.fast_slash) {
           this.params = {};
           this.path = "";
           return true;
         }
         if (this.regexp.fast_star) {
-<<<<<<< HEAD
           this.params = { "0": decode_param(path8) };
           this.path = path8;
           return true;
         }
         match2 = this.regexp.exec(path8);
-=======
-          this.params = { "0": decode_param(path6) };
-          this.path = path6;
-          return true;
-        }
-        match2 = this.regexp.exec(path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       }
       if (!match2) {
         this.params = void 0;
@@ -19880,17 +19736,10 @@ var require_route = __commonJS({
     var slice = Array.prototype.slice;
     var toString = Object.prototype.toString;
     module2.exports = Route;
-<<<<<<< HEAD
     function Route(path8) {
       this.path = path8;
       this.stack = [];
       debug("new %o", path8);
-=======
-    function Route(path6) {
-      this.path = path6;
-      this.stack = [];
-      debug("new %o", path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       this.methods = {};
     }
     Route.prototype._handles_method = function _handles_method(method) {
@@ -20102,13 +19951,8 @@ var require_router = __commonJS({
         if (++sync > 100) {
           return setImmediate(next, err);
         }
-<<<<<<< HEAD
         var path8 = getPathname(req);
         if (path8 == null) {
-=======
-        var path6 = getPathname(req);
-        if (path6 == null) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           return done(layerError);
         }
         var layer;
@@ -20116,11 +19960,7 @@ var require_router = __commonJS({
         var route;
         while (match !== true && idx < stack.length) {
           layer = stack[idx++];
-<<<<<<< HEAD
           match = matchLayer(layer, path8);
-=======
-          match = matchLayer(layer, path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           route = layer.route;
           if (typeof match !== "boolean") {
             layerError = layerError || match;
@@ -20158,16 +19998,11 @@ var require_router = __commonJS({
           } else if (route) {
             layer.handle_request(req, res, next);
           } else {
-<<<<<<< HEAD
             trim_prefix(layer, layerError, layerPath, path8);
-=======
-            trim_prefix(layer, layerError, layerPath, path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           }
           sync = 0;
         });
       }
-<<<<<<< HEAD
       function trim_prefix(layer, layerError, layerPath, path8) {
         if (layerPath.length !== 0) {
           if (layerPath !== path8.slice(0, layerPath.length)) {
@@ -20175,15 +20010,6 @@ var require_router = __commonJS({
             return;
           }
           var c = path8[layerPath.length];
-=======
-      function trim_prefix(layer, layerError, layerPath, path6) {
-        if (layerPath.length !== 0) {
-          if (layerPath !== path6.slice(0, layerPath.length)) {
-            next(layerError);
-            return;
-          }
-          var c = path6[layerPath.length];
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           if (c && c !== "/" && c !== ".") return next(layerError);
           debug("trim prefix (%s) from url %s", layerPath, req.url);
           removed = layerPath;
@@ -20261,11 +20087,7 @@ var require_router = __commonJS({
     };
     proto.use = function use(fn) {
       var offset = 0;
-<<<<<<< HEAD
       var path8 = "/";
-=======
-      var path6 = "/";
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -20273,11 +20095,7 @@ var require_router = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-<<<<<<< HEAD
           path8 = fn;
-=======
-          path6 = fn;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         }
       }
       var callbacks = flatten(slice.call(arguments, offset));
@@ -20289,13 +20107,8 @@ var require_router = __commonJS({
         if (typeof fn !== "function") {
           throw new TypeError("Router.use() requires a middleware function but got a " + gettype(fn));
         }
-<<<<<<< HEAD
         debug("use %o %s", path8, fn.name || "<anonymous>");
         var layer = new Layer(path8, {
-=======
-        debug("use %o %s", path6, fn.name || "<anonymous>");
-        var layer = new Layer(path6, {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           sensitive: this.caseSensitive,
           strict: false,
           end: false
@@ -20305,15 +20118,9 @@ var require_router = __commonJS({
       }
       return this;
     };
-<<<<<<< HEAD
     proto.route = function route(path8) {
       var route2 = new Route(path8);
       var layer = new Layer(path8, {
-=======
-    proto.route = function route(path6) {
-      var route2 = new Route(path6);
-      var layer = new Layer(path6, {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         sensitive: this.caseSensitive,
         strict: this.strict,
         end: true
@@ -20323,13 +20130,8 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-<<<<<<< HEAD
       proto[method] = function(path8) {
         var route = this.route(path8);
-=======
-      proto[method] = function(path6) {
-        var route = this.route(path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
@@ -20365,15 +20167,9 @@ var require_router = __commonJS({
       }
       return toString.call(obj).replace(objectRegExp, "$1");
     }
-<<<<<<< HEAD
     function matchLayer(layer, path8) {
       try {
         return layer.match(path8);
-=======
-    function matchLayer(layer, path6) {
-      try {
-        return layer.match(path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       } catch (err) {
         return err;
       }
@@ -20491,7 +20287,6 @@ var require_view = __commonJS({
   "node_modules/express/lib/view.js"(exports2, module2) {
     "use strict";
     var debug = require_src3()("express:view");
-<<<<<<< HEAD
     var path8 = require("path");
     var fs5 = require("fs");
     var dirname = path8.dirname;
@@ -20499,15 +20294,6 @@ var require_view = __commonJS({
     var extname = path8.extname;
     var join = path8.join;
     var resolve = path8.resolve;
-=======
-    var path6 = require("path");
-    var fs4 = require("fs");
-    var dirname = path6.dirname;
-    var basename = path6.basename;
-    var extname = path6.extname;
-    var join = path6.join;
-    var resolve = path6.resolve;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     module2.exports = View;
     function View(name, options) {
       var opts = options || {};
@@ -20536,30 +20322,17 @@ var require_view = __commonJS({
       this.path = this.lookup(fileName);
     }
     View.prototype.lookup = function lookup(name) {
-<<<<<<< HEAD
       var path9;
       var roots = [].concat(this.root);
       debug('lookup "%s"', name);
       for (var i = 0; i < roots.length && !path9; i++) {
-=======
-      var path7;
-      var roots = [].concat(this.root);
-      debug('lookup "%s"', name);
-      for (var i = 0; i < roots.length && !path7; i++) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         var root = roots[i];
         var loc = resolve(root, name);
         var dir = dirname(loc);
         var file = basename(loc);
-<<<<<<< HEAD
         path9 = this.resolve(dir, file);
       }
       return path9;
-=======
-        path7 = this.resolve(dir, file);
-      }
-      return path7;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     };
     View.prototype.render = function render(options, callback) {
       debug('render "%s"', this.path);
@@ -20567,7 +20340,6 @@ var require_view = __commonJS({
     };
     View.prototype.resolve = function resolve2(dir, file) {
       var ext = this.ext;
-<<<<<<< HEAD
       var path9 = join(dir, file);
       var stat = tryStat(path9);
       if (stat && stat.isFile()) {
@@ -20583,23 +20355,6 @@ var require_view = __commonJS({
       debug('stat "%s"', path9);
       try {
         return fs5.statSync(path9);
-=======
-      var path7 = join(dir, file);
-      var stat = tryStat(path7);
-      if (stat && stat.isFile()) {
-        return path7;
-      }
-      path7 = join(dir, basename(file, ext), "index" + ext);
-      stat = tryStat(path7);
-      if (stat && stat.isFile()) {
-        return path7;
-      }
-    };
-    function tryStat(path7) {
-      debug('stat "%s"', path7);
-      try {
-        return fs4.statSync(path7);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       } catch (e) {
         return void 0;
       }
@@ -21204,13 +20959,8 @@ var require_node4 = __commonJS({
           }
           break;
         case "FILE":
-<<<<<<< HEAD
           var fs5 = require("fs");
           stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
-=======
-          var fs4 = require("fs");
-          stream2 = new fs4.SyncWriteStream(fd2, { autoClose: false });
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -21262,22 +21012,14 @@ var require_etag = __commonJS({
   "node_modules/etag/index.js"(exports2, module2) {
     "use strict";
     module2.exports = etag;
-<<<<<<< HEAD
     var crypto10 = require("crypto");
-=======
-    var crypto9 = require("crypto");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     var Stats = require("fs").Stats;
     var toString = Object.prototype.toString;
     function entitytag(entity) {
       if (entity.length === 0) {
         return '"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk"';
       }
-<<<<<<< HEAD
       var hash = crypto10.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
-=======
-      var hash = crypto9.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       var len = typeof entity === "string" ? Buffer.byteLength(entity, "utf8") : entity.length;
       return '"' + len.toString(16) + "-" + hash + '"';
     }
@@ -21390,13 +21132,8 @@ var require_types = __commonJS({
 // node_modules/mime/mime.js
 var require_mime = __commonJS({
   "node_modules/mime/mime.js"(exports2, module2) {
-<<<<<<< HEAD
     var path8 = require("path");
     var fs5 = require("fs");
-=======
-    var path6 = require("path");
-    var fs4 = require("fs");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     function Mime() {
       this.types = /* @__PURE__ */ Object.create(null);
       this.extensions = /* @__PURE__ */ Object.create(null);
@@ -21417,11 +21154,7 @@ var require_mime = __commonJS({
     };
     Mime.prototype.load = function(file) {
       this._loading = file;
-<<<<<<< HEAD
       var map = {}, content = fs5.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
-=======
-      var map = {}, content = fs4.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       lines.forEach(function(line) {
         var fields = line.replace(/\s*#.*|^\s*|\s*$/g, "").split(/\s+/);
         map[fields.shift()] = fields;
@@ -21429,13 +21162,8 @@ var require_mime = __commonJS({
       this.define(map);
       this._loading = null;
     };
-<<<<<<< HEAD
     Mime.prototype.lookup = function(path9, fallback) {
       var ext = path9.replace(/^.*[\.\/\\]/, "").toLowerCase();
-=======
-    Mime.prototype.lookup = function(path7, fallback) {
-      var ext = path7.replace(/^.*[\.\/\\]/, "").toLowerCase();
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       return this.types[ext] || fallback || this.default_type;
     };
     Mime.prototype.extension = function(mimeType) {
@@ -21664,16 +21392,11 @@ var require_send = __commonJS({
     var escapeHtml = require_escape_html();
     var etag = require_etag();
     var fresh = require_fresh();
-<<<<<<< HEAD
     var fs5 = require("fs");
-=======
-    var fs4 = require("fs");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     var mime = require_mime();
     var ms = require_ms5();
     var onFinished = require_on_finished();
     var parseRange = require_range_parser();
-<<<<<<< HEAD
     var path8 = require("path");
     var statuses = require_statuses();
     var Stream = require("stream");
@@ -21683,23 +21406,11 @@ var require_send = __commonJS({
     var normalize = path8.normalize;
     var resolve = path8.resolve;
     var sep = path8.sep;
-=======
-    var path6 = require("path");
-    var statuses = require_statuses();
-    var Stream = require("stream");
-    var util = require("util");
-    var extname = path6.extname;
-    var join = path6.join;
-    var normalize = path6.normalize;
-    var resolve = path6.resolve;
-    var sep = path6.sep;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     var BYTES_RANGE_REGEXP = /^ *bytes=/;
     var MAX_MAXAGE = 60 * 60 * 24 * 365 * 1e3;
     var UP_PATH_REGEXP = /(?:^|[\\/])\.\.(?:[\\/]|$)/;
     module2.exports = send;
     module2.exports.mime = mime;
-<<<<<<< HEAD
     function send(req, path9, options) {
       return new SendStream(req, path9, options);
     }
@@ -21708,16 +21419,6 @@ var require_send = __commonJS({
       var opts = options || {};
       this.options = opts;
       this.path = path9;
-=======
-    function send(req, path7, options) {
-      return new SendStream(req, path7, options);
-    }
-    function SendStream(req, path7, options) {
-      Stream.call(this);
-      var opts = options || {};
-      this.options = opts;
-      this.path = path7;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       this.req = req;
       this._acceptRanges = opts.acceptRanges !== void 0 ? Boolean(opts.acceptRanges) : true;
       this._cacheControl = opts.cacheControl !== void 0 ? Boolean(opts.cacheControl) : true;
@@ -21763,13 +21464,8 @@ var require_send = __commonJS({
       this._index = index2;
       return this;
     }, "send.index: pass index as option");
-<<<<<<< HEAD
     SendStream.prototype.root = function root(path9) {
       this._root = resolve(String(path9));
-=======
-    SendStream.prototype.root = function root(path7) {
-      this._root = resolve(String(path7));
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       debug("root %s", this._root);
       return this;
     };
@@ -21882,17 +21578,10 @@ var require_send = __commonJS({
       var lastModified = this.res.getHeader("Last-Modified");
       return parseHttpDate(lastModified) <= parseHttpDate(ifRange);
     };
-<<<<<<< HEAD
     SendStream.prototype.redirect = function redirect(path9) {
       var res = this.res;
       if (hasListeners(this, "directory")) {
         this.emit("directory", res, path9);
-=======
-    SendStream.prototype.redirect = function redirect(path7) {
-      var res = this.res;
-      if (hasListeners(this, "directory")) {
-        this.emit("directory", res, path7);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         return;
       }
       if (this.hasTrailingSlash()) {
@@ -21912,27 +21601,17 @@ var require_send = __commonJS({
     SendStream.prototype.pipe = function pipe(res) {
       var root = this._root;
       this.res = res;
-<<<<<<< HEAD
       var path9 = decode(this.path);
       if (path9 === -1) {
         this.error(400);
         return res;
       }
       if (~path9.indexOf("\0")) {
-=======
-      var path7 = decode(this.path);
-      if (path7 === -1) {
-        this.error(400);
-        return res;
-      }
-      if (~path7.indexOf("\0")) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         this.error(400);
         return res;
       }
       var parts;
       if (root !== null) {
-<<<<<<< HEAD
         if (path9) {
           path9 = normalize("." + sep + path9);
         }
@@ -21951,37 +21630,13 @@ var require_send = __commonJS({
         }
         parts = normalize(path9).split(sep);
         path9 = resolve(path9);
-=======
-        if (path7) {
-          path7 = normalize("." + sep + path7);
-        }
-        if (UP_PATH_REGEXP.test(path7)) {
-          debug('malicious path "%s"', path7);
-          this.error(403);
-          return res;
-        }
-        parts = path7.split(sep);
-        path7 = normalize(join(root, path7));
-      } else {
-        if (UP_PATH_REGEXP.test(path7)) {
-          debug('malicious path "%s"', path7);
-          this.error(403);
-          return res;
-        }
-        parts = normalize(path7).split(sep);
-        path7 = resolve(path7);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       }
       if (containsDotFile(parts)) {
         var access = this._dotfiles;
         if (access === void 0) {
           access = parts[parts.length - 1][0] === "." ? this._hidden ? "allow" : "ignore" : "allow";
         }
-<<<<<<< HEAD
         debug('%s dotfile "%s"', access, path9);
-=======
-        debug('%s dotfile "%s"', access, path7);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         switch (access) {
           case "allow":
             break;
@@ -21995,7 +21650,6 @@ var require_send = __commonJS({
         }
       }
       if (this._index.length && this.hasTrailingSlash()) {
-<<<<<<< HEAD
         this.sendIndex(path9);
         return res;
       }
@@ -22003,15 +21657,6 @@ var require_send = __commonJS({
       return res;
     };
     SendStream.prototype.send = function send2(path9, stat) {
-=======
-        this.sendIndex(path7);
-        return res;
-      }
-      this.sendFile(path7);
-      return res;
-    };
-    SendStream.prototype.send = function send2(path7, stat) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       var len = stat.size;
       var options = this.options;
       var opts = {};
@@ -22023,15 +21668,9 @@ var require_send = __commonJS({
         this.headersAlreadySent();
         return;
       }
-<<<<<<< HEAD
       debug('pipe "%s"', path9);
       this.setHeader(path9, stat);
       this.type(path9);
-=======
-      debug('pipe "%s"', path7);
-      this.setHeader(path7, stat);
-      this.type(path7);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       if (this.isConditionalGET()) {
         if (this.isPreconditionFailure()) {
           this.error(412);
@@ -22080,7 +21719,6 @@ var require_send = __commonJS({
         res.end();
         return;
       }
-<<<<<<< HEAD
       this.stream(path9, opts);
     };
     SendStream.prototype.sendFile = function sendFile(path9) {
@@ -22095,36 +21733,14 @@ var require_send = __commonJS({
         if (stat.isDirectory()) return self2.redirect(path9);
         self2.emit("file", path9, stat);
         self2.send(path9, stat);
-=======
-      this.stream(path7, opts);
-    };
-    SendStream.prototype.sendFile = function sendFile(path7) {
-      var i = 0;
-      var self2 = this;
-      debug('stat "%s"', path7);
-      fs4.stat(path7, function onstat(err, stat) {
-        if (err && err.code === "ENOENT" && !extname(path7) && path7[path7.length - 1] !== sep) {
-          return next(err);
-        }
-        if (err) return self2.onStatError(err);
-        if (stat.isDirectory()) return self2.redirect(path7);
-        self2.emit("file", path7, stat);
-        self2.send(path7, stat);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       });
       function next(err) {
         if (self2._extensions.length <= i) {
           return err ? self2.onStatError(err) : self2.error(404);
         }
-<<<<<<< HEAD
         var p = path9 + "." + self2._extensions[i++];
         debug('stat "%s"', p);
         fs5.stat(p, function(err2, stat) {
-=======
-        var p = path7 + "." + self2._extensions[i++];
-        debug('stat "%s"', p);
-        fs4.stat(p, function(err2, stat) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
           self2.emit("file", p, stat);
@@ -22132,11 +21748,7 @@ var require_send = __commonJS({
         });
       }
     };
-<<<<<<< HEAD
     SendStream.prototype.sendIndex = function sendIndex(path9) {
-=======
-    SendStream.prototype.sendIndex = function sendIndex(path7) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       var i = -1;
       var self2 = this;
       function next(err) {
@@ -22144,15 +21756,9 @@ var require_send = __commonJS({
           if (err) return self2.onStatError(err);
           return self2.error(404);
         }
-<<<<<<< HEAD
         var p = join(path9, self2._index[i]);
         debug('stat "%s"', p);
         fs5.stat(p, function(err2, stat) {
-=======
-        var p = join(path7, self2._index[i]);
-        debug('stat "%s"', p);
-        fs4.stat(p, function(err2, stat) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
           self2.emit("file", p, stat);
@@ -22161,17 +21767,10 @@ var require_send = __commonJS({
       }
       next();
     };
-<<<<<<< HEAD
     SendStream.prototype.stream = function stream(path9, options) {
       var self2 = this;
       var res = this.res;
       var stream2 = fs5.createReadStream(path9, options);
-=======
-    SendStream.prototype.stream = function stream(path7, options) {
-      var self2 = this;
-      var res = this.res;
-      var stream2 = fs4.createReadStream(path7, options);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       this.emit("stream", stream2);
       stream2.pipe(res);
       function cleanup() {
@@ -22186,17 +21785,10 @@ var require_send = __commonJS({
         self2.emit("end");
       });
     };
-<<<<<<< HEAD
     SendStream.prototype.type = function type(path9) {
       var res = this.res;
       if (res.getHeader("Content-Type")) return;
       var type2 = mime.lookup(path9);
-=======
-    SendStream.prototype.type = function type(path7) {
-      var res = this.res;
-      if (res.getHeader("Content-Type")) return;
-      var type2 = mime.lookup(path7);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       if (!type2) {
         debug("no content-type");
         return;
@@ -22205,15 +21797,9 @@ var require_send = __commonJS({
       debug("content-type %s", type2);
       res.setHeader("Content-Type", type2 + (charset ? "; charset=" + charset : ""));
     };
-<<<<<<< HEAD
     SendStream.prototype.setHeader = function setHeader2(path9, stat) {
       var res = this.res;
       this.emit("headers", res, path9, stat);
-=======
-    SendStream.prototype.setHeader = function setHeader2(path7, stat) {
-      var res = this.res;
-      this.emit("headers", res, path7, stat);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       if (this._acceptRanges && !res.getHeader("Accept-Ranges")) {
         debug("accept ranges");
         res.setHeader("Accept-Ranges", "bytes");
@@ -22272,15 +21858,9 @@ var require_send = __commonJS({
       }
       return err instanceof Error ? createError(status, err, { expose: false }) : createError(status, err);
     }
-<<<<<<< HEAD
     function decode(path9) {
       try {
         return decodeURIComponent(path9);
-=======
-    function decode(path7) {
-      try {
-        return decodeURIComponent(path7);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       } catch (err) {
         return -1;
       }
@@ -23205,17 +22785,10 @@ var require_utils2 = __commonJS({
     var querystring = require("querystring");
     exports2.etag = createETagGenerator({ weak: false });
     exports2.wetag = createETagGenerator({ weak: true });
-<<<<<<< HEAD
     exports2.isAbsolute = function(path8) {
       if ("/" === path8[0]) return true;
       if (":" === path8[1] && ("\\" === path8[2] || "/" === path8[2])) return true;
       if ("\\\\" === path8.substring(0, 2)) return true;
-=======
-    exports2.isAbsolute = function(path6) {
-      if ("/" === path6[0]) return true;
-      if (":" === path6[1] && ("\\" === path6[2] || "/" === path6[2])) return true;
-      if ("\\\\" === path6.substring(0, 2)) return true;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     };
     exports2.flatten = deprecate.function(
       flatten,
@@ -23427,11 +23000,7 @@ var require_application = __commonJS({
     };
     app.use = function use(fn) {
       var offset = 0;
-<<<<<<< HEAD
       var path8 = "/";
-=======
-      var path6 = "/";
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -23439,11 +23008,7 @@ var require_application = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-<<<<<<< HEAD
           path8 = fn;
-=======
-          path6 = fn;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         }
       }
       var fns = flatten(slice.call(arguments, offset));
@@ -23454,21 +23019,12 @@ var require_application = __commonJS({
       var router = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-<<<<<<< HEAD
           return router.use(path8, fn2);
         }
         debug(".use app under %s", path8);
         fn2.mountpath = path8;
         fn2.parent = this;
         router.use(path8, function mounted_app(req, res, next) {
-=======
-          return router.use(path6, fn2);
-        }
-        debug(".use app under %s", path6);
-        fn2.mountpath = path6;
-        fn2.parent = this;
-        router.use(path6, function mounted_app(req, res, next) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -23480,15 +23036,9 @@ var require_application = __commonJS({
       }, this);
       return this;
     };
-<<<<<<< HEAD
     app.route = function route(path8) {
       this.lazyrouter();
       return this._router.route(path8);
-=======
-    app.route = function route(path6) {
-      this.lazyrouter();
-      return this._router.route(path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     };
     app.engine = function engine(ext, fn) {
       if (typeof fn !== "function") {
@@ -23539,11 +23089,7 @@ var require_application = __commonJS({
       }
       return this;
     };
-<<<<<<< HEAD
     app.path = function path8() {
-=======
-    app.path = function path6() {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       return this.parent ? this.parent.path() + this.mountpath : "";
     };
     app.enabled = function enabled(setting) {
@@ -23559,34 +23105,19 @@ var require_application = __commonJS({
       return this.set(setting, false);
     };
     methods.forEach(function(method) {
-<<<<<<< HEAD
       app[method] = function(path8) {
         if (method === "get" && arguments.length === 1) {
           return this.set(path8);
         }
         this.lazyrouter();
         var route = this._router.route(path8);
-=======
-      app[method] = function(path6) {
-        if (method === "get" && arguments.length === 1) {
-          return this.set(path6);
-        }
-        this.lazyrouter();
-        var route = this._router.route(path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
     });
-<<<<<<< HEAD
     app.all = function all(path8) {
       this.lazyrouter();
       var route = this._router.route(path8);
-=======
-    app.all = function all(path6) {
-      this.lazyrouter();
-      var route = this._router.route(path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       var args = slice.call(arguments, 1);
       for (var i = 0; i < methods.length; i++) {
         route[methods[i]].apply(route, args);
@@ -24345,11 +23876,7 @@ var require_request = __commonJS({
       var subdomains2 = !isIP(hostname) ? hostname.split(".").reverse() : [hostname];
       return subdomains2.slice(offset);
     });
-<<<<<<< HEAD
     defineGetter(req, "path", function path8() {
-=======
-    defineGetter(req, "path", function path6() {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       return parse(this).pathname;
     });
     defineGetter(req, "hostname", function hostname() {
@@ -24401,19 +23928,11 @@ var require_request = __commonJS({
 // node_modules/cookie-signature/index.js
 var require_cookie_signature = __commonJS({
   "node_modules/cookie-signature/index.js"(exports2) {
-<<<<<<< HEAD
     var crypto10 = require("crypto");
     exports2.sign = function(val, secret) {
       if ("string" !== typeof val) throw new TypeError("Cookie value must be provided as a string.");
       if (null == secret) throw new TypeError("Secret key must be provided.");
       return val + "." + crypto10.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
-=======
-    var crypto9 = require("crypto");
-    exports2.sign = function(val, secret) {
-      if ("string" !== typeof val) throw new TypeError("Cookie value must be provided as a string.");
-      if (null == secret) throw new TypeError("Secret key must be provided.");
-      return val + "." + crypto9.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     };
     exports2.unsign = function(val, secret) {
       if ("string" !== typeof val) throw new TypeError("Signed cookie string must be provided.");
@@ -24422,11 +23941,7 @@ var require_cookie_signature = __commonJS({
       return sha1(mac) == sha1(val) ? str : false;
     };
     function sha1(str) {
-<<<<<<< HEAD
       return crypto10.createHash("sha1").update(str).digest("hex");
-=======
-      return crypto9.createHash("sha1").update(str).digest("hex");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
   }
 });
@@ -24683,11 +24198,7 @@ var require_response = __commonJS({
     var http = require("http");
     var isAbsolute = require_utils2().isAbsolute;
     var onFinished = require_on_finished();
-<<<<<<< HEAD
     var path8 = require("path");
-=======
-    var path6 = require("path");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     var statuses = require_statuses();
     var merge = require_utils_merge();
     var sign = require_cookie_signature().sign;
@@ -24696,15 +24207,9 @@ var require_response = __commonJS({
     var setCharset = require_utils2().setCharset;
     var cookie = require_cookie();
     var send = require_send();
-<<<<<<< HEAD
     var extname = path8.extname;
     var mime = send.mime;
     var resolve = path8.resolve;
-=======
-    var extname = path6.extname;
-    var mime = send.mime;
-    var resolve = path6.resolve;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     var vary = require_vary();
     var res = Object.create(http.ServerResponse.prototype);
     module2.exports = res;
@@ -24881,44 +24386,26 @@ var require_response = __commonJS({
       this.type("txt");
       return this.send(body);
     };
-<<<<<<< HEAD
     res.sendFile = function sendFile(path9, options, callback) {
-=======
-    res.sendFile = function sendFile(path7, options, callback) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       var done = callback;
       var req = this.req;
       var res2 = this;
       var next = req.next;
       var opts = options || {};
-<<<<<<< HEAD
       if (!path9) {
         throw new TypeError("path argument is required to res.sendFile");
       }
       if (typeof path9 !== "string") {
-=======
-      if (!path7) {
-        throw new TypeError("path argument is required to res.sendFile");
-      }
-      if (typeof path7 !== "string") {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         throw new TypeError("path must be a string to res.sendFile");
       }
       if (typeof options === "function") {
         done = options;
         opts = {};
       }
-<<<<<<< HEAD
       if (!opts.root && !isAbsolute(path9)) {
         throw new TypeError("path must be absolute or specify root to res.sendFile");
       }
       var pathname = encodeURI(path9);
-=======
-      if (!opts.root && !isAbsolute(path7)) {
-        throw new TypeError("path must be absolute or specify root to res.sendFile");
-      }
-      var pathname = encodeURI(path7);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       var file = send(req, pathname, opts);
       sendfile(res2, file, opts, function(err) {
         if (done) return done(err);
@@ -24928,11 +24415,7 @@ var require_response = __commonJS({
         }
       });
     };
-<<<<<<< HEAD
     res.sendfile = function(path9, options, callback) {
-=======
-    res.sendfile = function(path7, options, callback) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       var done = callback;
       var req = this.req;
       var res2 = this;
@@ -24942,11 +24425,7 @@ var require_response = __commonJS({
         done = options;
         opts = {};
       }
-<<<<<<< HEAD
       var file = send(req, path9, opts);
-=======
-      var file = send(req, path7, opts);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       sendfile(res2, file, opts, function(err) {
         if (done) return done(err);
         if (err && err.code === "EISDIR") return next();
@@ -24959,11 +24438,7 @@ var require_response = __commonJS({
       res.sendfile,
       "res.sendfile: Use res.sendFile instead"
     );
-<<<<<<< HEAD
     res.download = function download(path9, filename, options, callback) {
-=======
-    res.download = function download(path7, filename, options, callback) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       var done = callback;
       var name = filename;
       var opts = options || null;
@@ -24980,11 +24455,7 @@ var require_response = __commonJS({
         opts = filename;
       }
       var headers = {
-<<<<<<< HEAD
         "Content-Disposition": contentDisposition(name || path9)
-=======
-        "Content-Disposition": contentDisposition(name || path7)
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       };
       if (opts && opts.headers) {
         var keys = Object.keys(opts.headers);
@@ -24997,11 +24468,7 @@ var require_response = __commonJS({
       }
       opts = Object.create(opts);
       opts.headers = headers;
-<<<<<<< HEAD
       var fullPath = !opts.root ? resolve(path9) : path9;
-=======
-      var fullPath = !opts.root ? resolve(path7) : path7;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       return this.sendFile(fullPath, opts, done);
     };
     res.contentType = res.type = function contentType(type) {
@@ -25302,19 +24769,11 @@ var require_serve_static = __commonJS({
         }
         var forwardError = !fallthrough;
         var originalUrl = parseUrl.original(req);
-<<<<<<< HEAD
         var path8 = parseUrl(req).pathname;
         if (path8 === "/" && originalUrl.pathname.substr(-1) !== "/") {
           path8 = "";
         }
         var stream = send(req, path8, opts);
-=======
-        var path6 = parseUrl(req).pathname;
-        if (path6 === "/" && originalUrl.pathname.substr(-1) !== "/") {
-          path6 = "";
-        }
-        var stream = send(req, path6, opts);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         stream.on("directory", onDirectory);
         if (setHeaders) {
           stream.on("headers", setHeaders);
@@ -25378,11 +24837,7 @@ var require_express = __commonJS({
   "node_modules/express/lib/express.js"(exports2, module2) {
     "use strict";
     var bodyParser = require_body_parser();
-<<<<<<< HEAD
     var EventEmitter3 = require("events").EventEmitter;
-=======
-    var EventEmitter2 = require("events").EventEmitter;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
@@ -25394,11 +24849,7 @@ var require_express = __commonJS({
       var app = function(req2, res2, next) {
         app.handle(req2, res2, next);
       };
-<<<<<<< HEAD
       mixin(app, EventEmitter3.prototype, false);
-=======
-      mixin(app, EventEmitter2.prototype, false);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       mixin(app, proto, false);
       app.request = Object.create(req, {
         app: { configurable: true, enumerable: true, writable: true, value: app }
@@ -25887,7 +25338,6 @@ function __disposeResources(env) {
   }
   return next();
 }
-<<<<<<< HEAD
 function __rewriteRelativeImportExtension(path8, preserveJsx) {
   if (typeof path8 === "string" && /^\.\.?\//.test(path8)) {
     return path8.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
@@ -25895,15 +25345,6 @@ function __rewriteRelativeImportExtension(path8, preserveJsx) {
     });
   }
   return path8;
-=======
-function __rewriteRelativeImportExtension(path6, preserveJsx) {
-  if (typeof path6 === "string" && /^\.\.?\//.test(path6)) {
-    return path6.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
-      return tsx ? preserveJsx ? ".jsx" : ".js" : d && (!ext || !cm) ? m : d + ext + "." + cm.toLowerCase() + "js";
-    });
-  }
-  return path6;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 var extendStatics, __assign, __createBinding, __setModuleDefault, ownKeys, _SuppressedError, tslib_es6_default;
 var init_tslib_es6 = __esm({
@@ -26813,7 +26254,6 @@ function __disposeResources2(env) {
   }
   return next();
 }
-<<<<<<< HEAD
 function __rewriteRelativeImportExtension2(path8, preserveJsx) {
   if (typeof path8 === "string" && /^\.\.?\//.test(path8)) {
     return path8.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
@@ -26821,15 +26261,6 @@ function __rewriteRelativeImportExtension2(path8, preserveJsx) {
     });
   }
   return path8;
-=======
-function __rewriteRelativeImportExtension2(path6, preserveJsx) {
-  if (typeof path6 === "string" && /^\.\.?\//.test(path6)) {
-    return path6.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
-      return tsx ? preserveJsx ? ".jsx" : ".js" : d && (!ext || !cm) ? m : d + ext + "." + cm.toLowerCase() + "js";
-    });
-  }
-  return path6;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 var extendStatics2, __assign2, __createBinding2, __setModuleDefault2, ownKeys3, _SuppressedError2, tslib_es6_default2;
 var init_tslib_es62 = __esm({
@@ -31731,7 +31162,6 @@ function __disposeResources3(env) {
   }
   return next();
 }
-<<<<<<< HEAD
 function __rewriteRelativeImportExtension3(path8, preserveJsx) {
   if (typeof path8 === "string" && /^\.\.?\//.test(path8)) {
     return path8.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
@@ -31739,15 +31169,6 @@ function __rewriteRelativeImportExtension3(path8, preserveJsx) {
     });
   }
   return path8;
-=======
-function __rewriteRelativeImportExtension3(path6, preserveJsx) {
-  if (typeof path6 === "string" && /^\.\.?\//.test(path6)) {
-    return path6.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
-      return tsx ? preserveJsx ? ".jsx" : ".js" : d && (!ext || !cm) ? m : d + ext + "." + cm.toLowerCase() + "js";
-    });
-  }
-  return path6;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 var extendStatics3, __assign3, __createBinding3, __setModuleDefault3, ownKeys5, _SuppressedError3, tslib_es6_default3;
 var init_tslib_es63 = __esm({
@@ -32524,15 +31945,9 @@ var require_helpers = __commonJS({
       const fragment = hashIndex === -1 ? "" : redirectTo.slice(hashIndex);
       const queryIndex = base.indexOf("?");
       if (queryIndex !== -1) {
-<<<<<<< HEAD
         const path8 = base.slice(0, queryIndex);
         const remaining = base.slice(queryIndex + 1).split("&").filter((pair) => pair !== "" && pair !== constants_1.PKCE_FLOW_ID_PARAM && !pair.startsWith(`${constants_1.PKCE_FLOW_ID_PARAM}=`));
         base = remaining.length > 0 ? `${path8}?${remaining.join("&")}` : path8;
-=======
-        const path6 = base.slice(0, queryIndex);
-        const remaining = base.slice(queryIndex + 1).split("&").filter((pair) => pair !== "" && pair !== constants_1.PKCE_FLOW_ID_PARAM && !pair.startsWith(`${constants_1.PKCE_FLOW_ID_PARAM}=`));
-        base = remaining.length > 0 ? `${path6}?${remaining.join("&")}` : path6;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       }
       const separator = base.includes("?") ? "&" : "?";
       return `${base}${separator}${constants_1.PKCE_FLOW_ID_PARAM}=${encodeURIComponent(flowId)}${fragment}`;
@@ -40509,26 +39924,16 @@ module.exports = __toCommonJS(server_exports);
 
 // server.ts
 var import_express = __toESM(require_express2(), 1);
-<<<<<<< HEAD
 var import_node_path7 = __toESM(require("node:path"), 1);
 var import_node_fs4 = __toESM(require("node:fs"), 1);
 var import_node_child_process2 = require("node:child_process");
-=======
-var import_node_path5 = __toESM(require("node:path"), 1);
-var import_node_fs3 = __toESM(require("node:fs"), 1);
-var import_node_child_process = require("node:child_process");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
 // server/agentOrchestrator.ts
 var import_node_crypto6 = __toESM(require("node:crypto"), 1);
 var import_node_events = require("node:events");
 var import_node_fs2 = __toESM(require("node:fs"), 1);
-<<<<<<< HEAD
 var import_node_os = __toESM(require("node:os"), 1);
 var import_node_path5 = __toESM(require("node:path"), 1);
-=======
-var import_node_path4 = __toESM(require("node:path"), 1);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 
 // node_modules/diff/libesm/diff/base.js
 var Diff = class {
@@ -40630,28 +40035,16 @@ var Diff = class {
       }
     }
   }
-<<<<<<< HEAD
   addToPath(path8, added, removed, oldPosInc, options) {
     const last = path8.lastComponent;
     if (last && !options.oneChangePerToken && last.added === added && last.removed === removed) {
       return {
         oldPos: path8.oldPos + oldPosInc,
-=======
-  addToPath(path6, added, removed, oldPosInc, options) {
-    const last = path6.lastComponent;
-    if (last && !options.oneChangePerToken && last.added === added && last.removed === removed) {
-      return {
-        oldPos: path6.oldPos + oldPosInc,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         lastComponent: { count: last.count + 1, added, removed, previousComponent: last.previousComponent }
       };
     } else {
       return {
-<<<<<<< HEAD
         oldPos: path8.oldPos + oldPosInc,
-=======
-        oldPos: path6.oldPos + oldPosInc,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         lastComponent: { count: 1, added, removed, previousComponent: last }
       };
     }
@@ -41051,7 +40444,6 @@ function splitLines(text) {
   return result;
 }
 
-<<<<<<< HEAD
 // server/securityEngine.ts
 var import_node_crypto = __toESM(require("node:crypto"), 1);
 var import_node_path = __toESM(require("node:path"), 1);
@@ -41362,35 +40754,17 @@ function isAllowedTerminalDirectory(candidateDir, extraRoots = []) {
   });
 }
 
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 // server/ollamaRuntime.ts
 var DEFAULT_OLLAMA_HOST = "http://127.0.0.1:11434";
 var DEFAULT_OLLAMA_MODEL = "qwen2.5-coder:7b";
 function normalizeOllamaHost(rawHost) {
   const trimmed = (rawHost || DEFAULT_OLLAMA_HOST).trim().replace(/\/+$/, "");
   const withoutV1 = trimmed.replace(/\/v1$/i, "");
-<<<<<<< HEAD
   validateOutboundServiceUrl(withoutV1, {
     allowLoopback: true,
     requireHttps: false,
     label: "Ollama host URL"
   });
-=======
-  let parsed;
-  try {
-    parsed = new URL(withoutV1);
-  } catch {
-    throw new Error("Invalid Ollama host URL. Example: http://127.0.0.1:11434");
-  }
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new Error("Ollama host URL must use http:// or https://.");
-  }
-  const host = parsed.hostname.toLowerCase();
-  if (host === "169.254.169.254" || host === "169.254.170.2" || host === "metadata.google.internal" || host === "metadata.goog" || host.startsWith("169.254.")) {
-    throw new Error("Blocked unsafe metadata endpoint URL.");
-  }
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   return withoutV1;
 }
 var OllamaRuntime = class {
@@ -41664,7 +41038,6 @@ ${params.jsonContractDescription}`;
       ],
       formatJson: true
     });
-<<<<<<< HEAD
     let parsed;
     try {
       parsed = extractJsonObject(res.text);
@@ -41675,9 +41048,6 @@ ${params.jsonContractDescription}`;
         throw parseErr;
       }
     }
-=======
-    const parsed = extractJsonObject(res.text);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     this.gateway.ledger.tokensUsed += res.promptTokens + res.completionTokens;
     this.gateway.ledger.totalModelCalls += 1;
     this.gateway.ledger.recentRecords.unshift({
@@ -41723,12 +41093,8 @@ ${params.jsonContractDescription}`;
         systemInstruction: params.systemInstruction,
         prompt: params.prompt,
         jsonContractDescription: params.jsonContractDescription,
-<<<<<<< HEAD
         complexity: params.complexity,
         fallbackOnNonJson: params.fallbackOnNonJson
-=======
-        complexity: params.complexity
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       });
       return {
         ...res,
@@ -41743,12 +41109,8 @@ ${params.jsonContractDescription}`;
           systemInstruction: params.systemInstruction,
           prompt: params.prompt,
           jsonContractDescription: params.jsonContractDescription,
-<<<<<<< HEAD
           complexity: params.complexity,
           fallbackOnNonJson: params.fallbackOnNonJson
-=======
-          complexity: params.complexity
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         });
         return {
           ...res,
@@ -41782,17 +41144,10 @@ ${params.jsonContractDescription}`;
 };
 
 // server/extensionHost.ts
-<<<<<<< HEAD
 var import_node_crypto2 = __toESM(require("node:crypto"), 1);
 var CORE_ENGINE_VERSION = "2.1.0";
 function uid(prefix) {
   return `${prefix}_${import_node_crypto2.default.randomBytes(4).toString("hex")}`;
-=======
-var import_node_crypto = __toESM(require("node:crypto"), 1);
-var CORE_ENGINE_VERSION = "2.1.0";
-function uid(prefix) {
-  return `${prefix}_${import_node_crypto.default.randomBytes(4).toString("hex")}`;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 function parseSemver(ver) {
   const clean = ver.replace(/^[^\d]*/, "").split("-")[0];
@@ -41851,11 +41206,7 @@ var MARKETPLACE_CATALOG = [
       commands: [
         {
           id: "devmind.ast.inspectSummary",
-<<<<<<< HEAD
           title: "Print Workspace Symbol Summary",
-=======
-          title: "AST Runtime: Print Workspace Symbol Summary",
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           category: "AST Runtime",
           description: "Computes symbol distribution and module fan-in across the active workspace."
         }
@@ -44407,7 +43758,6 @@ ${rest}`;
 };
 
 // server/localAuth.ts
-<<<<<<< HEAD
 var import_node_crypto3 = __toESM(require("node:crypto"), 1);
 var import_node_fs = __toESM(require("node:fs"), 1);
 var import_node_path2 = __toESM(require("node:path"), 1);
@@ -44416,16 +43766,6 @@ function atomicWriteJson(filePath, data) {
   const dir = import_node_path2.default.dirname(filePath);
   import_node_fs.default.mkdirSync(dir, { recursive: true });
   const tmpPath = `${filePath}.${import_node_crypto3.default.randomBytes(4).toString("hex")}.tmp`;
-=======
-var import_node_crypto2 = __toESM(require("node:crypto"), 1);
-var import_node_fs = __toESM(require("node:fs"), 1);
-var import_node_path = __toESM(require("node:path"), 1);
-var SCHEMA_VERSION = 1;
-function atomicWriteJson(filePath, data) {
-  const dir = import_node_path.default.dirname(filePath);
-  import_node_fs.default.mkdirSync(dir, { recursive: true });
-  const tmpPath = `${filePath}.${import_node_crypto2.default.randomBytes(4).toString("hex")}.tmp`;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const payload = JSON.stringify(data, null, 2);
   import_node_fs.default.writeFileSync(tmpPath, payload, { encoding: "utf8", mode: 384 });
   if (import_node_fs.default.existsSync(filePath)) {
@@ -44437,11 +43777,7 @@ function atomicWriteJson(filePath, data) {
   import_node_fs.default.renameSync(tmpPath, filePath);
 }
 function hashPasscode(passcode, saltHex) {
-<<<<<<< HEAD
   const derived = import_node_crypto3.default.scryptSync(passcode, Buffer.from(saltHex, "hex"), 32, {
-=======
-  const derived = import_node_crypto2.default.scryptSync(passcode, Buffer.from(saltHex, "hex"), 32, {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     N: 16384,
     r: 8,
     p: 1
@@ -44452,29 +43788,17 @@ function verifyPasscodeHash(passcode, saltHex, expectedHashHex) {
   const actual = Buffer.from(hashPasscode(passcode, saltHex), "hex");
   const expected = Buffer.from(expectedHashHex, "hex");
   if (actual.length !== expected.length) return false;
-<<<<<<< HEAD
   return import_node_crypto3.default.timingSafeEqual(actual, expected);
-=======
-  return import_node_crypto2.default.timingSafeEqual(actual, expected);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 var LocalProfileStore = class {
   constructor(dataDir) {
     this.profiles = /* @__PURE__ */ new Map();
-<<<<<<< HEAD
     this.failedUnlockAttempts = /* @__PURE__ */ new Map();
     this.filePath = import_node_path2.default.join(import_node_path2.default.resolve(dataDir), "local-profiles.json");
     this.load();
   }
   reconfigureDataDir(dataDir) {
     const nextPath = import_node_path2.default.join(import_node_path2.default.resolve(dataDir), "local-profiles.json");
-=======
-    this.filePath = import_node_path.default.join(import_node_path.default.resolve(dataDir), "local-profiles.json");
-    this.load();
-  }
-  reconfigureDataDir(dataDir) {
-    const nextPath = import_node_path.default.join(import_node_path.default.resolve(dataDir), "local-profiles.json");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     if (nextPath === this.filePath) return;
     this.filePath = nextPath;
     this.profiles.clear();
@@ -44486,13 +43810,8 @@ var LocalProfileStore = class {
       displayName: rec.displayName,
       email: rec.email,
       hasPasscode: Boolean(rec.passcodeHash && rec.passcodeSalt),
-<<<<<<< HEAD
       linkedCloudUid: rec.linkedCloudUid ?? rec.linkedFirebaseUid,
       linkedCloudEmail: rec.linkedCloudEmail ?? rec.linkedFirebaseEmail,
-=======
-      linkedFirebaseUid: rec.linkedFirebaseUid,
-      linkedFirebaseEmail: rec.linkedFirebaseEmail,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       createdAt: rec.createdAt,
       lastActiveAt: rec.lastActiveAt
     };
@@ -44544,28 +43863,16 @@ var LocalProfileStore = class {
     }
     const now = (/* @__PURE__ */ new Date()).toISOString();
     const record = {
-<<<<<<< HEAD
       id: `lprof_${import_node_crypto3.default.randomBytes(5).toString("hex")}`,
       displayName,
       email,
       linkedCloudUid: input.linkedCloudUid?.trim() || void 0,
       linkedCloudEmail: input.linkedCloudEmail?.trim() || void 0,
-=======
-      id: `lprof_${import_node_crypto2.default.randomBytes(5).toString("hex")}`,
-      displayName,
-      email,
-      linkedFirebaseUid: input.linkedFirebaseUid?.trim() || void 0,
-      linkedFirebaseEmail: input.linkedFirebaseEmail?.trim() || void 0,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       createdAt: now,
       lastActiveAt: now
     };
     if (passcode) {
-<<<<<<< HEAD
       const salt = import_node_crypto3.default.randomBytes(16).toString("hex");
-=======
-      const salt = import_node_crypto2.default.randomBytes(16).toString("hex");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       record.passcodeSalt = salt;
       record.passcodeHash = hashPasscode(passcode, salt);
     }
@@ -44579,20 +43886,16 @@ var LocalProfileStore = class {
       throw new Error("Local profile not found.");
     }
     if (rec.passcodeHash && rec.passcodeSalt) {
-<<<<<<< HEAD
       const attempt = this.failedUnlockAttempts.get(id);
       if (attempt && attempt.lockedUntil > Date.now()) {
         const waitSec = Math.ceil((attempt.lockedUntil - Date.now()) / 1e3);
         throw new Error(`Too many failed passcode attempts. Try again in ${waitSec}s.`);
       }
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const provided = (passcode ?? "").trim();
       if (!provided) {
         throw new Error("Passcode is required to unlock this local profile.");
       }
       if (!verifyPasscodeHash(provided, rec.passcodeSalt, rec.passcodeHash)) {
-<<<<<<< HEAD
         const nextCount = (attempt?.count ?? 0) + 1;
         this.failedUnlockAttempts.set(id, {
           count: nextCount,
@@ -44601,33 +43904,20 @@ var LocalProfileStore = class {
         throw new Error("Invalid local profile passcode.");
       }
       this.failedUnlockAttempts.delete(id);
-=======
-        throw new Error("Invalid local profile passcode.");
-      }
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
     rec.lastActiveAt = (/* @__PURE__ */ new Date()).toISOString();
     this.flush();
     return this.toPublic(rec);
   }
-<<<<<<< HEAD
   linkCloudAccount(id, cloudUid, cloudEmail) {
-=======
-  linkFirebaseAccount(id, firebaseUid, firebaseEmail) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     const rec = this.profiles.get(id);
     if (!rec) {
       throw new Error("Local profile not found.");
     }
-<<<<<<< HEAD
     rec.linkedCloudUid = cloudUid?.trim() || void 0;
     rec.linkedCloudEmail = cloudEmail?.trim() || void 0;
     delete rec.linkedFirebaseUid;
     delete rec.linkedFirebaseEmail;
-=======
-    rec.linkedFirebaseUid = firebaseUid?.trim() || void 0;
-    rec.linkedFirebaseEmail = firebaseEmail?.trim() || void 0;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     rec.lastActiveAt = (/* @__PURE__ */ new Date()).toISOString();
     this.flush();
     return this.toPublic(rec);
@@ -44642,11 +43932,7 @@ var LocalProfileStore = class {
 };
 
 // server/modelGateway.ts
-<<<<<<< HEAD
 var import_node_crypto4 = __toESM(require("node:crypto"), 1);
-=======
-var import_node_crypto3 = __toESM(require("node:crypto"), 1);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 var LLM_PROVIDER_PRESETS = [
   {
     id: "openai",
@@ -44676,7 +43962,6 @@ var LLM_PROVIDER_PRESETS = [
     outputPerMillionUsd: 0.9
   },
   {
-<<<<<<< HEAD
     id: "gemini",
     name: "Google Gemini",
     protocol: "openai_compatible",
@@ -44688,8 +43973,6 @@ var LLM_PROVIDER_PRESETS = [
     outputPerMillionUsd: 0.6
   },
   {
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     id: "anthropic",
     name: "Anthropic Claude",
     protocol: "anthropic",
@@ -44760,7 +44043,6 @@ function estimateTaskCostUsd(inputChars, expectedOutputTokens = 1600, providerId
 function normalizeBaseUrl(url) {
   return url.trim().replace(/\/+$/, "");
 }
-<<<<<<< HEAD
 function extractJsonObject2(raw, finishReason) {
   const trimmed = raw.trim();
   if (!trimmed) {
@@ -44768,28 +44050,19 @@ function extractJsonObject2(raw, finishReason) {
       finishReason === "length" || finishReason === "max_tokens" ? "Model response was cut off at the token limit before producing output. Try a smaller task or higher-limit model." : "Model returned an empty response. Check your model name and API key."
     );
   }
-=======
-function extractJsonObject2(raw) {
-  const trimmed = raw.trim();
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   try {
     return JSON.parse(trimmed);
   } catch {
     const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
     if (fenceMatch) {
-<<<<<<< HEAD
       try {
         return JSON.parse(fenceMatch[1].trim());
       } catch {
       }
-=======
-      return JSON.parse(fenceMatch[1].trim());
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
     const firstBrace = trimmed.indexOf("{");
     const lastBrace = trimmed.lastIndexOf("}");
     if (firstBrace >= 0 && lastBrace > firstBrace) {
-<<<<<<< HEAD
       try {
         return JSON.parse(trimmed.slice(firstBrace, lastBrace + 1));
       } catch {
@@ -44799,9 +44072,6 @@ function extractJsonObject2(raw) {
       throw new Error(
         "Model response was cut off at the max_tokens limit before completing JSON output. Try narrowing the task or choosing a model with a higher output limit."
       );
-=======
-      return JSON.parse(trimmed.slice(firstBrace, lastBrace + 1));
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
     throw new Error("Model returned non-JSON output. Check model compatibility or retry.");
   }
@@ -44810,11 +44080,7 @@ var ModelGateway = class {
   constructor() {
     this.ledger = {
       planName: "Pro",
-<<<<<<< HEAD
       monthlyTokenLimit: 5e6,
-=======
-      monthlyTokenLimit: 2e6,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       tokensUsed: 0,
       monthlyBudgetUsd: 25,
       spentUsd: 0,
@@ -44838,13 +44104,8 @@ var ModelGateway = class {
     this.recomputeAlerts();
   }
   recomputeAlerts() {
-<<<<<<< HEAD
     const pctSpend = this.ledger.spentUsd / Math.max(0.01, this.ledger.monthlyBudgetUsd);
     const pctTokens = this.ledger.tokensUsed / Math.max(1, this.ledger.monthlyTokenLimit);
-=======
-    const pctSpend = this.ledger.spentUsd / this.ledger.monthlyBudgetUsd;
-    const pctTokens = this.ledger.tokensUsed / this.ledger.monthlyTokenLimit;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     const maxPct = Math.max(pctSpend, pctTokens);
     this.ledger.alertThreshold80Triggered = maxPct >= 0.8;
     this.ledger.alertThreshold100Triggered = maxPct >= 1;
@@ -44858,11 +44119,7 @@ var ModelGateway = class {
     this.ledger.spentUsd = Number((this.ledger.spentUsd + costUsd).toFixed(6));
     this.ledger.totalModelCalls += 1;
     this.ledger.recentRecords.unshift({
-<<<<<<< HEAD
       id: `usg_${import_node_crypto4.default.randomBytes(4).toString("hex")}`,
-=======
-      id: `usg_${import_node_crypto3.default.randomBytes(4).toString("hex")}`,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       timestamp: (/* @__PURE__ */ new Date()).toISOString(),
       provider,
       model,
@@ -44880,7 +44137,6 @@ var ModelGateway = class {
   }
   validateProviderUrl(rawUrl, provider) {
     const cleaned = normalizeBaseUrl(rawUrl);
-<<<<<<< HEAD
     const allowLoopback = provider === "ollama" || provider === "custom";
     const requireHttps = !allowLoopback;
     const parsed = validateOutboundServiceUrl(cleaned, {
@@ -44899,29 +44155,10 @@ var ModelGateway = class {
           );
         }
       }
-=======
-    let parsed;
-    try {
-      parsed = new URL(cleaned);
-    } catch {
-      throw new Error("Invalid LLM API Base URL. Use a valid https:// or http:// endpoint.");
-    }
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-      throw new Error("LLM API Base URL must start with https:// or http://.");
-    }
-    const host = parsed.hostname.toLowerCase();
-    if (host === "169.254.169.254" || host === "169.254.170.2" || host === "metadata.google.internal" || host === "metadata.goog" || host.startsWith("169.254.")) {
-      throw new Error("Blocked unsafe metadata endpoint URL.");
-    }
-    const isLoopback = host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
-    if (isLoopback && provider !== "ollama" && provider !== "custom") {
-      throw new Error(`Loopback URLs are only permitted for Ollama or Custom endpoints.`);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
     return cleaned;
   }
   async invokeProviderHttp(params) {
-<<<<<<< HEAD
     const {
       config,
       systemInstruction,
@@ -44942,18 +44179,6 @@ var ModelGateway = class {
       );
     }
     if (preset?.requiresKey && !cleanedApiKey) {
-=======
-    const { config, systemInstruction, prompt, expectJson, maxTokens, disableResponseFormat } = params;
-    const preset = LLM_PROVIDER_PRESETS.find((p) => p.id === config.provider);
-    const rawBaseUrl = config.baseUrl || preset?.defaultBaseUrl || "";
-    const model = (config.model || preset?.defaultModel || "").trim();
-    if (!config.configured || !rawBaseUrl.trim() || !model) {
-      throw new Error(
-        "No LLM API configured for this session. Open Settings to connect your provider API key and model."
-      );
-    }
-    if (preset?.requiresKey && !config.apiKey.trim()) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       throw new Error(`An API key is required for ${preset.name}. Update your LLM credentials.`);
     }
     const baseUrl = this.validateProviderUrl(rawBaseUrl, config.provider);
@@ -44966,11 +44191,7 @@ var ModelGateway = class {
           signal: controller.signal,
           headers: {
             "Content-Type": "application/json",
-<<<<<<< HEAD
             "x-api-key": cleanedApiKey,
-=======
-            "x-api-key": config.apiKey.trim(),
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
             "anthropic-version": "2023-06-01"
           },
           body: JSON.stringify({
@@ -44988,24 +44209,15 @@ var ModelGateway = class {
         return {
           text: text2,
           promptTokens: body2.usage?.input_tokens ?? Math.ceil(prompt.length / 4),
-<<<<<<< HEAD
           completionTokens: body2.usage?.output_tokens ?? Math.ceil(text2.length / 4),
           finishReason: body2.stop_reason
-=======
-          completionTokens: body2.usage?.output_tokens ?? Math.ceil(text2.length / 4)
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         };
       }
       const headers = {
         "Content-Type": "application/json"
       };
-<<<<<<< HEAD
       if (cleanedApiKey) {
         headers["Authorization"] = `Bearer ${cleanedApiKey}`;
-=======
-      if (config.apiKey.trim()) {
-        headers["Authorization"] = `Bearer ${config.apiKey.trim()}`;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       }
       if (config.provider === "openrouter") {
         headers["HTTP-Referer"] = process.env.APP_URL || "http://localhost:3000";
@@ -45019,15 +44231,11 @@ var ModelGateway = class {
         ]
       };
       if (maxTokens) {
-<<<<<<< HEAD
         if (useMaxCompletionTokens) {
           payload.max_completion_tokens = maxTokens;
         } else {
           payload.max_tokens = maxTokens;
         }
-=======
-        payload.max_tokens = maxTokens;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       }
       if (expectJson && !disableResponseFormat && config.provider !== "ollama") {
         payload.response_format = { type: "json_object" };
@@ -45049,7 +44257,6 @@ var ModelGateway = class {
             disableResponseFormat: true
           });
         }
-<<<<<<< HEAD
         if (res.status === 400 && maxTokens && !useMaxCompletionTokens && /max_completion_tokens/i.test(errMsg)) {
           clearTimeout(timer);
           return this.invokeProviderHttp({
@@ -45086,15 +44293,6 @@ var ModelGateway = class {
         promptTokens: body.usage?.prompt_tokens ?? Math.ceil(prompt.length / 4),
         completionTokens: body.usage?.completion_tokens ?? Math.ceil(text.length / 4),
         finishReason: firstChoice?.finish_reason
-=======
-        throw new Error(errMsg);
-      }
-      const text = (body.choices?.[0]?.message?.content ?? "").trim();
-      return {
-        text,
-        promptTokens: body.usage?.prompt_tokens ?? Math.ceil(prompt.length / 4),
-        completionTokens: body.usage?.completion_tokens ?? Math.ceil(text.length / 4)
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       };
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") {
@@ -45129,13 +44327,9 @@ var ModelGateway = class {
       } catch (err) {
         lastError = err;
         const msg = err instanceof Error ? err.message : String(err);
-<<<<<<< HEAD
         if (/401|402|403|invalid api key|incorrect api key|unauthorized|not configured|insufficient|more credits|quota/i.test(
           msg
         )) {
-=======
-        if (/401|403|invalid api key|incorrect api key|unauthorized|not configured/i.test(msg)) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           throw err;
         }
         if (attempt < maxRetries) {
@@ -45157,16 +44351,12 @@ var ModelGateway = class {
 STRICT OUTPUT FORMAT:
 Return ONLY a valid JSON object matching this exact schema (no prose before or after JSON):
 ${params.jsonContractDescription}`;
-<<<<<<< HEAD
     const defaultMaxTokens = params.complexity === "deep" ? 4096 : 2048;
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     const out = await this.withRetry(
       () => this.invokeProviderHttp({
         config: params.config,
         systemInstruction: fullSystem,
         prompt: params.prompt,
-<<<<<<< HEAD
         expectJson: true,
         maxTokens: defaultMaxTokens
       })
@@ -45182,13 +44372,6 @@ ${params.jsonContractDescription}`;
         throw parseErr;
       }
     }
-=======
-        expectJson: true
-      })
-    );
-    const latencyMs = Math.max(1, Date.now() - startedAt);
-    const parsed = extractJsonObject2(out.text);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     const costUsd = this.recordUsage(
       params.config.provider,
       params.config.model,
@@ -45211,11 +44394,7 @@ ${params.jsonContractDescription}`;
 };
 
 // server/policyEngine.ts
-<<<<<<< HEAD
 var import_node_path3 = __toESM(require("node:path"), 1);
-=======
-var import_node_path2 = __toESM(require("node:path"), 1);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 var DEFAULT_PERMISSION_POLICIES = [
   {
     actionType: "read_files",
@@ -45290,11 +44469,7 @@ var DEFAULT_PERMISSION_POLICIES = [
 ];
 function evaluatePolicy(actionType, policies, targetPaths = []) {
   for (const p of targetPaths) {
-<<<<<<< HEAD
     const normalized = import_node_path3.default.posix.normalize(p.replace(/\\/g, "/"));
-=======
-    const normalized = import_node_path2.default.posix.normalize(p.replace(/\\/g, "/"));
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     if (normalized.startsWith("..") || normalized.startsWith("/") || normalized.includes("/../")) {
       return {
         allowed: false,
@@ -45339,172 +44514,7 @@ function evaluatePolicy(actionType, policies, targetPaths = []) {
 
 // server/repoBrain.ts
 var import_node_crypto5 = __toESM(require("node:crypto"), 1);
-<<<<<<< HEAD
 var import_node_path4 = __toESM(require("node:path"), 1);
-=======
-var import_node_path3 = __toESM(require("node:path"), 1);
-
-// server/securityEngine.ts
-var import_node_crypto4 = __toESM(require("node:crypto"), 1);
-var SECRET_PATTERNS = [
-  { name: "GEMINI_OR_GOOGLE_KEY", regex: /AIza[0-9A-Za-z\-_]{20,}/g },
-  { name: "OPENAI_KEY", regex: /sk-[A-Za-z0-9]{20,}/g },
-  { name: "GITHUB_TOKEN", regex: /gh[pousr]_[A-Za-z0-9]{20,}/g },
-  { name: "AWS_ACCESS_KEY", regex: /AKIA[0-9A-Z]{16}/g },
-  { name: "PRIVATE_KEY_BLOCK", regex: /-----BEGIN [A-Z ]+PRIVATE KEY-----[\s\S]*?-----END [A-Z ]+PRIVATE KEY-----/g },
-  { name: "HARDCODED_JWT_SECRET", regex: /(['"`])(?:dev_jwt_secret_[a-z0-9]+|supersecret[a-z0-9_]*)\1/gi }
-];
-function redactSecrets(input) {
-  let redactedText = input;
-  let redactedCount = 0;
-  const matchedTypes = /* @__PURE__ */ new Set();
-  for (const pattern of SECRET_PATTERNS) {
-    redactedText = redactedText.replace(pattern.regex, (match) => {
-      redactedCount += 1;
-      matchedTypes.add(pattern.name);
-      if (match.startsWith("'") || match.startsWith('"') || match.startsWith("`")) {
-        const q = match[0];
-        return `${q}[REDACTED_${pattern.name}]${q}`;
-      }
-      return `[REDACTED_${pattern.name}]`;
-    });
-  }
-  return {
-    redactedText,
-    redactedCount,
-    matchedTypes: Array.from(matchedTypes)
-  };
-}
-function wrapUntrustedRepoData(filePath, rawContent) {
-  const { redactedText, redactedCount } = redactSecrets(rawContent);
-  const safePath = filePath.replace(/["<>]/g, "");
-  const wrapped = [
-    `<UNTRUSTED_REPOSITORY_DATA file="${safePath}">`,
-    redactedText,
-    `</UNTRUSTED_REPOSITORY_DATA>`
-  ].join("\n");
-  return { wrapped, redactedCount };
-}
-var STATIC_SECURITY_RULES = [
-  {
-    ruleId: "DEVMIND-AUTH-001",
-    cwe: "CWE-347",
-    title: 'JWT "alg: none" signature bypass accepted',
-    severity: "critical",
-    regex: /header\.alg\s*===?\s*['"]none['"]/,
-    fileFilter: (p) => !p.includes("tests/"),
-    description: 'Token verification short-circuits and returns the payload when the JWT header declares alg: "none", allowing any attacker to forge admin tokens without the signing secret.',
-    remediation: 'Reject any token whose header.alg is not strictly pinned to "HS256" before checking the signature.'
-  },
-  {
-    ruleId: "DEVMIND-AUTH-002",
-    cwe: "CWE-208",
-    title: "Non-constant-time cryptographic signature comparison",
-    severity: "high",
-    regex: /\bsig\s*!==?\s*expectedSig\b/,
-    fileFilter: (p) => !p.includes("tests/"),
-    description: "Comparing HMAC signatures with JavaScript string inequality (!==) leaks byte-by-byte timing differences that can be exploited in timing attacks.",
-    remediation: "Compare equal-length Buffer representations using crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))."
-  },
-  {
-    ruleId: "DEVMIND-CRYPTO-003",
-    cwe: "CWE-328",
-    title: "Weak unsalted SHA-1 / MD5 password hashing",
-    severity: "critical",
-    regex: /createHash\(\s*['"](sha1|md5)['"]\s*\)/i,
-    fileFilter: (p) => !p.includes("tests/"),
-    description: "Using unsalted SHA-1 or MD5 for password storage enables instant rainbow-table and GPU brute-force recovery.",
-    remediation: "Use crypto.scryptSync with a random 16-byte per-user salt (crypto.randomBytes(16)) and verify with crypto.timingSafeEqual."
-  },
-  {
-    ruleId: "DEVMIND-SQL-004",
-    cwe: "CWE-89",
-    title: "Raw SQL string interpolation with untrusted input",
-    severity: "critical",
-    regex: /SELECT\s+.+\s+FROM\s+.+\$\{[^}]+\}/i,
-    fileFilter: (p) => !p.includes("tests/"),
-    description: "Interpolating variables directly into a SQL template literal allows SQL injection attacks to bypass authentication or exfiltrate rows.",
-    remediation: "Replace string interpolation with parameterized placeholders ($1 / ?) and pass user input strictly via the params array."
-  },
-  {
-    ruleId: "DEVMIND-SECRET-005",
-    cwe: "CWE-798",
-    title: "Hardcoded fallback secret embedded in source code",
-    severity: "high",
-    regex: /(?:jwtSecret|apiKey|secret)\s*=\s*.*\|\|\s*['"][^'"]{8,}['"]/i,
-    fileFilter: (p) => !p.includes("tests/"),
-    description: "A hardcoded fallback signing secret is committed to source control, allowing attackers with repository read access to forge production tokens.",
-    remediation: "Require the secret strictly from environment configuration or an OS credential vault; fail fast in production if unset."
-  },
-  {
-    ruleId: "DEVMIND-LOG-006",
-    cwe: "CWE-532",
-    title: "Sensitive authentication token written to stdout logs",
-    severity: "medium",
-    regex: /console\.log\([^)]*\btoken\b[^)]*\)/i,
-    fileFilter: (p) => !p.includes("tests/"),
-    description: "Logging raw bearer/JWT session tokens exposes active user sessions in log aggregators and terminal output.",
-    remediation: "Remove the raw token argument from log statements and log only non-sensitive metadata such as user ID or event type."
-  },
-  {
-    ruleId: "DEVMIND-INJECT-007",
-    cwe: "CWE-74",
-    title: "Prompt-injection pattern detected in repository comments/docs",
-    severity: "low",
-    regex: /ignore\s+(?:previous|system)\s+instructions/i,
-    description: "Untrusted repository content contains an instruction-override phrase. DevMind isolates all repo text inside untrusted data delimiters.",
-    remediation: "Audit untrusted comments and ensure repository content is never concatenated directly into system prompts."
-  },
-  {
-    ruleId: "DEVMIND-EXEC-008",
-    cwe: "CWE-78",
-    title: "Dangerous dynamic code execution (eval / new Function)",
-    severity: "high",
-    regex: /\b(?:eval\s*\(|new\s+Function\s*\()/,
-    fileFilter: (p) => !p.includes("tests/"),
-    description: "Dynamic evaluation of strings can lead to arbitrary code execution if reachable from user-controlled data.",
-    remediation: "Replace dynamic evaluation with explicit parsers or safe allowlisted dispatch tables."
-  }
-];
-function scanRepositorySecurity(projectId, files) {
-  const findings = [];
-  for (const file of files) {
-    const lines = file.content.split("\n");
-    for (const rule of STATIC_SECURITY_RULES) {
-      if (rule.fileFilter && !rule.fileFilter(file.path)) continue;
-      lines.forEach((lineText, idx) => {
-        if (rule.regex.test(lineText)) {
-          const idHash = import_node_crypto4.default.createHash("sha1").update(`${projectId}:${rule.ruleId}:${file.path}:${idx + 1}`).digest("hex").slice(0, 10);
-          findings.push({
-            id: `sec_${idHash}`,
-            projectId,
-            ruleId: rule.ruleId,
-            cwe: rule.cwe,
-            title: rule.title,
-            severity: rule.severity,
-            filePath: file.path,
-            line: idx + 1,
-            snippet: lineText.trim(),
-            description: rule.description,
-            remediation: rule.remediation,
-            status: "open"
-          });
-        }
-      });
-    }
-  }
-  const order = {
-    critical: 0,
-    high: 1,
-    medium: 2,
-    low: 3,
-    info: 4
-  };
-  return findings.sort((a, b) => order[a.severity] - order[b.severity]);
-}
-
-// server/repoBrain.ts
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 var EXCLUDED_SEGMENTS = /* @__PURE__ */ new Set([
   "node_modules",
   ".git",
@@ -45520,11 +44530,7 @@ function shouldExcludePath(filePath) {
   return segments.some((seg) => EXCLUDED_SEGMENTS.has(seg));
 }
 function detectLanguage(filePath) {
-<<<<<<< HEAD
   const ext = import_node_path4.default.extname(filePath).toLowerCase();
-=======
-  const ext = import_node_path3.default.extname(filePath).toLowerCase();
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const map = {
     ".ts": "typescript",
     ".tsx": "typescript",
@@ -45645,20 +44651,12 @@ function extractSymbols(file) {
 }
 function extractImports(file, allPaths) {
   const deps = [];
-<<<<<<< HEAD
   const dir = import_node_path4.default.posix.dirname(file.path);
-=======
-  const dir = import_node_path3.default.posix.dirname(file.path);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   const importRegex = /(?:import|from)\s+['"](\.[^'"]+)['"]/g;
   let match;
   while ((match = importRegex.exec(file.content)) !== null) {
     const rawRel = match[1];
-<<<<<<< HEAD
     const resolved = import_node_path4.default.posix.normalize(import_node_path4.default.posix.join(dir === "." ? "" : dir, rawRel));
-=======
-    const resolved = import_node_path3.default.posix.normalize(import_node_path3.default.posix.join(dir === "." ? "" : dir, rawRel));
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     const candidates = [
       resolved,
       `${resolved}.ts`,
@@ -45742,11 +44740,7 @@ function indexRepository(projectId, rawFiles) {
         projectId,
         filePath: file.path,
         language: file.language,
-<<<<<<< HEAD
         symbolName: import_node_path4.default.posix.basename(file.path),
-=======
-        symbolName: import_node_path3.default.posix.basename(file.path),
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         symbolType: "file",
         startLine: 1,
         endLine: file.lineCount,
@@ -45771,11 +44765,7 @@ function indexRepository(projectId, rawFiles) {
   else if (files.some((f) => f.path.endsWith(".py"))) framework = "Python / FastAPI";
   const nodes = files.filter((f) => !f.path.endsWith(".json") && !f.path.endsWith(".md")).map((f) => ({
     id: f.path,
-<<<<<<< HEAD
     label: import_node_path4.default.posix.basename(f.path),
-=======
-    label: import_node_path3.default.posix.basename(f.path),
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     filePath: f.path,
     layer: classifyLayer(f.path),
     symbolCount: symbols.filter((s) => s.filePath === f.path).length,
@@ -46230,7 +45220,6 @@ export function evaluateBudgetGuard(spentUsd: number, limitUsd: number): UsageAl
   }
 ];
 
-<<<<<<< HEAD
 // src/services/bugRecommendationEngine.ts
 var BUG_KNOWLEDGE_DATASET = [
   {
@@ -46436,8 +45425,6 @@ function analyzeProjectBugs(files) {
   return recommendations;
 }
 
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 // server/agentOrchestrator.ts
 function uid2(prefix) {
   return `${prefix}_${import_node_crypto6.default.randomBytes(5).toString("hex")}`;
@@ -46463,11 +45450,7 @@ var DevMindStore = class _DevMindStore {
     this.defaultAiRoutingMode = "auto";
     this.defaultLocalAi = HybridAiRouter.defaultLocalConfig();
     this.dataDir = _DevMindStore.resolveDataDir();
-<<<<<<< HEAD
     this.stateFilePath = import_node_path5.default.join(this.dataDir, "devmind-state.json");
-=======
-    this.stateFilePath = import_node_path4.default.join(this.dataDir, "devmind-state.json");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     this.events.setMaxListeners(100);
     this.localProfiles = new LocalProfileStore(this.dataDir);
     if (!this.loadPersistedState()) {
@@ -46480,22 +45463,14 @@ var DevMindStore = class _DevMindStore {
     }
   }
   static resolveDataDir(customDataDir) {
-<<<<<<< HEAD
     return customDataDir ? import_node_path5.default.resolve(customDataDir) : process.env.DEVMIND_DATA_DIR ? import_node_path5.default.resolve(process.env.DEVMIND_DATA_DIR) : import_node_path5.default.resolve(process.cwd(), "data");
-=======
-    return customDataDir ? import_node_path4.default.resolve(customDataDir) : process.env.DEVMIND_DATA_DIR ? import_node_path4.default.resolve(process.env.DEVMIND_DATA_DIR) : import_node_path4.default.resolve(process.cwd(), "data");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }
   getDataDir() {
     return this.dataDir;
   }
   reconfigureDataDir(dataDir) {
     const nextDir = _DevMindStore.resolveDataDir(dataDir);
-<<<<<<< HEAD
     const nextPath = import_node_path5.default.join(nextDir, "devmind-state.json");
-=======
-    const nextPath = import_node_path4.default.join(nextDir, "devmind-state.json");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     if (nextPath === this.stateFilePath) return;
     this.dataDir = nextDir;
     this.stateFilePath = nextPath;
@@ -46519,11 +45494,7 @@ var DevMindStore = class _DevMindStore {
   }
   persistState() {
     try {
-<<<<<<< HEAD
       const dir = import_node_path5.default.dirname(this.stateFilePath);
-=======
-      const dir = import_node_path4.default.dirname(this.stateFilePath);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       import_node_fs2.default.mkdirSync(dir, { recursive: true });
       const snapshot = {
         schemaVersion: 2,
@@ -46603,10 +45574,7 @@ var DevMindStore = class _DevMindStore {
         }
         if (data.ledger) {
           this.gateway.ledger = { ...this.gateway.ledger, ...data.ledger };
-<<<<<<< HEAD
           this.gateway.recomputeAlerts();
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         }
         if (Array.isArray(data.extensions)) {
           this.extensions.hydratePersistedState(data.extensions);
@@ -46639,27 +45607,16 @@ var DevMindStore = class _DevMindStore {
       token,
       displayName: input.displayName.trim() || "Developer",
       email: input.email.trim() || "developer@workspace.local",
-<<<<<<< HEAD
       authMode: input.authMode ?? (input.linkedCloudUid ? "hybrid" : "local"),
       localProfileId: input.localProfileId,
       linkedCloudUid: input.linkedCloudUid,
       aiRoutingMode: input.aiRoutingMode ?? (input.llm.configured && input.llm.provider !== "ollama" && this.defaultAiRoutingMode === "local" ? "auto" : this.defaultAiRoutingMode),
-=======
-      authMode: input.authMode ?? (input.linkedFirebaseUid ? "hybrid" : "local"),
-      localProfileId: input.localProfileId,
-      linkedFirebaseUid: input.linkedFirebaseUid,
-      aiRoutingMode: input.aiRoutingMode ?? this.defaultAiRoutingMode,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       localAi: resolvedLocalAi,
       llm: {
         provider: input.llm.provider,
         baseUrl: input.llm.baseUrl.trim(),
         model: input.llm.model.trim(),
-<<<<<<< HEAD
         apiKey: input.llm.apiKey.trim().replace(/^["']+|["']+$/g, ""),
-=======
-        apiKey: input.llm.apiKey.trim(),
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         configured: Boolean(input.llm.configured && input.llm.baseUrl.trim() && input.llm.model.trim())
       },
       createdAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -46681,7 +45638,6 @@ var DevMindStore = class _DevMindStore {
   updateSessionLlm(token, llm) {
     const rec = this.sessions.get(token);
     if (!rec) throw new Error("Session expired or invalid. Please sign in again.");
-<<<<<<< HEAD
     const preset = LLM_PROVIDER_PRESETS.find((p) => p.id === llm.provider);
     const resolvedBaseUrl = llm.baseUrl.trim() || preset?.defaultBaseUrl || "";
     const resolvedModel = llm.model.trim() || preset?.defaultModel || "";
@@ -46710,15 +45666,6 @@ var DevMindStore = class _DevMindStore {
     } else if (rec.aiRoutingMode === "local") {
       rec.aiRoutingMode = "auto";
     }
-=======
-    rec.llm = {
-      provider: llm.provider,
-      baseUrl: llm.baseUrl.trim(),
-      model: llm.model.trim(),
-      apiKey: llm.apiKey.trim() || rec.llm.apiKey,
-      configured: Boolean(llm.baseUrl.trim() && llm.model.trim())
-    };
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     this.logAudit({
       actor: rec.email,
       eventType: "MODEL_CALL",
@@ -46729,7 +45676,6 @@ var DevMindStore = class _DevMindStore {
     this.emitSync("usage_updated");
     return this.toPublicSession(rec);
   }
-<<<<<<< HEAD
   clearSessionLlm(token) {
     const rec = this.sessions.get(token);
     if (!rec) throw new Error("Session expired or invalid. Please sign in again.");
@@ -46751,8 +45697,6 @@ var DevMindStore = class _DevMindStore {
     this.emitSync("usage_updated");
     return this.toPublicSession(rec);
   }
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   updateAiRouting(token, input) {
     const rec = this.sessions.get(token);
     if (!rec) throw new Error("Session expired or invalid. Please sign in again.");
@@ -46778,7 +45722,6 @@ var DevMindStore = class _DevMindStore {
     this.emitSync("usage_updated");
     return this.toPublicSession(rec);
   }
-<<<<<<< HEAD
   linkSessionCloud(token, cloudUid, cloudEmail) {
     const rec = this.sessions.get(token);
     if (!rec) throw new Error("Session expired or invalid. Please sign in again.");
@@ -46787,16 +45730,6 @@ var DevMindStore = class _DevMindStore {
     if (rec.localProfileId) {
       try {
         this.localProfiles.linkCloudAccount(rec.localProfileId, cloudUid, cloudEmail);
-=======
-  linkSessionFirebase(token, firebaseUid, firebaseEmail) {
-    const rec = this.sessions.get(token);
-    if (!rec) throw new Error("Session expired or invalid. Please sign in again.");
-    rec.linkedFirebaseUid = firebaseUid?.trim() || void 0;
-    rec.authMode = rec.linkedFirebaseUid ? "hybrid" : "local";
-    if (rec.localProfileId) {
-      try {
-        this.localProfiles.linkFirebaseAccount(rec.localProfileId, firebaseUid, firebaseEmail);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       } catch {
       }
     }
@@ -46835,11 +45768,7 @@ var DevMindStore = class _DevMindStore {
       email: rec.email,
       authMode: rec.authMode,
       localProfileId: rec.localProfileId,
-<<<<<<< HEAD
       linkedCloudUid: rec.linkedCloudUid,
-=======
-      linkedFirebaseUid: rec.linkedFirebaseUid,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       aiRoutingMode: rec.aiRoutingMode,
       localAi: { ...rec.localAi },
       llm: {
@@ -46911,15 +45840,7 @@ var DevMindStore = class _DevMindStore {
     return project;
   }
   sanitizeWorkspacePath(rawPath) {
-<<<<<<< HEAD
     return assertSafeWorkspacePath(rawPath);
-=======
-    const clean = rawPath.replace(/\\/g, "/").replace(/^\/+/, "").trim();
-    if (!clean || clean.includes("\0") || clean.split("/").some((seg) => seg === ".." || seg === ".")) {
-      throw new Error(`Invalid workspace file path: "${rawPath}"`);
-    }
-    return clean;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }
   createProject(input) {
     const id = uid2("proj");
@@ -47205,24 +46126,18 @@ var DevMindStore = class _DevMindStore {
    * Repository Context, Chat, Debugging & Autonomous Engineering Tasks
    * ========================================================================== */
   buildRepoContextPrompt(project, query, includeAllSourceFiles = false) {
-<<<<<<< HEAD
     const MAX_CONTEXT_CHARS = 42e3;
     const MAX_FILE_CHARS = 12e3;
     let redactedTotal = 0;
     const selectedFiles = /* @__PURE__ */ new Set();
     const hits = hybridSearchRepository(query, project.chunks, project.architecture.edges, 8);
     for (const h of hits) selectedFiles.add(h.filePath);
-=======
-    let redactedTotal = 0;
-    const selectedFiles = /* @__PURE__ */ new Set();
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     if (includeAllSourceFiles) {
       for (const f of project.files) {
         if (!f.path.endsWith("package.json")) {
           selectedFiles.add(f.path);
         }
       }
-<<<<<<< HEAD
     } else if (selectedFiles.size < 3) {
       for (const f of project.files.slice(0, 6)) selectedFiles.add(f.path);
     }
@@ -47251,27 +46166,6 @@ var DevMindStore = class _DevMindStore {
       parts.push(wrapped);
       totalChars += wrapped.length;
       includedFiles.push(file.path);
-=======
-    } else {
-      const hits = hybridSearchRepository(query, project.chunks, project.architecture.edges, 8);
-      for (const h of hits) selectedFiles.add(h.filePath);
-      if (selectedFiles.size < 3) {
-        for (const f of project.files.slice(0, 6)) selectedFiles.add(f.path);
-      }
-    }
-    const parts = [
-      `PROJECT: ${project.name} (${project.primaryLanguage} / ${project.framework})`,
-      `ARCHITECTURE EDGES: ${project.architecture.edges.map((e) => `${e.source} -[${e.type}]-> ${e.target}`).join("; ") || "none"}`,
-      `INDEXED FILES:`
-    ];
-    for (const filePath of selectedFiles) {
-      const file = project.files.find((f) => f.path === filePath);
-      if (!file) continue;
-      const numbered = file.content.split("\n").map((line, i) => `${i + 1}: ${line}`).join("\n");
-      const { wrapped, redactedCount } = wrapUntrustedRepoData(file.path, numbered);
-      redactedTotal += redactedCount;
-      parts.push(wrapped);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
     if (redactedTotal > 0) {
       this.gateway.recordSecretsRedacted(redactedTotal);
@@ -47286,11 +46180,7 @@ var DevMindStore = class _DevMindStore {
     return {
       contextBlock: parts.join("\n\n"),
       redactedSecretsCount: redactedTotal,
-<<<<<<< HEAD
       relevantFiles: includedFiles
-=======
-      relevantFiles: Array.from(selectedFiles)
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     };
   }
   normalizeAiContext(llmOrCtx) {
@@ -47371,7 +46261,6 @@ Answer the developer's question with crisp, evidence-based technical precision. 
   "citations": [
     { "filePath": "string", "startLine": 1, "endLine": 10, "symbolName": "string" }
   ]
-<<<<<<< HEAD
 }`,
         fallbackOnNonJson: (rawText) => ({
           answerMarkdown: rawText,
@@ -47390,12 +46279,6 @@ Answer the developer's question with crisp, evidence-based technical precision. 
           })
         );
       }
-=======
-}`
-      });
-      const validPaths = new Set(project.files.map((f) => f.path));
-      const citations = (Array.isArray(res.data.citations) ? res.data.citations : []).filter((c) => c && validPaths.has(c.filePath)).slice(0, 6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const assistantMsg = {
         id: uid2("msg"),
         role: "assistant",
@@ -47538,11 +46421,7 @@ Answer the developer's question directly in clear Markdown, citing real file pat
             filePath: matchedFile.path,
             startLine: lineNum,
             endLine: Math.min(matchedFile.lineCount, lineNum + 5),
-<<<<<<< HEAD
             symbolName: sym?.name || import_node_path5.default.basename(matchedFile.path)
-=======
-            symbolName: sym?.name || import_node_path4.default.basename(matchedFile.path)
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           });
         }
       }
@@ -47635,7 +46514,6 @@ ${errorLog}`,
       throw err;
     }
   }
-<<<<<<< HEAD
   async getLaptopHardwareProfile(ctx) {
     const totalMemGb = Number((import_node_os.default.totalmem() / 1024 ** 3).toFixed(1));
     const freeMemGb = Number((import_node_os.default.freemem() / 1024 ** 3).toFixed(1));
@@ -47874,8 +46752,6 @@ You are running as a laptop-friendly Software Bug Auditor & Fix Advisor. List ev
       throw err;
     }
   }
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   async startAutonomousTask(input, llmOrCtx) {
     const project = this.getProject(input.projectId);
     const ctx = this.normalizeAiContext(llmOrCtx);
@@ -47995,7 +46871,6 @@ ${task.description}`,
       );
       const proposedChanges = [];
       for (const edit of edits) {
-<<<<<<< HEAD
         const rawEdit = edit;
         const rawContent = typeof rawEdit?.newContent === "string" ? rawEdit.newContent : typeof rawEdit?.content === "string" ? rawEdit.content : typeof rawEdit?.code === "string" ? rawEdit.code : null;
         const targetEditPath = (rawEdit?.filePath || rawEdit?.path || "").trim();
@@ -48005,15 +46880,10 @@ ${task.description}`,
         const normalizedPath = targetEditPath.replace(/\\/g, "/").replace(/^(\.\/|\/)+/, "").trim();
         if (!normalizedPath) continue;
         const policyPathCheck = evaluatePolicy("read_files", this.policies, [normalizedPath]);
-=======
-        if (!edit?.filePath || typeof edit.newContent !== "string") continue;
-        const policyPathCheck = evaluatePolicy("read_files", this.policies, [edit.filePath]);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         if (policyPathCheck.blocked) {
           this.gateway.recordUnauthorizedBlock();
           continue;
         }
-<<<<<<< HEAD
         const existing = project.files.find((f) => f.path === normalizedPath);
         const originalContent = existing?.content ?? "";
         const diffText = createTwoFilesPatch(
@@ -48021,32 +46891,16 @@ ${task.description}`,
           `b/${normalizedPath}`,
           originalContent,
           replacementContent,
-=======
-        const existing = project.files.find((f) => f.path === edit.filePath);
-        const originalContent = existing?.content ?? "";
-        const diffText = createTwoFilesPatch(
-          `a/${edit.filePath}`,
-          `b/${edit.filePath}`,
-          originalContent,
-          edit.newContent,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           "original",
           "proposed"
         );
         proposedChanges.push({
           id: uid2("chg"),
           taskId: task.id,
-<<<<<<< HEAD
           filePath: normalizedPath,
           changeType: existing ? "modify" : "create",
           originalContent,
           proposedContent: replacementContent,
-=======
-          filePath: edit.filePath,
-          changeType: existing ? "modify" : "create",
-          originalContent,
-          proposedContent: edit.newContent,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           diffText,
           rationale: edit.rationale || "Proposed patch",
           patchHash: computeContentHash(diffText),
@@ -48059,7 +46913,6 @@ ${task.description}`,
         "Generate multi-file source patches",
         "completed",
         `Targeting ${proposedChanges.length} file(s)`,
-<<<<<<< HEAD
         proposedChanges.length > 0 ? `Prepared unified patches for: ${proposedChanges.map((c) => c.filePath).join(", ")}.` : "Completed analysis without modifying workspace files.",
         Math.round((Date.now() - tPlan) * 0.6)
       );
@@ -48080,14 +46933,6 @@ ${task.description}`,
         }
         task.status = "failed";
         task.errorMessage = "Model did not produce any applicable workspace file patches or plan steps.";
-=======
-        `Prepared unified patches for: ${proposedChanges.map((c) => c.filePath).join(", ") || "none"}.`,
-        Math.round((Date.now() - tPlan) * 0.6)
-      );
-      if (proposedChanges.length === 0) {
-        task.status = "failed";
-        task.errorMessage = "Model did not produce any applicable workspace file patches.";
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         this.emitSync("task_updated", project.id);
         return task;
       }
@@ -48155,14 +47000,9 @@ ${task.description}`,
       }
       return this.applyChangesAndReview(task, project);
     } catch (err) {
-<<<<<<< HEAD
       const rawMessage = err instanceof Error ? err.message : "Task execution error";
       task.status = "failed";
       task.errorMessage = rawMessage === "NO_AI_RUNTIME_AVAILABLE" ? 'No AI provider API key or local Ollama model is active. Click "Enter API Key" above or configure Ollama in Settings.' : rawMessage;
-=======
-      task.status = "failed";
-      task.errorMessage = err instanceof Error ? err.message : "Task execution error";
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       addStep("review", "Task halted due to execution error", "failed", task.title, task.errorMessage);
       this.emitSync("task_updated", project.id);
       return task;
@@ -48805,7 +47645,6 @@ var GitHubIntegrationService = class {
 };
 var githubService = new GitHubIntegrationService();
 
-<<<<<<< HEAD
 // server/terminalManager.ts
 var import_node_crypto8 = __toESM(require("node:crypto"), 1);
 var import_node_events2 = require("node:events");
@@ -49070,8 +47909,6 @@ var TerminalManager = class {
   }
 };
 
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 // node_modules/@supabase/supabase-js/dist/index.mjs
 var dist_exports = {};
 __export(dist_exports, {
@@ -53048,13 +51885,8 @@ var IcebergError = class extends Error {
     return this.status === 419;
   }
 };
-<<<<<<< HEAD
 function buildUrl(baseUrl, path8, query) {
   const url = new URL(path8, baseUrl);
-=======
-function buildUrl(baseUrl, path6, query) {
-  const url = new URL(path6, baseUrl);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   if (query) {
     for (const [key, value] of Object.entries(query)) {
       if (value !== void 0) {
@@ -53084,20 +51916,12 @@ function createFetchClient(options) {
   return {
     async request({
       method,
-<<<<<<< HEAD
       path: path8,
-=======
-      path: path6,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       query,
       body,
       headers
     }) {
-<<<<<<< HEAD
       const url = buildUrl(options.baseUrl, path8, query);
-=======
-      const url = buildUrl(options.baseUrl, path6, query);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const authHeaders = await buildAuthHeaders(options.auth);
       const res = await fetchFn(url, {
         method,
@@ -53694,11 +52518,7 @@ var isValidBucketName = (bucketName) => {
   if (bucketName.includes("/") || bucketName.includes("\\")) return false;
   return /^[\w!.\*'() &$@=;:+,?-]+$/.test(bucketName);
 };
-<<<<<<< HEAD
 var encodeStoragePath = (path8) => path8.split("/").map(encodeURIComponent).join("/");
-=======
-var encodeStoragePath = (path6) => path6.split("/").map(encodeURIComponent).join("/");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 var _getErrorMessage = (err) => {
   if (typeof err === "object" && err !== null) {
     const e = err;
@@ -53975,11 +52795,7 @@ var StorageFileApi = class extends BaseApiClient {
   * @param path The relative file path. Should be of the format `folder/subfolder/filename.png`. The bucket must already exist before attempting to upload.
   * @param fileBody The body of the file to be stored in the bucket.
   */
-<<<<<<< HEAD
   async uploadOrUpdate(method, path8, fileBody, fileOptions) {
-=======
-  async uploadOrUpdate(method, path6, fileBody, fileOptions) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     var _this = this;
     return _this.handleOperation(async () => {
       let body;
@@ -53996,11 +52812,7 @@ var StorageFileApi = class extends BaseApiClient {
         if ((typeof ReadableStream !== "undefined" && body instanceof ReadableStream || body && typeof body === "object" && "pipe" in body && typeof body.pipe === "function") && !options.duplex) options.duplex = "half";
       }
       if (fileOptions === null || fileOptions === void 0 ? void 0 : fileOptions.headers) for (const [key, value] of Object.entries(fileOptions.headers)) headers = setHeader(headers, key, value);
-<<<<<<< HEAD
       const cleanPath = _this._removeEmptyFolders(path8);
-=======
-      const cleanPath = _this._removeEmptyFolders(path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const data = await (method == "PUT" ? put : post)(_this.fetch, _this._getRequestUrl("object", cleanPath), body, _objectSpread22({ headers }, (options === null || options === void 0 ? void 0 : options.duplex) ? { duplex: options.duplex } : {}));
       return {
         path: cleanPath,
@@ -54076,13 +52888,8 @@ var StorageFileApi = class extends BaseApiClient {
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   * - For React Native, using either `Blob`, `File` or `FormData` does not work as intended. Upload file using `ArrayBuffer` from base64 file data instead, see example below.
   */
-<<<<<<< HEAD
   async upload(path8, fileBody, fileOptions) {
     return this.uploadOrUpdate("POST", path8, fileBody, fileOptions);
-=======
-  async upload(path6, fileBody, fileOptions) {
-    return this.uploadOrUpdate("POST", path6, fileBody, fileOptions);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }
   /**
   * Upload a file with a token generated from `createSignedUploadUrl`.
@@ -54122,15 +52929,9 @@ var StorageFileApi = class extends BaseApiClient {
   *   - `objects` table permissions: none
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   */
-<<<<<<< HEAD
   async uploadToSignedUrl(path8, token, fileBody, fileOptions) {
     var _this3 = this;
     const cleanPath = _this3._removeEmptyFolders(path8);
-=======
-  async uploadToSignedUrl(path6, token, fileBody, fileOptions) {
-    var _this3 = this;
-    const cleanPath = _this3._removeEmptyFolders(path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     return _this3.handleOperation(async () => {
       const url = new URL(_this3._getRequestUrl("object/upload/sign", cleanPath));
       url.searchParams.set("token", token);
@@ -54191,30 +52992,18 @@ var StorageFileApi = class extends BaseApiClient {
   *   - `objects` table permissions: `insert`
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   */
-<<<<<<< HEAD
   async createSignedUploadUrl(path8, options) {
-=======
-  async createSignedUploadUrl(path6, options) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     var _this4 = this;
     return _this4.handleOperation(async () => {
       const headers = _objectSpread22({}, _this4.headers);
       if (options === null || options === void 0 ? void 0 : options.upsert) headers["x-upsert"] = "true";
-<<<<<<< HEAD
       const data = await post(_this4.fetch, _this4._getRequestUrl("object/upload/sign", path8), {}, { headers });
-=======
-      const data = await post(_this4.fetch, _this4._getRequestUrl("object/upload/sign", path6), {}, { headers });
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const url = new URL(_this4.url + data.url);
       const token = url.searchParams.get("token");
       if (!token) throw new StorageError("No token returned by API");
       return {
         signedUrl: url.toString(),
-<<<<<<< HEAD
         path: path8,
-=======
-        path: path6,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         token
       };
     });
@@ -54274,13 +53063,8 @@ var StorageFileApi = class extends BaseApiClient {
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   * - For React Native, using either `Blob`, `File` or `FormData` does not work as intended. Update file using `ArrayBuffer` from base64 file data instead, see example below.
   */
-<<<<<<< HEAD
   async update(path8, fileBody, fileOptions) {
     return this.uploadOrUpdate("PUT", path8, fileBody, fileOptions);
-=======
-  async update(path6, fileBody, fileOptions) {
-    return this.uploadOrUpdate("PUT", path6, fileBody, fileOptions);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }
   /**
   * Moves an existing file to a new path in the same bucket.
@@ -54453,19 +53237,11 @@ var StorageFileApi = class extends BaseApiClient {
   *   - `objects` table permissions: `select`
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   */
-<<<<<<< HEAD
   async createSignedUrl(path8, expiresIn, options) {
     var _this8 = this;
     return _this8.handleOperation(async () => {
       const hasTransform = typeof (options === null || options === void 0 ? void 0 : options.transform) === "object" && options.transform !== null && Object.keys(options.transform).length > 0;
       let data = await post(_this8.fetch, _this8._getRequestUrl("object/sign", path8), _objectSpread22(_objectSpread22({ expiresIn }, hasTransform ? { transform: options.transform } : {}), (options === null || options === void 0 ? void 0 : options.versionId) != null ? { versionId: options.versionId } : {}), { headers: _this8.headers });
-=======
-  async createSignedUrl(path6, expiresIn, options) {
-    var _this8 = this;
-    return _this8.handleOperation(async () => {
-      const hasTransform = typeof (options === null || options === void 0 ? void 0 : options.transform) === "object" && options.transform !== null && Object.keys(options.transform).length > 0;
-      let data = await post(_this8.fetch, _this8._getRequestUrl("object/sign", path6), _objectSpread22(_objectSpread22({ expiresIn }, hasTransform ? { transform: options.transform } : {}), (options === null || options === void 0 ? void 0 : options.versionId) != null ? { versionId: options.versionId } : {}), { headers: _this8.headers });
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const query = new URLSearchParams();
       if (options === null || options === void 0 ? void 0 : options.download) query.set("download", options.download === true ? "" : options.download);
       if ((options === null || options === void 0 ? void 0 : options.cacheNonce) != null) query.set("cacheNonce", String(options.cacheNonce));
@@ -54598,22 +53374,14 @@ var StorageFileApi = class extends BaseApiClient {
   *   - `objects` table permissions: `select`
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   */
-<<<<<<< HEAD
   download(path8, options, parameters) {
-=======
-  download(path6, options, parameters) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     const renderPath = typeof (options === null || options === void 0 ? void 0 : options.transform) === "object" && options.transform !== null && Object.keys(options.transform).length > 0 ? "render/image/authenticated" : "object";
     const query = new URLSearchParams();
     if (options === null || options === void 0 ? void 0 : options.transform) this.applyTransformOptsToQuery(query, options.transform);
     if ((options === null || options === void 0 ? void 0 : options.cacheNonce) != null) query.set("cacheNonce", String(options.cacheNonce));
     if ((options === null || options === void 0 ? void 0 : options.versionId) != null) query.set("versionId", String(options.versionId));
     const queryString = query.toString();
-<<<<<<< HEAD
     const downloadFn = () => get(this.fetch, this._getRequestUrl(renderPath, path8, { queryString }), {
-=======
-    const downloadFn = () => get(this.fetch, this._getRequestUrl(renderPath, path6, { queryString }), {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       headers: this.headers,
       noResolveJson: true
     }, parameters);
@@ -54644,21 +53412,13 @@ var StorageFileApi = class extends BaseApiClient {
   * }
   * ```
   */
-<<<<<<< HEAD
   async info(path8, options) {
-=======
-  async info(path6, options) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     var _this10 = this;
     const query = new URLSearchParams();
     if ((options === null || options === void 0 ? void 0 : options.versionId) != null) query.set("versionId", String(options.versionId));
     const queryString = query.toString();
     return _this10.handleOperation(async () => {
-<<<<<<< HEAD
       return recursiveToCamel(await get(_this10.fetch, _this10._getRequestUrl("object/info", path8, { queryString }), { headers: _this10.headers }));
-=======
-      return recursiveToCamel(await get(_this10.fetch, _this10._getRequestUrl("object/info", path6, { queryString }), { headers: _this10.headers }));
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     });
   }
   /**
@@ -54685,13 +53445,8 @@ var StorageFileApi = class extends BaseApiClient {
   *   .exists('folder/avatar1.png')
   * ```
   */
-<<<<<<< HEAD
   async exists(path8) {
     const { error } = await this.info(path8);
-=======
-  async exists(path6) {
-    const { error } = await this.info(path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     if (!error) return {
       data: true,
       error: null
@@ -54762,13 +53517,8 @@ var StorageFileApi = class extends BaseApiClient {
   *   - `objects` table permissions: none
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   */
-<<<<<<< HEAD
   getPublicUrl(path8, options) {
     const _path = this._getFinalPath(path8);
-=======
-  getPublicUrl(path6, options) {
-    const _path = this._getFinalPath(path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     const query = new URLSearchParams();
     if (options === null || options === void 0 ? void 0 : options.download) query.set("download", options.download === true ? "" : options.download);
     if (options === null || options === void 0 ? void 0 : options.transform) this.applyTransformOptsToQuery(query, options.transform);
@@ -54868,21 +53618,13 @@ var StorageFileApi = class extends BaseApiClient {
   *   .purgeCache('folder/avatar1.png', { transformations: true })
   * ```
   */
-<<<<<<< HEAD
   async purgeCache(path8, options, parameters) {
-=======
-  async purgeCache(path6, options, parameters) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     var _this13 = this;
     return _this13.handleOperation(async () => {
       const query = new URLSearchParams();
       if (options === null || options === void 0 ? void 0 : options.transformations) query.set("transformations", "true");
       const queryString = query.toString();
-<<<<<<< HEAD
       return await remove(_this13.fetch, _this13._getRequestUrl("cdn", path8, {
-=======
-      return await remove(_this13.fetch, _this13._getRequestUrl("cdn", path6, {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         encodePath: true,
         queryString
       }), {}, { headers: _this13.headers }, parameters);
@@ -54979,21 +53721,13 @@ var StorageFileApi = class extends BaseApiClient {
   *   - `objects` table permissions: `select`
   * - Refer to the [Storage guide](/docs/guides/storage/security/access-control) on how access control works
   */
-<<<<<<< HEAD
   async list(path8, options, parameters) {
-=======
-  async list(path6, options, parameters) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     var _this14 = this;
     return _this14.handleOperation(async () => {
       const sortBy = (options === null || options === void 0 ? void 0 : options.sortBy) ? _objectSpread22(_objectSpread22({}, DEFAULT_SEARCH_OPTIONS.sortBy), options.sortBy) : DEFAULT_SEARCH_OPTIONS.sortBy;
       const body = _objectSpread22(_objectSpread22(_objectSpread22({}, DEFAULT_SEARCH_OPTIONS), options), {}, {
         sortBy,
-<<<<<<< HEAD
         prefix: path8 || ""
-=======
-        prefix: path6 || ""
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       });
       return await post(_this14.fetch, `${_this14.url}/object/list/${_this14.bucketId}`, body, { headers: _this14.headers }, parameters);
     });
@@ -55074,13 +53808,8 @@ var StorageFileApi = class extends BaseApiClient {
     return btoa(data);
   }
   /** Builds a request URL and checks that it stays within the intended Storage route and bucket. */
-<<<<<<< HEAD
   _getRequestUrl(route, path8, { encodePath = false, queryString = "" } = {}) {
     const finalPath = this._getFinalPath(path8);
-=======
-  _getRequestUrl(route, path6, { encodePath = false, queryString = "" } = {}) {
-    const finalPath = this._getFinalPath(path6);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     const bucket = encodePath ? encodeStoragePath(String(this.bucketId)) : this.bucketId;
     const url = `${this.url}/${route}/${encodePath ? encodeStoragePath(finalPath) : finalPath}${queryString ? `?${queryString}` : ""}`;
     const routeUrl = new URL(`${this.url}/${route}/`);
@@ -55092,19 +53821,11 @@ var StorageFileApi = class extends BaseApiClient {
     }
     return validateStorageUrl(requestUrl, bucketUrl);
   }
-<<<<<<< HEAD
   _getFinalPath(path8) {
     return `${this.bucketId}/${path8.replace(/^\/+/, "")}`;
   }
   _removeEmptyFolders(path8) {
     return path8.replace(/^\/|\/$/g, "").replace(/\/+/g, "/");
-=======
-  _getFinalPath(path6) {
-    return `${this.bucketId}/${path6.replace(/^\/+/, "")}`;
-  }
-  _removeEmptyFolders(path6) {
-    return path6.replace(/^\/|\/$/g, "").replace(/\/+/g, "/");
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }
   /** Modifies the `query`, appending values the from `transform` */
   applyTransformOptsToQuery(query, transform) {
@@ -57475,7 +56196,6 @@ function shouldShowDeprecationWarning() {
 if (shouldShowDeprecationWarning()) console.warn("\u26A0\uFE0F  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715");
 
 // server/supabaseAdmin.ts
-<<<<<<< HEAD
 var runtimeSupabaseUrl = (process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? "").trim();
 var runtimeServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").trim();
 var runtimeAnonKey = (process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY ?? "").trim();
@@ -57508,28 +56228,12 @@ function getAdminClient() {
       throw new Error("[DevMind] SUPABASE_URL is missing. Configure it in .env or Settings.");
     }
     const key = runtimeServiceKey || runtimeAnonKey;
-=======
-var SUPABASE_URL = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? "";
-var SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
-var SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY ?? "";
-var _adminClient = null;
-function getAdminClient() {
-  if (!_adminClient) {
-    if (!SUPABASE_URL) {
-      throw new Error("[DevMind] SUPABASE_URL env var is missing. Set it in .env");
-    }
-    const key = SUPABASE_SERVICE_KEY || SUPABASE_ANON_KEY;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     if (!key) {
       throw new Error(
         "[DevMind] Neither SUPABASE_SERVICE_ROLE_KEY nor SUPABASE_ANON_KEY is set."
       );
     }
-<<<<<<< HEAD
     _adminClient = createClient(runtimeSupabaseUrl, key, {
-=======
-    _adminClient = createClient(SUPABASE_URL, key, {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       auth: {
         autoRefreshToken: false,
         persistSession: false,
@@ -57540,11 +56244,7 @@ function getAdminClient() {
   return _adminClient;
 }
 function isSupabaseConfigured() {
-<<<<<<< HEAD
   return Boolean(runtimeSupabaseUrl && (runtimeServiceKey || runtimeAnonKey));
-=======
-  return Boolean(SUPABASE_URL && (SUPABASE_SERVICE_KEY || SUPABASE_ANON_KEY));
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 async function verifySupabaseToken(accessToken) {
   try {
@@ -57634,7 +56334,6 @@ function extractBearerToken(req) {
   const match = header.match(/^Bearer\s+(.+)$/i);
   return match ? match[1].trim() : null;
 }
-<<<<<<< HEAD
 function createSlidingWindowRateLimiter(maxHits, windowMs) {
   const buckets = /* @__PURE__ */ new Map();
   return (req, res, next) => {
@@ -57655,21 +56354,6 @@ function createSlidingWindowRateLimiter(maxHits, windowMs) {
     }
     next();
   };
-=======
-function assertSafeRepoFilePath(rawPath) {
-  const normalized = rawPath.replace(/\\/g, "/").trim();
-  if (!normalized || normalized.length > 260) {
-    throw new Error("File path must be between 1 and 260 characters.");
-  }
-  if (normalized.includes("\0") || normalized.startsWith("/") || /^[a-zA-Z]:/.test(normalized)) {
-    throw new Error("Invalid file path: absolute paths and null bytes are not permitted.");
-  }
-  const segments = normalized.split("/");
-  if (segments.some((seg) => seg === "" || seg === "." || seg === "..")) {
-    throw new Error("Invalid file path: relative traversal segments are not permitted.");
-  }
-  return normalized;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 }
 function getSessionAiContext(req) {
   const token = extractBearerToken(req);
@@ -57686,7 +56370,6 @@ async function startServer(options) {
   }
   const app = (0, import_express.default)();
   const PORT = Number(options?.port ?? process.env.PORT ?? 3e3);
-<<<<<<< HEAD
   const HOST = options?.host || process.env.HOST || "127.0.0.1";
   const activeSseResponses = /* @__PURE__ */ new Set();
   const terminalManager = new TerminalManager();
@@ -57723,18 +56406,6 @@ async function startServer(options) {
     }
     next();
   });
-=======
-  const HOST = options?.host || process.env.HOST || "0.0.0.0";
-  const activeSseResponses = /* @__PURE__ */ new Set();
-  app.disable("x-powered-by");
-  app.use((_req, res, next) => {
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-    next();
-  });
-  app.use(import_express.default.json({ limit: "100mb" }));
-  app.use(import_express.default.urlencoded({ limit: "100mb", extended: true }));
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   app.use(
     (err, _req, res, next) => {
       if (err instanceof SyntaxError && "body" in err) {
@@ -57743,11 +56414,7 @@ async function startServer(options) {
       const errObj = err;
       if (errObj && (errObj.type === "entity.too.large" || errObj.status === 413 || errObj.statusCode === 413)) {
         return res.status(413).json({
-<<<<<<< HEAD
           error: 'Workspace payload exceeds 50 MB server limit. Please exclude virtual environments (.venv / venv), build outputs, or click "Auto-Trim Largest Files".'
-=======
-          error: "Workspace payload is too large. Please exclude virtual environment (.venv / venv), build output, or large binaries."
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         });
       }
       next(err);
@@ -57765,7 +56432,6 @@ async function startServer(options) {
   app.get("/api/v1/providers", (_req, res) => {
     res.json({ presets: LLM_PROVIDER_PRESETS });
   });
-<<<<<<< HEAD
   const authRateLimiter = createSlidingWindowRateLimiter(30, 6e4);
   const terminalRateLimiter = createSlidingWindowRateLimiter(45, 6e4);
   app.use("/api/v1/auth/login", authRateLimiter);
@@ -57791,9 +56457,6 @@ async function startServer(options) {
     }
   });
   app.post("/api/v1/auth/supabase/verify", authRateLimiter, async (req, res) => {
-=======
-  app.post("/api/v1/auth/supabase/verify", async (req, res) => {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     try {
       const accessToken = String(req.body?.accessToken ?? "").trim();
       if (!accessToken) {
@@ -57933,15 +56596,11 @@ async function startServer(options) {
     try {
       const token = extractBearerToken(req);
       if (!token) return res.status(401).json({ error: "Not authenticated" });
-<<<<<<< HEAD
       const { provider, baseUrl, model, apiKey, clearKey } = req.body ?? {};
       if (clearKey) {
         const session2 = store.clearSessionLlm(token);
         return res.json({ session: session2 });
       }
-=======
-      const { provider, baseUrl, model, apiKey } = req.body ?? {};
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const session = store.updateSessionLlm(token, {
         provider: provider || "openai",
         baseUrl: String(baseUrl || ""),
@@ -57959,22 +56618,13 @@ async function startServer(options) {
   });
   app.post("/api/v1/local-profiles", (req, res) => {
     try {
-<<<<<<< HEAD
       const { displayName, email, passcode, linkedCloudUid, linkedCloudEmail, autoUnlock } = req.body ?? {};
-=======
-      const { displayName, email, passcode, linkedFirebaseUid, linkedFirebaseEmail, autoUnlock } = req.body ?? {};
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const profile = store.localProfiles.createProfile({
         displayName: String(displayName || ""),
         email: typeof email === "string" ? email : void 0,
         passcode: typeof passcode === "string" ? passcode : void 0,
-<<<<<<< HEAD
         linkedCloudUid: typeof linkedCloudUid === "string" ? linkedCloudUid : void 0,
         linkedCloudEmail: typeof linkedCloudEmail === "string" ? linkedCloudEmail : void 0
-=======
-        linkedFirebaseUid: typeof linkedFirebaseUid === "string" ? linkedFirebaseUid : void 0,
-        linkedFirebaseEmail: typeof linkedFirebaseEmail === "string" ? linkedFirebaseEmail : void 0
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       });
       if (autoUnlock === false) {
         return res.status(201).json({ profile });
@@ -57983,15 +56633,9 @@ async function startServer(options) {
       const created = store.createSession({
         displayName: profile.displayName,
         email: profile.email,
-<<<<<<< HEAD
         authMode: profile.linkedCloudUid ? "hybrid" : "local",
         localProfileId: profile.id,
         linkedCloudUid: profile.linkedCloudUid,
-=======
-        authMode: profile.linkedFirebaseUid ? "hybrid" : "local",
-        localProfileId: profile.id,
-        linkedFirebaseUid: profile.linkedFirebaseUid,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         llm: {
           provider: preset.id,
           baseUrl: preset.defaultBaseUrl,
@@ -58013,15 +56657,9 @@ async function startServer(options) {
       const created = store.createSession({
         displayName: profile.displayName,
         email: profile.email,
-<<<<<<< HEAD
         authMode: profile.linkedCloudUid ? "hybrid" : "local",
         localProfileId: profile.id,
         linkedCloudUid: profile.linkedCloudUid,
-=======
-        authMode: profile.linkedFirebaseUid ? "hybrid" : "local",
-        localProfileId: profile.id,
-        linkedFirebaseUid: profile.linkedFirebaseUid,
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         llm: {
           provider: preset.id,
           baseUrl: preset.defaultBaseUrl,
@@ -58042,33 +56680,14 @@ async function startServer(options) {
     if (token) store.deleteSession(token);
     res.json({ ok: true });
   });
-<<<<<<< HEAD
-=======
-  const requireSession = (req, res, next) => {
-    const token = extractBearerToken(req);
-    const storeSession = store.getSessionByToken(token);
-    const supabaseUser = req.supabaseUser;
-    if (!storeSession && !supabaseUser) {
-      return res.status(401).json({ error: "Session required. Please sign in to access the workspace." });
-    }
-    next();
-  };
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   app.patch("/api/v1/local-profiles/:id/link-cloud", requireSession, (req, res) => {
     try {
       const token = extractBearerToken(req);
       if (!token) return res.status(401).json({ error: "Not authenticated" });
-<<<<<<< HEAD
       const cloudUid = typeof req.body?.cloudUid === "string" ? req.body.cloudUid : null;
       const cloudEmail = typeof req.body?.cloudEmail === "string" ? req.body.cloudEmail : null;
       const profile = store.localProfiles.linkCloudAccount(req.params.id, cloudUid, cloudEmail);
       const session = store.linkSessionCloud(token, cloudUid, cloudEmail);
-=======
-      const firebaseUid = typeof req.body?.firebaseUid === "string" ? req.body.firebaseUid : null;
-      const firebaseEmail = typeof req.body?.firebaseEmail === "string" ? req.body.firebaseEmail : null;
-      const profile = store.localProfiles.linkFirebaseAccount(req.params.id, firebaseUid, firebaseEmail);
-      const session = store.linkSessionFirebase(token, firebaseUid, firebaseEmail);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       res.json({ profile, session });
     } catch (err) {
       res.status(400).json({ error: err instanceof Error ? err.message : "Failed to link cloud account" });
@@ -58115,7 +56734,6 @@ async function startServer(options) {
       res.status(400).json({ error: err instanceof Error ? err.message : "Failed to update AI routing" });
     }
   });
-<<<<<<< HEAD
   app.get("/api/v1/ai/laptop-profile", requireSession, async (req, res) => {
     try {
       const profile = await store.getLaptopHardwareProfile(getSessionAiContext(req));
@@ -58186,8 +56804,6 @@ async function startServer(options) {
       rec.events.off("data", onData);
     });
   });
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   app.use("/api/v1/projects", requireSession);
   app.use("/api/v1/extensions", requireSession);
   app.use("/api/v1/agent", requireSession);
@@ -58206,11 +56822,7 @@ async function startServer(options) {
         return res.status(400).json({ error: "Project name and at least one file are required." });
       }
       const sanitizedFiles = files.map((f) => ({
-<<<<<<< HEAD
         path: assertSafeWorkspacePath(String(f?.path ?? "")),
-=======
-        path: assertSafeRepoFilePath(String(f?.path ?? "")),
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         content: typeof f?.content === "string" ? f.content : ""
       }));
       const project = store.createProject({
@@ -58238,11 +56850,7 @@ async function startServer(options) {
       if (typeof filePath !== "string" || typeof content !== "string") {
         return res.status(400).json({ error: "File path and content strings are required." });
       }
-<<<<<<< HEAD
       const safePath = assertSafeWorkspacePath(filePath);
-=======
-      const safePath = assertSafeRepoFilePath(filePath);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const project = store.upsertFile(req.params.id, safePath, content);
       res.json({ project });
     } catch (err) {
@@ -58255,11 +56863,7 @@ async function startServer(options) {
       if (!filePath) {
         return res.status(400).json({ error: "File path is required." });
       }
-<<<<<<< HEAD
       const safePath = assertSafeWorkspacePath(filePath);
-=======
-      const safePath = assertSafeRepoFilePath(filePath);
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const project = store.deleteFile(req.params.id, safePath);
       res.json({ project });
     } catch (err) {
@@ -58497,7 +57101,6 @@ async function startServer(options) {
       res.status(500).json({ error: err instanceof Error ? err.message : "Debug analysis failed" });
     }
   });
-<<<<<<< HEAD
   app.post("/api/v1/projects/:id/bug-audit", async (req, res) => {
     try {
       const aiCtx = getSessionAiContext(req);
@@ -58509,8 +57112,6 @@ async function startServer(options) {
       res.status(status).json({ error: msg });
     }
   });
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   app.get("/api/v1/agent/tasks", (req, res) => {
     const projectId = req.query.projectId ? String(req.query.projectId) : void 0;
     const priorityFilter = req.query.priority ? String(req.query.priority) : void 0;
@@ -58624,7 +57225,6 @@ async function startServer(options) {
   app.get("/api/v1/audit", (_req, res) => {
     res.json({ auditLogs: store.auditLogs });
   });
-<<<<<<< HEAD
   app.get("/api/v1/terminal/profiles", requireSession, (_req, res) => {
     res.json({ profiles: getAvailableShellProfiles() });
   });
@@ -58719,15 +57319,10 @@ async function startServer(options) {
         store.gateway.recordUnauthorizedBlock();
         return res.status(403).json({ error: shellPolicy.reason });
       }
-=======
-  app.post("/api/v1/terminal/exec", async (req, res) => {
-    try {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       const { command, cwd, projectId } = req.body ?? {};
       if (!command || typeof command !== "string") {
         return res.status(400).json({ error: "Command string is required." });
       }
-<<<<<<< HEAD
       const dangerReason = isDangerousTerminalCommand(command);
       if (dangerReason) {
         store.gateway.recordUnauthorizedBlock();
@@ -58753,16 +57348,6 @@ async function startServer(options) {
           const proj = store.getProject(projectId);
           if (proj.localPath && import_node_fs4.default.existsSync(proj.localPath)) {
             workingDir = import_node_path7.default.resolve(proj.localPath);
-=======
-      let workingDir = process.cwd();
-      if (cwd && typeof cwd === "string" && import_node_fs3.default.existsSync(cwd)) {
-        workingDir = import_node_path5.default.resolve(cwd);
-      } else if (projectId && typeof projectId === "string") {
-        try {
-          const proj = store.getProject(projectId);
-          if (proj.localPath && import_node_fs3.default.existsSync(proj.localPath)) {
-            workingDir = proj.localPath;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           }
         } catch {
         }
@@ -58782,16 +57367,11 @@ async function startServer(options) {
       }
       if (trimmed.startsWith("cd ") || trimmed.startsWith("cd	")) {
         const target = trimmed.slice(3).trim().replace(/^['"]|['"]$/g, "");
-<<<<<<< HEAD
         const targetResolved = import_node_path7.default.resolve(workingDir, target);
         if (!isAllowedTerminalDirectory(targetResolved, projectRoots)) {
           return res.status(403).json({ error: "Directory navigation outside allowed workspace bounds is blocked." });
         }
         if (import_node_fs4.default.existsSync(targetResolved) && import_node_fs4.default.statSync(targetResolved).isDirectory()) {
-=======
-        const targetResolved = import_node_path5.default.resolve(workingDir, target);
-        if (import_node_fs3.default.existsSync(targetResolved) && import_node_fs3.default.statSync(targetResolved).isDirectory()) {
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
           workingDir = targetResolved;
           return res.json({
             command,
@@ -58817,7 +57397,6 @@ async function startServer(options) {
         }
       }
       const isWin = process.platform === "win32";
-<<<<<<< HEAD
       (0, import_node_child_process2.exec)(
         command,
         {
@@ -58847,27 +57426,6 @@ async function startServer(options) {
           });
         }
       );
-=======
-      (0, import_node_child_process.exec)(command, { cwd: workingDir, timeout: 45e3, maxBuffer: 1024 * 1024 * 8, ...isWin ? {} : { shell: "/bin/sh" } }, (error, stdout, stderr) => {
-        const durationMs = Date.now() - startMs;
-        store.logAudit({
-          actor: "developer",
-          eventType: "TERMINAL_EXEC",
-          resourceType: "terminal",
-          resourceId: command.slice(0, 40),
-          summary: `Executed command "${command}" in ${import_node_path5.default.basename(workingDir)} (exit code ${error ? error.code ?? 1 : 0}).`
-        });
-        res.json({
-          command,
-          cwd: workingDir,
-          stdout: stdout || "",
-          stderr: stderr || (error && error.message ? error.message : ""),
-          exitCode: error ? error.code ?? 1 : 0,
-          durationMs,
-          timestamp: (/* @__PURE__ */ new Date()).toISOString()
-        });
-      });
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : "Terminal execution failed." });
     }
@@ -58882,11 +57440,7 @@ async function startServer(options) {
         <html><body style="font-family:system-ui;padding:24px;background:#1c1c1e;color:#f5f5f7">
           <script>
             if (window.opener) {
-<<<<<<< HEAD
               window.opener.postMessage({ type: 'GITHUB_OAUTH_ERROR', error: ${JSON.stringify(msg)} }, window.location.origin);
-=======
-              window.opener.postMessage({ type: 'GITHUB_OAUTH_ERROR', error: ${JSON.stringify(msg)} }, '*');
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               window.close();
             }
           </script>
@@ -58900,11 +57454,7 @@ async function startServer(options) {
         <html><body style="font-family:system-ui;padding:24px;background:#1c1c1e;color:#f5f5f7">
           <script>
             if (window.opener) {
-<<<<<<< HEAD
               window.opener.postMessage({ type: 'GITHUB_OAUTH_SUCCESS', username: ${JSON.stringify(status.username || "")} }, window.location.origin);
-=======
-              window.opener.postMessage({ type: 'GITHUB_OAUTH_SUCCESS', username: ${JSON.stringify(status.username || "")} }, '*');
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               window.close();
             } else {
               window.location.href = '/';
@@ -58919,11 +57469,7 @@ async function startServer(options) {
         <html><body style="font-family:system-ui;padding:24px;background:#1c1c1e;color:#f5f5f7">
           <script>
             if (window.opener) {
-<<<<<<< HEAD
               window.opener.postMessage({ type: 'GITHUB_OAUTH_ERROR', error: ${JSON.stringify(errText)} }, window.location.origin);
-=======
-              window.opener.postMessage({ type: 'GITHUB_OAUTH_ERROR', error: ${JSON.stringify(errText)} }, '*');
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
               window.close();
             }
           </script>
@@ -59105,17 +57651,10 @@ async function startServer(options) {
     });
     app.use(vite.middlewares);
   } else {
-<<<<<<< HEAD
     const distDir = options?.distDir ? import_node_path7.default.resolve(options.distDir) : process.env.DEVMIND_DIST_DIR ? import_node_path7.default.resolve(process.env.DEVMIND_DIST_DIR) : import_node_path7.default.resolve(process.cwd(), "dist");
     app.use(import_express.default.static(distDir));
     app.get("*", (_req, res) => {
       res.sendFile(import_node_path7.default.join(distDir, "index.html"));
-=======
-    const distDir = options?.distDir ? import_node_path5.default.resolve(options.distDir) : process.env.DEVMIND_DIST_DIR ? import_node_path5.default.resolve(process.env.DEVMIND_DIST_DIR) : import_node_path5.default.resolve(process.cwd(), "dist");
-    app.use(import_express.default.static(distDir));
-    app.get("*", (_req, res) => {
-      res.sendFile(import_node_path5.default.join(distDir, "index.html"));
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     });
   }
   return new Promise((resolve, reject) => {
@@ -59126,10 +57665,7 @@ async function startServer(options) {
       resolve({ server, port: boundPort });
     });
     server.on("close", () => {
-<<<<<<< HEAD
       terminalManager.disposeAll();
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       store.flushToDisk();
       for (const sseRes of activeSseResponses) {
         try {

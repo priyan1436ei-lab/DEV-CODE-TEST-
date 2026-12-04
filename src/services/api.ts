@@ -10,10 +10,7 @@ import type {
   GitHubCommitInfo,
   GitHubRemoteConfig,
   GitHubSyncResult,
-<<<<<<< HEAD
   LaptopHardwareProfile,
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   LlmProviderId,
   LocalAiConfig,
   LocalProfile,
@@ -21,10 +18,7 @@ import type {
   PermissionLevel,
   PermissionPolicyRule,
   Project,
-<<<<<<< HEAD
   ProjectBugAuditReport,
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   PublicUserSession,
   SearchHit,
   SecurityFinding,
@@ -54,7 +48,6 @@ import {
   updatePendingMutation,
 } from './offlineStore';
 
-<<<<<<< HEAD
 export const DEFAULT_PROVIDER_ENDPOINTS: Record<
   LlmProviderId,
   { baseUrl: string; model: string }
@@ -82,8 +75,6 @@ export function detectProviderFromApiKey(rawKey: string): LlmProviderId | null {
   return null;
 }
 
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
 export interface ProviderPreset {
   id: LlmProviderId;
   name: string;
@@ -102,11 +93,8 @@ export function getStoredSessionToken(): string | null {
   if (memorySessionToken) return memorySessionToken;
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
-<<<<<<< HEAD
       const devmindToken = window.localStorage.getItem('devmind_session_token');
       if (devmindToken) return devmindToken;
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       for (let i = 0; i < window.localStorage.length; i++) {
         const key = window.localStorage.key(i);
         if (key && (key.startsWith('sb-') || key.includes('supabase.auth.token'))) {
@@ -122,11 +110,6 @@ export function getStoredSessionToken(): string | null {
           }
         }
       }
-<<<<<<< HEAD
-=======
-      const generic = window.localStorage.getItem('devmind_session_token');
-      if (generic) return generic;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     }
   } catch {
     // Ignore storage error
@@ -190,7 +173,6 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
   const payload = await res.json();
   if (!res.ok) {
-<<<<<<< HEAD
     if (
       res.status === 401 &&
       !url.includes('/api/v1/auth/') &&
@@ -202,8 +184,6 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
         window.dispatchEvent(new CustomEvent('devmind:session-expired'));
       }
     }
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
     throw new Error(payload?.error || `Request failed (${res.status})`);
   }
   return payload as T;
@@ -377,10 +357,7 @@ export const devmindApi = {
     baseUrl: string;
     model: string;
     apiKey: string;
-<<<<<<< HEAD
     clearKey?: boolean;
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }) =>
     request<{ session: PublicUserSession }>('/api/v1/auth/llm-config', {
       method: 'PUT',
@@ -389,7 +366,6 @@ export const devmindApi = {
 
   logout: () => request<{ ok: boolean }>('/api/v1/auth/logout', { method: 'POST' }),
 
-<<<<<<< HEAD
   configureSupabase: (supabaseUrl: string, supabaseAnonKey: string) =>
     request<{ ok: boolean; supabase: string }>('/api/v1/auth/supabase/config', {
       method: 'POST',
@@ -409,9 +385,6 @@ export const devmindApi = {
     ),
 
   // Offline-First Local Profiles (works with zero internet)
-=======
-  // Offline-First Local Profiles (works with zero internet/Firebase)
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   listLocalProfiles: async () => {
     try {
       const res = await request<{ profiles: LocalProfile[] }>('/api/v1/local-profiles');
@@ -429,13 +402,8 @@ export const devmindApi = {
     displayName: string;
     email?: string;
     passcode?: string;
-<<<<<<< HEAD
     linkedCloudUid?: string;
     linkedCloudEmail?: string;
-=======
-    linkedFirebaseUid?: string;
-    linkedFirebaseEmail?: string;
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   }) => {
     const res = await request<{
       profile: LocalProfile;
@@ -462,27 +430,16 @@ export const devmindApi = {
     return res;
   },
 
-<<<<<<< HEAD
   linkProfileToCloud: (
     profileId: string,
     cloudUid: string | null,
     cloudEmail?: string | null
-=======
-  linkProfileToFirebase: (
-    profileId: string,
-    firebaseUid: string | null,
-    firebaseEmail?: string | null
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   ) =>
     request<{ profile: LocalProfile; session: PublicUserSession }>(
       `/api/v1/local-profiles/${encodeURIComponent(profileId)}/link-cloud`,
       {
         method: 'PATCH',
-<<<<<<< HEAD
         body: JSON.stringify({ cloudUid, cloudEmail }),
-=======
-        body: JSON.stringify({ firebaseUid, firebaseEmail }),
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
       }
     ),
 
@@ -803,15 +760,11 @@ export const devmindApi = {
         } else if (evt.type === 'done' && evt.reply && Array.isArray(evt.messages)) {
           finalResult = { reply: evt.reply, messages: evt.messages };
         } else if (evt.type === 'error') {
-<<<<<<< HEAD
           const streamErr = new Error(evt.error || 'Streaming AI response failed') as Error & {
             noFallback?: boolean;
           };
           streamErr.noFallback = true;
           throw streamErr;
-=======
-          throw new Error(evt.error || 'Streaming AI response failed');
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
         }
       }
     }
@@ -838,7 +791,6 @@ export const devmindApi = {
       body: JSON.stringify({ errorLog }),
     }),
 
-<<<<<<< HEAD
   getLaptopProfile: () =>
     request<{ profile: LaptopHardwareProfile }>('/api/v1/ai/laptop-profile'),
 
@@ -857,8 +809,6 @@ export const devmindApi = {
       body: JSON.stringify({}),
     }),
 
-=======
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   listTasks: async (projectId?: string) => {
     try {
       const res = await request<{ tasks: AgentTask[] }>(
@@ -1057,7 +1007,6 @@ export const devmindApi = {
     return res;
   },
 
-<<<<<<< HEAD
   // Integrated Terminal Runner & Persistent System Shell Sessions
   listTerminalProfiles: () =>
     request<{
@@ -1120,9 +1069,6 @@ export const devmindApi = {
     return `/api/v1/terminal/sessions/${sessionId}/stream?token=${encodeURIComponent(token)}`;
   },
 
-=======
-  // Integrated Terminal Runner
->>>>>>> 2aaa002d901d8c0aba23aa7b31db9dac26c141ca
   executeTerminal: async (params: {
     command: string;
     projectId?: string;
